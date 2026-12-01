@@ -1,0 +1,162 @@
+/* Design tokens (spec section 2.1). One theme: dark. */
+:root {
+  --bg-window: #1c1c1e;
+  --bg-control-bar-top: #3a3a3c;
+  --bg-control-bar-bottom: #2e2e30;
+  --bg-pane: #2a2a2c;
+  --bg-pane-raised: #343436;
+  --bg-track-header: #3c3c3e;
+  --bg-track-header-selected: #58585c;
+  --bg-tracks: #252527;
+  --bg-tracks-alt: #2a2a2c;
+  --grid-bar: #48484a;
+  --grid-beat: #38383a;
+  --grid-division: #2f2f31;
+  --ruler-bg: #323234;
+  --ruler-text: #c7c7cc;
+  --text-primary: #f2f2f7;
+  --text-secondary: #aeaeb2;
+  --text-disabled: #636366;
+  --separator: #111113;
+  --accent: #0a84ff;
+  --cycle: #f2c230;
+  --record: #ff3b30;
+  --play: #30d158;
+  --solo: #ffd60a;
+  --mute: #40c8e0;
+  --monitor: #ff9f0a;
+  --metronome: #bf5af2;
+  --tuner: #0a84ff;
+  --lcd-bg: #0e1013;
+  --lcd-text: #e8f1ff;
+  --lcd-label: #7d8794;
+  --region-audio: #2d7be5;
+  --region-audio-header: #1f5fb8;
+  --region-midi: #4db44a;
+  --region-midi-header: #2f8a2e;
+  --region-drummer: #e0b424;
+  --region-drummer-header: #b58c12;
+  --region-imported: #e58a2b;
+  --region-imported-header: #b9661a;
+  --region-selected-outline: #ffffff;
+  --automation-volume: #ffd60a;
+  --automation-pan: #30d158;
+  --automation-other: #64d2ff;
+  --meter-green: #30d158;
+  --meter-yellow: #ffd60a;
+  --meter-red: #ff453a;
+  --playhead: #ffffff;
+  --playhead-cap: #e5e5ea;
+  --alignment-guide: #ffd60a;
+  --button: #5a5a5e;
+  --button-hover: #6a6a6e;
+  --button-active: #4a4a4e;
+
+  --radius: 6px;
+  --radius-region: 5px;
+  --radius-window: 10px;
+  --font-ui: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, 'Noto Sans', sans-serif;
+  --font-lcd: 'GBR LCD', 'Cascadia Mono', 'Consolas', 'DejaVu Sans Mono', ui-monospace, monospace;
+  --fs-base: 12px;
+  --fs-label: 11px;
+  --fs-row: 13px;
+  --dur: 140ms;
+  --titlebar-h: 32px;
+  --menubar-h: 26px;
+  --controlbar-h: 58px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-window);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  line-height: 1.35;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: default;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='search'],
+select,
+textarea {
+  background: #1f1f21;
+  border: 1px solid #4a4a4e;
+  border-radius: 5px;
+  padding: 3px 7px;
+  min-height: 24px;
+  user-select: text;
+}
+
+select {
+  padding-right: 4px;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #4c4c50;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6a6a6e;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

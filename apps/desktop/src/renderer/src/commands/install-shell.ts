@@ -1,0 +1,35 @@
+import { type LcdMode, useUi } from '../state/ui';
+import { registerCommands } from './registry';
+
+/** Behaviour for the commands the window shell owns: panes, dialogs, app lifecycle. */
+export function installShellCommands(): void {
+  const ui = () => useUi.getState();
+  const inStudio = () => ui().view === 'studio';
+  const lcd = (mode: LcdMode) => ({ run: () => ui().setLcdMode(mode), checked: () => ui().lcdMode === mode });
+
+  registerCommands({
+    'file.new': { run: () => ui().showChooser() },
+    'app.quit': { run: () => void window.gbr.app.quit() },
+    'app.settings': { run: () => ui().openDialog('settings') },
+    'help.about': { run: () => ui().openDialog('about') },
+    'help.shortcuts': { run: () => ui().openDialog('shortcuts') },
+    'help.reportIssue': { run: () => void window.gbr.app.openExternal('issues') },
+
+    'view.library': { run: () => ui().toggleLibrary(), enabled: inStudio, checked: () => ui().library },
+    'view.quickHelp': { run: () => ui().toggleQuickHelp(), checked: () => ui().quickHelp },
+    'view.smartControls': { run: () => ui().toggleBottom('smartControls'), enabled: inStudio, checked: () => ui().bottom === 'smartControls' },
+    'view.editor': { run: () => ui().toggleBottom('editor'), enabled: inStudio, checked: () => ui().bottom === 'editor' },
+    'view.loopBrowser': { run: () => ui().toggleRight('loops'), enabled: inStudio, checked: () => ui().right === 'loops' },
+    'view.notePad': { run: () => ui().toggleRight('notepad'), enabled: inStudio, checked: () => ui().right === 'notepad' },
+    'view.mediaBrowser': { run: () => ui().toggleRight('media'), enabled: inStudio, checked: () => ui().right === 'media' },
+    'view.fullScreen': {
+      run: () => void window.gbr.window.setFullScreen(!ui().fullScreen),
+      checked: () => ui().fullScreen,
+    },
+
+    'lcd.beatsProject': lcd('beatsProject'),
+    'lcd.beatsTime': lcd('beatsTime'),
+    'lcd.beats': lcd('beats'),
+    'lcd.time': lcd('time'),
+  });
+}

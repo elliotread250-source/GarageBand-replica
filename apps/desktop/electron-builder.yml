@@ -1,0 +1,47 @@
+appId: com.garagebandreplica.app
+productName: GarageBand Replica
+copyright: Copyright (c) 2026 GarageBand Replica contributors. Not affiliated with Apple Inc.
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+asar: true
+npmRebuild: false
+publish:
+  provider: github
+  owner: elliotread250-source
+  repo: GarageBand-replica
+  releaseType: release
+fileAssociations:
+  - ext: gbrp
+    name: GarageBand Replica Project
+    description: GarageBand Replica Project
+    icon: build/icon.ico
+  - ext: gbrz
+    name: GarageBand Replica Archive
+    description: GarageBand Replica Project Archive
+    icon: build/icon.ico
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  artifactName: GarageBand-Replica-${version}-${arch}-portable.${ext}
+nsis:
+  # Per-user, no administrator rights, supports silent install with /S.
+  oneClick: true
+  perMachine: false
+  allowElevation: false
+  artifactName: GarageBand-Replica-Setup-${version}.${ext}
+  shortcutName: GarageBand Replica
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico

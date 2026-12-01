@@ -1,0 +1,7 @@
+{
+  "note": "Every binary asset in the repository must be listed here. licence is 'Original' for work made in this project, otherwise an SPDX id from the allowlist in tools/licence-audit.mjs plus a source URL.",
+  "assets": [
+    { "path": "apps/desktop/build/icon.ico", "licence": "Original", "description": "App icon, rendered by tools/make-icon.mjs" },
+    { "path": "apps/desktop/build/icon.png", "licence": "Original", "description": "App icon, rendered by tools/make-icon.mjs" }
+  ]
+}

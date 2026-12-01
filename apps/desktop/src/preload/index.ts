@@ -1,0 +1,41 @@
+import { contextBridge, ipcRenderer } from 'electron';
+import { IPC_EVENTS, IPC_PREFIX } from '@gbr/shared/ipc-channels';
+import type { GbrApi } from '@gbr/shared';
+
+const invoke =
+  (channel: string) =>
+  (...args: unknown[]): Promise<never> =>
+    ipcRenderer.invoke(IPC_PREFIX + channel, ...args) as Promise<never>;
+
+const subscribe =
+  (event: string) =>
+  (listener: (payload: never) => void): (() => void) => {
+    const handler = (_e: unknown, payload: unknown) => listener(payload as never);
+    ipcRenderer.on(event, handler);
+    return () => ipcRenderer.removeListener(event, handler);
+  };
+
+const api: GbrApi = {
+  app: {
+    getInfo: invoke('app.getInfo'),
+    openExternal: invoke('app.openExternal'),
+    quit: invoke('app.quit'),
+    log: invoke('app.log'),
+  },
+  settings: {
+    get: invoke('settings.get'),
+    set: invoke('settings.set'),
+    onChange: subscribe(IPC_EVENTS.settingsChanged),
+  },
+  window: {
+    minimize: invoke('window.minimize'),
+    toggleMaximize: invoke('window.toggleMaximize'),
+    close: invoke('window.close'),
+    setFullScreen: invoke('window.setFullScreen'),
+    setTitle: invoke('window.setTitle'),
+    getState: invoke('window.getState'),
+    onState: subscribe(IPC_EVENTS.windowState),
+  },
+};
+
+contextBridge.exposeInMainWorld('gbr', api);
