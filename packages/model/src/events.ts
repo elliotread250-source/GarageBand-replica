@@ -1,0 +1,74 @@
+import { EV, EVENT_FIELDS } from '@gbr/shared';
+import { quantizeTick } from './quantize';
+import { playedNotes, visibleLength } from './regions';
+import type { MidiRegion, Project, Track } from './schema';
+
+interface RawEvent {
+  tick: number;
+  kind: number;
+  d1: number;
+  d2: number;
+}
+
+function clampInt(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : Math.round(v);
+}
+
+function regionEvents(r: MidiRegion, out: RawEvent[], extraTranspose: number): void {
+  for (const { note, start, end } of playedNotes(r)) {
+    // Quantize relative to the content's own grid (pass start), so loops stay identical every pass.
+    const passStart = start - ((start - r.start) % r.length);
+    const qStart = r.quantize.grid === 'off' ? start : quantizeTick(start, r.quantize, passStart - (r.offset % r.length));
+    const pitch = note.pitch + r.transpose + extraTranspose;
+    if (pitch < 0 || pitch > 127) continue;
+    const length = Math.max(1, end - start);
+    out.push({ tick: qStart, kind: EV.noteOn, d1: pitch, d2: clampInt(note.velocity + r.velocityOffset, 1, 127) });
+    out.push({ tick: qStart + length, kind: EV.noteOff, d1: pitch, d2: 0 });
+  }
+  const visible = visibleLength(r);
+  for (let pass = 0; pass * r.length < visible; pass++) {
+    for (const c of r.controllers) {
+      const rel = c.tick - r.offset;
+      if (rel < 0 || rel >= r.length) continue;
+      const tick = r.start + pass * r.length + rel;
+      if (tick >= r.start + visible) continue;
+      if (c.controller === -1) out.push({ tick, kind: EV.pitchBend, d1: clampInt(c.value, 0, 16383), d2: 0 });
+      else if (c.controller === -2) out.push({ tick, kind: EV.aftertouch, d1: clampInt(c.value, 0, 127), d2: 0 });
+      else out.push({ tick, kind: EV.controlChange, d1: c.controller, d2: clampInt(c.value, 0, 127) });
+    }
+  }
+}
+
+/** Semitones from the transposition track in effect at `tick`. */
+export function transpositionAt(project: Project, tick: number): number {
+  let value = 0;
+  for (const p of project.globals.transposition) if (p.tick <= tick) value = p.semitones;
+  return value;
+}
+
+/**
+ * Flattens one track's regions into the engine's packed event list
+ * ([tick, kind, d1, d2] per event, sorted). Muted regions are skipped, loops
+ * unrolled, transposition and velocity offsets applied, quantize applied
+ * non-destructively. Drum tracks never follow the transposition track.
+ */
+export function trackEvents(project: Project, track: Track, isDrumKit = false): Int32Array {
+  const events: RawEvent[] = [];
+  for (const r of track.regions) {
+    if (r.mute || r.kind !== 'midi') continue;
+    const transpose = isDrumKit ? 0 : transpositionAt(project, r.start);
+    regionEvents(r, events, transpose);
+  }
+  // Same tick: note-offs first (so repeated notes retrigger), then controllers, then note-ons.
+  const order = (k: number) => (k === EV.noteOff ? 0 : k === EV.noteOn ? 2 : 1);
+  events.sort((a, b) => a.tick - b.tick || order(a.kind) - order(b.kind));
+  const packed = new Int32Array(events.length * EVENT_FIELDS);
+  events.forEach((e, i) => {
+    const o = i * EVENT_FIELDS;
+    packed[o] = e.tick;
+    packed[o + 1] = e.kind;
+    packed[o + 2] = e.d1;
+    packed[o + 3] = e.d2;
+  });
+  return packed;
+}

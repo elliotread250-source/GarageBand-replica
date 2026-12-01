@@ -4,3 +4,4 @@ export * from './music';
 export * from './time';
 export * from './settings';
 export * from './ipc';
+export * from './events';

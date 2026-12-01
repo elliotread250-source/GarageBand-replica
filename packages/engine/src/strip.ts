@@ -1,8 +1,7 @@
-import { BLOCK_SIZE } from '@gbr/shared';
+import { BLOCK_SIZE, EV } from '@gbr/shared';
 import type { Effect, Instrument, ProcessContext } from './types';
 
-/** Scheduled event kinds stored in a track's event list. */
-export const EV = { noteOn: 0, noteOff: 1, controlChange: 2, pitchBend: 3, aftertouch: 4 } as const;
+export { EV };
 const MAX_BLOCK_EVENTS = 512;
 const FIELDS = 4; // offset, kind, d1, d2
 
