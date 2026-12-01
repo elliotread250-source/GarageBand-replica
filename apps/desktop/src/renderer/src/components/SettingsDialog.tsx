@@ -1,5 +1,7 @@
 import type { Settings, SettingsPatch } from '@gbr/shared';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { audio } from '../audio/engine-client';
+import { resetMidi, useMidi } from '../audio/midi';
 import { t } from '../i18n';
 import { deviceLabel, useAudioDevices } from '../state/devices';
 import { useUi } from '../state/ui';
@@ -31,6 +33,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const settings = useUi((s) => s.settings);
   const [tab, setTab] = useState<Tab>('general');
   const devices = useAudioDevices();
+  const midi = useMidi();
+  const [latency, setLatency] = useState(audio.getLatency());
+  useEffect(() => {
+    const timer = setInterval(() => setLatency(audio.getLatency()), 500);
+    return () => clearInterval(timer);
+  }, []);
   if (!settings) return null;
 
   const save = (patch: SettingsPatch) => void window.gbr.settings.set(patch).then((s) => useUi.getState().setSettings(s));
@@ -92,6 +100,17 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </Row>
               <Row label={t('settings.keyboardSensitivity')}>
                 <input type="range" min={0} max={1} step={0.01} value={s.audio.keyboardSensitivity} onChange={(e) => save({ audio: { keyboardSensitivity: Number(e.target.value) } })} />
+              </Row>
+              <Row label={t('settings.latency')}>
+                <span data-testid="setting-latency">
+                  {latency ? t('settings.latencyValue', { total: latency.totalMs.toFixed(1), base: latency.baseMs.toFixed(1), output: latency.outputMs.toFixed(1) }) : t('settings.latencyUnknown')}
+                </span>
+              </Row>
+              <Row label={t('settings.midiStatus')}>
+                <span data-testid="setting-midi-status">
+                  {midi.error ? t('settings.midiError', { detail: midi.error }) : midi.inputs.length === 0 ? t('settings.midiNone') : `${t('settings.midiInputs', { count: midi.inputs.length })}: ${midi.inputs.map((i) => i.name).join(', ')}`}
+                </span>
+                <button className={styles.button} onClick={() => void resetMidi()}>{t('settings.resetMidi')}</button>
               </Row>
               <Check label={t('settings.thirdParty')} checked={false} onChange={() => undefined} disabled title={na} />
             </>

@@ -1,10 +1,15 @@
+import { MASTER_SLOT } from '@gbr/engine';
 import { Icon } from '@gbr/ui-kit';
 import { useEffect, useState } from 'react';
+import { audio } from '../audio/engine-client';
+import { useMusicalTyping } from '../audio/musical-typing';
 import { onCommandsChanged } from '../commands/registry';
 import { t } from '../i18n';
+import { useTransport, volumePositionToGain } from '../state/transport';
 import { useUi } from '../state/ui';
 import { CommandButton } from './CommandButton';
 import { Lcd } from './Lcd';
+import { LevelMeter } from './LevelMeter';
 import { showContextMenu } from './Menu';
 import styles from './Shell.module.css';
 
@@ -15,6 +20,12 @@ export function ControlBar() {
   const quickHelp = useUi((s) => s.quickHelp);
   const bottom = useUi((s) => s.bottom);
   const right = useUi((s) => s.right);
+  // Subscribing re-renders the bar so lit states follow the transport.
+  useTransport((s) => s.playing);
+  useTransport((s) => s.cycle);
+  useTransport((s) => s.metronome);
+  useTransport((s) => s.countInOn);
+  useMusicalTyping((s) => s.open);
 
   return (
     <div className={styles.controlBar} role="toolbar" aria-label="Control bar">
@@ -59,17 +70,44 @@ export function ControlBar() {
   );
 }
 
-/** Output level slider. The engine connects to it in Phase 1; until then it is shown disabled. */
+/** App output level (post master track) with the stereo output meter behind the handle and a clip light. */
 function MasterVolume() {
+  const position = useTransport((s) => s.outputVolume);
+  const clipped = useTransport((s) => s.clipped);
+  const setVolume = useTransport((s) => s.setOutputVolume);
+  const gain = volumePositionToGain(position);
+  const db = gain <= 0.0001 ? '−∞' : (20 * Math.log10(gain)).toFixed(1);
+  const title = `${t('qh.masterVolume.title')}: ${db} dB`;
   return (
-    <div className={styles.masterVolume} data-qh="masterVolume" title={`${t('qh.masterVolume.title')}: ${t('common.notAvailable')}`}>
+    <div className={styles.masterVolume} data-qh="masterVolume" title={title}>
       <Icon name="speaker" />
       <div className={styles.masterSlider}>
-        <div className={styles.masterTrack} />
-        <div className={styles.masterHandle} style={{ left: '80%', opacity: 0.45 }} />
-        <input type="range" min={0} max={1} step={0.001} defaultValue={0.8} disabled aria-label={t('qh.masterVolume.title')} />
+        <div className={styles.masterTrack}>
+          <LevelMeter slot={MASTER_SLOT} />
+        </div>
+        <div className={styles.masterHandle} style={{ left: `${position * 100}%` }} />
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.001}
+          value={position}
+          aria-label={t('qh.masterVolume.title')}
+          aria-valuetext={`${db} dB`}
+          data-testid="master-volume"
+          onChange={(e) => setVolume(Number(e.target.value))}
+          onClick={(e) => (e.ctrlKey ? setVolume(0.8) : undefined)}
+          onDoubleClick={() => setVolume(0.8)}
+        />
       </div>
-      <button className={styles.clipLed} aria-label="Clip indicator" disabled />
+      <button
+        className={styles.clipLed}
+        style={clipped ? { background: 'var(--record)', boxShadow: '0 0 5px var(--record)' } : undefined}
+        aria-label={clipped ? 'Output clipped. Click to clear.' : 'Clip indicator'}
+        aria-pressed={clipped}
+        data-testid="clip-led"
+        onClick={() => audio.clearClip()}
+      />
     </div>
   );
 }

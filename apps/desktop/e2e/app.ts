@@ -30,3 +30,22 @@ export async function openEmptyProject(page: Page): Promise<void> {
   await page.click('[data-testid="chooser-choose"]');
   await page.waitForSelector('[data-testid="tracks-area"]');
 }
+
+/** Shape of the handle the app exposes on `window.__gbrTest` in test mode. */
+export interface TestHandle {
+  audio: {
+    getStatus(): string;
+    transport(field: string): number;
+    getLatency(): { baseMs: number; outputMs: number; totalMs: number; sampleRate: number };
+    setTempo(bpm: number): void;
+    shared: { readMeter(slot: number, out: number[]): void };
+  };
+  useLiveNotes: { getState(): { held: Record<number, number> } };
+  useTransport: { getState(): Record<string, unknown> };
+}
+
+declare global {
+  interface Window {
+    __gbrTest: TestHandle;
+  }
+}

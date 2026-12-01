@@ -38,6 +38,9 @@ importers:
 
   apps/desktop:
     devDependencies:
+      '@gbr/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@gbr/shared':
         specifier: workspace:*
         version: link:../../packages/shared

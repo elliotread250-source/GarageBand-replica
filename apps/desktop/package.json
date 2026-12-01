@@ -17,6 +17,7 @@
     "package:dir": "electron-builder --dir --publish never"
   },
   "devDependencies": {
+    "@gbr/engine": "workspace:*",
     "@gbr/shared": "workspace:*",
     "@gbr/ui-kit": "workspace:*",
     "@playwright/test": "1.63.0",

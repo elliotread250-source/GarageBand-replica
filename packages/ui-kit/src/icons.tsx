@@ -126,6 +126,7 @@ const GLYPHS = {
   close: <path d="m4 4 8 8M12 4l-8 8" {...s} />,
   chevronDown: <path d="m4 6 4 4 4-4" {...s} />,
   chevronRight: <path d="m6 4 4 4-4 4" {...s} />,
+  chevronLeft: <path d="m10 4-4 4 4 4" {...s} />,
   chevronUpDown: <path d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3" {...s} />,
   gear: (
     <>

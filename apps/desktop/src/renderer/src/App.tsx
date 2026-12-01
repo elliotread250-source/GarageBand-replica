@@ -1,12 +1,18 @@
 import type { AppInfo } from '@gbr/shared';
 import { useEffect, useState } from 'react';
+import { bootAudio } from './audio/boot';
+import { audio } from './audio/engine-client';
+import { useLiveNotes } from './audio/live-notes';
+import { useTransport } from './state/transport';
 import { installShellCommands } from './commands/install-shell';
+import { installTransportCommands } from './commands/install-transport';
 import { useShortcuts } from './commands/useShortcuts';
 import { AboutDialog } from './components/AboutDialog';
 import { ControlBar } from './components/ControlBar';
 import { ContextMenuHost } from './components/Menu';
 import { MenuBar } from './components/MenuBar';
 import { QuickHelp, Toasts } from './components/Overlays';
+import { MusicalTypingWindow } from './components/MusicalTyping';
 import { BottomPane, Library, RightPane, TracksArea } from './components/Panes';
 import { ProjectChooser } from './components/ProjectChooser';
 import { SettingsDialog } from './components/SettingsDialog';
@@ -18,6 +24,7 @@ import { t } from './i18n';
 import { useUi } from './state/ui';
 
 installShellCommands();
+installTransportCommands();
 
 export function App() {
   const [info, setInfo] = useState<AppInfo | null>(null);
@@ -28,10 +35,15 @@ export function App() {
   useShortcuts();
 
   useEffect(() => {
-    void window.gbr.app.getInfo().then(setInfo);
+    void window.gbr.app.getInfo().then((appInfo) => {
+      setInfo(appInfo);
+      // The automated UI tests read engine state through this handle. It does not exist in normal runs.
+      if (appInfo.testMode) (window as unknown as { __gbrTest: unknown }).__gbrTest = { audio, useTransport, useLiveNotes };
+    });
     void window.gbr.settings.get().then((s) => {
       useUi.getState().setSettings(s);
       if (s.general.showQuickHelpOnLaunch && !useUi.getState().quickHelp) useUi.getState().toggleQuickHelp();
+      void bootAudio(s);
     });
     return window.gbr.settings.onChange((s) => useUi.getState().setSettings(s));
   }, []);
@@ -58,6 +70,7 @@ export function App() {
       {dialog === 'about' ? <AboutDialog info={info} onClose={closeDialog} /> : null}
       {dialog === 'settings' ? <SettingsDialog onClose={closeDialog} /> : null}
       {dialog === 'shortcuts' ? <ShortcutsDialog onClose={closeDialog} /> : null}
+      {view === 'studio' ? <MusicalTypingWindow /> : null}
       <QuickHelp />
       <Toasts />
       <ContextMenuHost />

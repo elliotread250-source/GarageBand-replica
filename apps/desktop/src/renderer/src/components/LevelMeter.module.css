@@ -1,0 +1,35 @@
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  height: 100%;
+  width: 100%;
+}
+.row {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  /* Green to -12 dB, yellow to -3 dB, red above (positions on the -60..+6 dB scale). */
+  background: linear-gradient(
+    to right,
+    var(--meter-green) 0 72.7%,
+    var(--meter-yellow) 72.7% 86.4%,
+    var(--meter-red) 86.4% 100%
+  );
+}
+.cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  background: #1a1a1c;
+}
+.hold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  opacity: 0;
+}

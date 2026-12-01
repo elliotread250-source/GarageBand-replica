@@ -2,12 +2,15 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phase 0 (skeleton).
-- Half-done: nothing.
-- Next three steps: (1) Phase 1 engine core: `@gbr/engine` graph, transport, tempo map, mixer, metering,
-  command queue, worklet and offline hosts, metronome, analog synth E2, basic reverb and echo.
-  (2) Musical Typing, on-screen keyboard and Web MIDI input wired to the engine, device selection.
-  (3) Golden-audio tests, then Phase 2 (document model and tracks area).
+- Finished: Phase 0 (skeleton). Phase 1 engine core, analog synth E2, echo and reverb, metronome and
+  count-in, transport (play, stop, bar moves, cycle), AudioWorklet host, engine restart on audio-thread
+  failure, master volume with output meter and clip light, Musical Typing, on-screen keyboard, Web MIDI
+  input with hot-plug, device hot-plug toasts, latency and MIDI status in Settings.
+- Half-done: nothing in flight.
+- Next three steps: (1) tag nothing yet; start Phase 2: `@gbr/model` (document, commands, undo/redo,
+  `.gbrp` save/open/autosave/backups) in a new package. (2) Track headers, regions (MIDI), ruler with cycle
+  strip, zoom and snap, region editing. (3) Editable LCD (tempo, key, time signature, tap tempo).
+- Model: the session switched from Fable to Opus 5.5 after the Fable usage warning; stay on Opus 5.5.
 - How to verify the current state: `pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm build && xvfb-run -a pnpm test:e2e`.
 
 ## Phase status
@@ -15,7 +18,7 @@
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Skeleton: monorepo, Electron shell, theme, typed IPC, CI, window layout, menus, settings, About | Done |
-| 1 | Engine core, analog synth, metronome, Musical Typing, MIDI input | Not started |
+| 1 | Engine core, analog synth, metronome, Musical Typing, MIDI input | Done |
 | 2 | Document model and tracks area | Not started |
 | 3 | MIDI recording, Piano Roll, Library, Smart Controls, sampler, first 80 patches, export (v0.1.0) | Not started |
 | 4 | Audio tracks, recording, Audio Editor, tuner, time-stretch and pitch | Not started |
@@ -27,6 +30,30 @@
 | 10 | Score, Learn to Play, sharing | Not started |
 | 11 | Polish, acceptance checklist, v1.0.0 | Not started |
 | 12 | VST3 hosting (optional) | Skipped by decision |
+
+## What Phase 1 verified
+
+- Engine unit and golden-audio tests (Vitest, offline host): silence with no input; live note in tune at unity
+  level; scheduled notes start on their exact sample; tempo changes move note times exactly; gain, constant-power
+  pan, mute and solo; click-free mute; cycle wraps without gaps; one-bar count-in with accented first beat and the
+  recording flag raised only after it; metronome silent when off; echo and reverb sends; parameter changes through
+  the lock-free queue; meters and transport position published through shared memory; controller chase without
+  retriggering notes; bit-identical repeat renders; golden fingerprint of a bass and pad arrangement.
+- Analog synth tests: all four waveforms in tune; octave, semitone and fine tuning; aliasing below -30 dB for a C7
+  saw; 24 dB low-pass, resonance, high-pass and band-pass responses; ADSR timing; idle detection; polyphony and the
+  sustain pedal; voice stealing at the polyphony limit; mono legato glide with fallback to the held note; pitch-bend
+  range; unison stereo spread with gain compensation; velocity; LFO vibrato through the mod matrix; stability at
+  extreme settings; a 16-voice chord renders in under a quarter of real time.
+- Tempo map: constant, step and ramped tempos convert exactly both ways.
+- MIDI decoding and Musical Typing: the exact key map of section 8.4 (white keys, black keys, Z/X octave in
+  C-2..C8, C/V velocity from 98, 1/2 bend with spring-back, 3-8 modulation 0/25/50/75/100/127, Tab sustain),
+  auto-repeat ignored, notes released correctly after an octave change, Space and R left to the app.
+- UI tests (Playwright for Electron with Chromium's fake audio device): the engine runs in the AudioWorklet at
+  44.1 kHz; Musical Typing plays a chord and lights keys; single-letter shortcuts are suspended while it has focus
+  and come back after clicking elsewhere; the on-screen keyboard plays with the mouse and flips back; play, stop,
+  bar forward and back, Enter to start, cycle wrap, stop-while-stopped; metronome and count-in buttons light
+  purple and the click never reaches the master meter; master volume slider and double-click reset; Settings shows
+  measured latency and MIDI status.
 
 ## What Phase 0 verified
 
@@ -42,10 +69,12 @@
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Everything outside Phase 0. In the current build that means: transport, recording, tracks, regions, editors,
-instruments, effects, loops, drummer, automation, global tracks, lessons, import and export, save and open.
-The six template tiles other than Empty Project are disabled until their content exists. The LCD shows values
-but is not yet editable. The master volume slider and zoom slider are disabled.
+Everything after Phase 1. In the current build that means: recording, tracks, regions, editors, the Library,
+instruments other than the analog synth, effects other than echo and reverb, loops, drummer, automation, global
+tracks, lessons, import and export, save and open. The six template tiles other than Empty Project are disabled
+until their content exists. The LCD shows live position, tempo, key and signature but is not yet editable. The
+zoom slider and the Record and Tuner buttons are disabled. Musical Typing plays a built-in poly synth on a hidden
+audition track until the Library lands in Phase 3.
 
 ## Needs checking on a real Windows 11 PC
 
@@ -60,6 +89,12 @@ no Windows desktop.
 - [ ] Display scaling at 100, 150, 200 and 300 %, and moving the window between monitors.
 - [ ] `.gbrp` and `.gbrz` file associations and icons (opening files arrives with Phase 2).
 - [ ] ARM64 build on a Windows-on-ARM device.
+- [ ] Key-press-to-sound latency at or below 20 ms with Musical Typing and a USB MIDI keyboard (the measured
+      output latency is shown in Settings, Audio/MIDI; the fake test device cannot measure the real figure).
+- [ ] USB and Bluetooth MIDI keyboards: notes, velocity, sustain pedal, pitch bend, modulation, hot-plug, and
+      the MIDI activity dot in the LCD.
+- [ ] Output device switching, unplugging the active output (fallback toast) and plugging in a new one.
+- [ ] Engine CPU on a 4-core machine with 32 tracks (budget check comes with Phase 5 effects).
 
 ## Acceptance checklist (specification section 25)
 
@@ -75,7 +110,7 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [ ] Ringtone, stems, MIDI, archive, PDF score
 
 ### Window
-- [~] Every control-bar button works and lights with the right colour (pane buttons work; transport, tuner, count-in, metronome and master volume are disabled)
+- [~] Every control-bar button works and lights with the right colour (panes, transport, cycle, metronome, count-in and master volume work; Record and Tuner arrive in Phases 3 and 4)
 - [~] LCD: 4 modes, editable tempo / key / time signature, tap tempo (4 modes work; editing not yet)
 - [x] Library, Smart Controls, Editor, Loop Browser, Note Pad, Media Browser, Quick Help toggle by button, menu and shortcut
 - [~] All menus populated and functional (all populated; unfinished commands are disabled with "Not available yet")
@@ -94,7 +129,7 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [ ] Multitrack
 - [ ] Audio takes
 - [ ] MIDI recording, merge and takes, capture last performance
-- [ ] Musical Typing exact key map
+- [x] Musical Typing exact key map
 - [ ] Tuner accurate to ±1 cent on test tones
 
 ### Editors
@@ -140,7 +175,7 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 ### Windows and GitHub
 - [~] Installer installs / uninstalls per-user (built by CI; not yet run on a real PC)
 - [ ] `.gbrp` double-click opens
-- [ ] Device hot-plug handled
+- [~] Device hot-plug handled (output fallback and "connected" toast implemented; needs a real device to verify)
 - [ ] DPI 100–300 % crisp
 - [ ] Accessibility checks
 - [ ] Performance budgets met
