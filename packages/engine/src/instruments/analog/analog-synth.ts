@@ -9,7 +9,8 @@ import { ANALOG_PARAMS, AP, DEST, MAX_UNISON, NUM_DESTS, NUM_MOD_SLOTS } from '.
 const CONTROL = 16;
 const MAX_VOICES = 32;
 const NUM_OSC = 3;
-const F_LP12 = 0, F_LP18 = 1, F_LP24 = 2, F_HP12 = 3, F_BP12 = 4, F_NOTCH = 5, F_OFF = 6;
+// Filter type indices (5 = notch is the switch default).
+const F_LP12 = 0, F_LP18 = 1, F_LP24 = 2, F_HP12 = 3, F_BP12 = 4, F_OFF = 6;
 /** Per filter and channel: one-pole state, SVF A (ic1, ic2), SVF B (ic1, ic2). */
 const FILTER_STATE = 5;
 const BUTTERWORTH_K = Math.SQRT2;
