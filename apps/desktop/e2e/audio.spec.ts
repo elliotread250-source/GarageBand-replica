@@ -155,9 +155,13 @@ test('metronome and count-in buttons light purple and the click stays out of the
 test('master volume slider sets the output gain and Settings shows latency and MIDI status', async () => {
   const { page } = ctx;
   const slider = page.getByTestId('master-volume');
-  await slider.fill('0.4');
+  // Range inputs are driven through their input event: Playwright's fill() is unreliable for them on Windows.
+  await slider.evaluate((el: HTMLInputElement) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, '0.4');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   await expect(slider).toHaveAttribute('aria-valuetext', /-18\.\d dB/);
-  await slider.dblclick();
+  await slider.dispatchEvent('dblclick');
   await expect(slider).toHaveAttribute('aria-valuetext', '0.0 dB');
 
   await page.keyboard.press('Control+Comma');
