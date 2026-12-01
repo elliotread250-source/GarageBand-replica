@@ -1,0 +1,610 @@
+import { BLOCK_SIZE, MAX_TRACKS, PPQ } from '@gbr/shared';
+import { Echo } from './effects/echo';
+import { Reverb } from './effects/reverb';
+import { SafetyLimiter } from './effects/safety-limiter';
+import { Metronome } from './metronome';
+import { CMD, CommandQueue, METRO, RECORD_SIZE, STRIP, TARGET } from './queue';
+import { createEffect, createInstrument } from './registry';
+import { MASTER_SLOT, SharedState, TRANSPORT } from './shared-state';
+import { EV, type EffectSlot, TrackStrip } from './strip';
+import { TempoMap, type TempoPoint } from './tempo-map';
+import { type ParamValues, type ProcessContext, type Processor, setState } from './types';
+
+const MAX_CLICKS = 16;
+
+export interface ProcessorConfig {
+  typeId: string;
+  state?: ParamValues;
+  bypass?: boolean;
+}
+
+export interface TrackConfig {
+  instrument?: ProcessorConfig | null;
+  effects?: ProcessorConfig[];
+  gain?: number;
+  pan?: number;
+  mute?: boolean;
+  solo?: boolean;
+  echoSend?: number;
+  reverbSend?: number;
+  liveInput?: boolean;
+  /** Sorted [tick, kind, d1, d2] quadruples (see EV in strip.ts). */
+  events?: Int32Array;
+}
+
+/** Structural changes. These allocate, so they are applied between blocks, never inside the render loop. */
+export type EngineMessage =
+  | { type: 'setTrack'; slot: number; config: TrackConfig | null }
+  | { type: 'setInstrument'; slot: number; instrument: ProcessorConfig | null }
+  | { type: 'setEffects'; slot: number; effects: ProcessorConfig[] }
+  | { type: 'setEvents'; slot: number; events: Int32Array }
+  | { type: 'setTempoMap'; points: TempoPoint[] }
+  | { type: 'setTimeSignature'; numerator: number; denominator: number }
+  | { type: 'setMasterEffects'; effects: ProcessorConfig[] }
+  | { type: 'setMasterSends'; echo?: ParamValues; reverb?: ParamValues }
+  | { type: 'reset' };
+
+export interface EngineOptions {
+  sampleRate?: number;
+  queue?: CommandQueue;
+  shared?: SharedState;
+  /** Real-time hosts enable the device-stage safety limiter. Offline renders leave it off. */
+  realtime?: boolean;
+  /** High-resolution clock in milliseconds, used only for the CPU meter. */
+  now?: () => number;
+}
+
+/**
+ * The mixer and transport. Renders 128-frame blocks, allocation-free. The same
+ * class runs inside the AudioWorklet, in the offline exporter and in tests.
+ */
+export class Engine {
+  readonly sampleRate: number;
+  readonly queue: CommandQueue;
+  readonly shared: SharedState;
+  readonly tempoMap = new TempoMap();
+  readonly metronome: Metronome;
+  private readonly realtime: boolean;
+  private readonly now: (() => number) | null;
+  private readonly tracks: (TrackStrip | null)[] = new Array<TrackStrip | null>(MAX_TRACKS).fill(null);
+  /** Slots in use, ascending, so the render loop never scans 255 empty entries. */
+  private slots: number[] = [];
+
+  // Transport
+  private playing = false;
+  private recording = false;
+  private pos = 0; // samples; negative during a count-in before bar 1
+  private cycleOn = false;
+  private cycleStartTick = 0;
+  private cycleEndTick = PPQ * 4 * 4;
+  private cycleStart = 0;
+  private cycleEnd = 0;
+  private cyclePass = 0;
+  private recordStartTick = 0;
+  private countInEndTick = -1;
+  private numerator = 4;
+  private denominator = 4;
+  private metroFlags: number = METRO.whilePlaying | METRO.whileRecording | METRO.accentBar;
+
+  // Master
+  private readonly masterL = new Float32Array(BLOCK_SIZE);
+  private readonly masterR = new Float32Array(BLOCK_SIZE);
+  private readonly echoL = new Float32Array(BLOCK_SIZE);
+  private readonly echoR = new Float32Array(BLOCK_SIZE);
+  private readonly reverbL = new Float32Array(BLOCK_SIZE);
+  private readonly reverbR = new Float32Array(BLOCK_SIZE);
+  readonly masterEcho: Echo;
+  readonly masterReverb: Reverb;
+  private masterEffects: EffectSlot[] = [];
+  private masterGain = 1;
+  private masterGainCur = 1;
+  private masterPan = 0;
+  private outputGain = 1;
+  private outputGainCur = 1;
+  private echoTail = 0;
+  private reverbTail = 0;
+  private readonly limiter: SafetyLimiter;
+
+  private readonly record = new Float64Array(RECORD_SIZE);
+  private readonly ctx: ProcessContext;
+  private engineSamples = 0;
+  private cpu = 0;
+  private midiActivity = 0;
+  /** Bound once so scheduling does not create closures in the audio thread. */
+  private segmentStart = 0;
+  private segmentOffset = 0;
+  private readonly clickQueue = new Int32Array(MAX_CLICKS * 2);
+  private clickCount = 0;
+  private readonly offsetOf = (tick: number): number =>
+    Math.round(this.tempoMap.ticksToSeconds(tick) * this.sampleRate) - this.segmentStart + this.segmentOffset;
+
+  constructor(options: EngineOptions = {}) {
+    this.sampleRate = options.sampleRate ?? 44100;
+    this.queue = options.queue ?? new CommandQueue();
+    this.shared = options.shared ?? new SharedState();
+    this.realtime = options.realtime ?? false;
+    this.now = options.now ?? null;
+    this.metronome = new Metronome(this.sampleRate);
+    this.masterEcho = new Echo(this.sampleRate);
+    this.masterReverb = new Reverb(this.sampleRate);
+    // Send effects return wet signal only.
+    setParamById(this.masterEcho, 'mix', 1);
+    setParamById(this.masterReverb, 'mix', 1);
+    this.limiter = new SafetyLimiter(this.sampleRate);
+    this.ctx = { sampleRate: this.sampleRate, tempo: 120, playing: false, beat: 0 };
+    this.updateCycleSamples();
+  }
+
+  // ---------------------------------------------------------------- structure
+
+  handleMessage(msg: EngineMessage): void {
+    switch (msg.type) {
+      case 'setTrack': {
+        if (msg.slot < 0 || msg.slot >= MAX_TRACKS) return;
+        if (!msg.config) {
+          this.tracks[msg.slot] = null;
+        } else {
+          const strip = this.tracks[msg.slot] ?? new TrackStrip();
+          const c = msg.config;
+          if (c.instrument !== undefined) strip.instrument = this.buildInstrument(c.instrument, strip.instrument);
+          if (c.effects) strip.effects = this.buildEffects(c.effects, strip.effects);
+          if (c.gain !== undefined) strip.gain = c.gain;
+          if (c.pan !== undefined) strip.pan = c.pan;
+          if (c.mute !== undefined) strip.mute = c.mute;
+          if (c.solo !== undefined) strip.solo = c.solo;
+          if (c.echoSend !== undefined) strip.echoSend = c.echoSend;
+          if (c.reverbSend !== undefined) strip.reverbSend = c.reverbSend;
+          if (c.liveInput !== undefined) strip.liveInput = c.liveInput;
+          if (c.events) this.assignEvents(strip, c.events);
+          this.tracks[msg.slot] = strip;
+        }
+        this.rebuildSlots();
+        break;
+      }
+      case 'setInstrument': {
+        const strip = this.tracks[msg.slot];
+        if (strip) strip.instrument = this.buildInstrument(msg.instrument, strip.instrument);
+        break;
+      }
+      case 'setEffects': {
+        const strip = this.tracks[msg.slot];
+        if (strip) strip.effects = this.buildEffects(msg.effects, strip.effects);
+        break;
+      }
+      case 'setEvents': {
+        const strip = this.tracks[msg.slot];
+        if (strip) this.assignEvents(strip, msg.events);
+        break;
+      }
+      case 'setTempoMap': {
+        const tick = this.currentTick();
+        this.tempoMap.set(msg.points);
+        this.pos = Math.round(this.tempoMap.ticksToSeconds(tick) * this.sampleRate);
+        this.updateCycleSamples();
+        break;
+      }
+      case 'setTimeSignature':
+        this.numerator = Math.max(1, msg.numerator | 0);
+        this.denominator = Math.max(1, msg.denominator | 0);
+        break;
+      case 'setMasterEffects':
+        this.masterEffects = this.buildEffects(msg.effects, this.masterEffects);
+        break;
+      case 'setMasterSends':
+        if (msg.echo) setState(this.masterEcho, { ...msg.echo, mix: 1 });
+        if (msg.reverb) setState(this.masterReverb, { ...msg.reverb, mix: 1 });
+        break;
+      case 'reset':
+        this.tracks.fill(null);
+        this.rebuildSlots();
+        this.masterEffects = [];
+        this.masterEcho.reset();
+        this.masterReverb.reset();
+        this.playing = false;
+        this.recording = false;
+        this.pos = 0;
+        break;
+    }
+  }
+
+  private buildInstrument(config: ProcessorConfig | null, existing: TrackStrip['instrument']): TrackStrip['instrument'] {
+    if (!config) return null;
+    // Same engine type: keep the instance (and any held notes) and just load the new state.
+    const inst = existing && existing.typeId === config.typeId ? existing : createInstrument(config.typeId, this.sampleRate);
+    if (inst) setState(inst, config.state);
+    return inst;
+  }
+
+  private buildEffects(configs: ProcessorConfig[], existing: EffectSlot[]): EffectSlot[] {
+    return configs.flatMap((config, i): EffectSlot[] => {
+      const prev = existing[i];
+      const effect = prev && prev.effect.typeId === config.typeId ? prev.effect : createEffect(config.typeId, this.sampleRate);
+      if (!effect) return [];
+      setState(effect, config.state);
+      return [{ effect, bypass: Boolean(config.bypass) }];
+    });
+  }
+
+  private assignEvents(strip: TrackStrip, events: Int32Array): void {
+    strip.events = events;
+    strip.seek(this.currentTick());
+  }
+
+  private rebuildSlots(): void {
+    this.slots = [];
+    for (let i = 0; i < MAX_TRACKS; i++) if (this.tracks[i]) this.slots.push(i);
+  }
+
+  track(slot: number): TrackStrip | null {
+    return this.tracks[slot] ?? null;
+  }
+
+  // ---------------------------------------------------------------- transport
+
+  currentTick(): number {
+    return this.tempoMap.secondsToTicks(this.pos / this.sampleRate);
+  }
+
+  get isPlaying(): boolean {
+    return this.playing;
+  }
+
+  private ticksPerBar(): number {
+    return ((PPQ * 4) / this.denominator) * this.numerator;
+  }
+
+  private updateCycleSamples(): void {
+    this.cycleStart = Math.round(this.tempoMap.ticksToSeconds(this.cycleStartTick) * this.sampleRate);
+    this.cycleEnd = Math.round(this.tempoMap.ticksToSeconds(this.cycleEndTick) * this.sampleRate);
+  }
+
+  private locate(tick: number): void {
+    for (const slot of this.slots) this.tracks[slot]!.releaseScheduled(0);
+    this.pos = Math.round(this.tempoMap.ticksToSeconds(tick) * this.sampleRate);
+    for (const slot of this.slots) {
+      const strip = this.tracks[slot]!;
+      strip.seek(tick);
+      if (this.playing) strip.chase(tick, 0);
+    }
+  }
+
+  private startPlayback(countInBars: number, record: boolean): void {
+    let startTick = this.currentTick();
+    if (this.cycleOn && (record || startTick >= this.cycleEndTick || countInBars > 0)) startTick = this.cycleStartTick;
+    this.recordStartTick = startTick;
+    this.recording = record;
+    this.countInEndTick = -1;
+    let from = startTick;
+    if (countInBars > 0) {
+      from = startTick - countInBars * this.ticksPerBar();
+      this.countInEndTick = startTick;
+    }
+    this.playing = true;
+    this.locate(from);
+  }
+
+  private stopPlayback(): void {
+    this.playing = false;
+    this.recording = false;
+    this.countInEndTick = -1;
+    for (const slot of this.slots) this.tracks[slot]!.releaseScheduled(0);
+    if (this.pos < 0) this.pos = 0;
+  }
+
+  // ---------------------------------------------------------------- commands
+
+  private drainCommands(): void {
+    const rec = this.record;
+    const queue = this.queue;
+    while (queue.pop(rec)) {
+      const type = rec[0]!;
+      const slot = rec[1]!;
+      const a = rec[2]!;
+      const b = rec[3]!;
+      const c = rec[4]!;
+      const d = rec[5]!;
+      switch (type) {
+        case CMD.noteOn: this.liveEvent(slot, EV.noteOn, a, Math.max(1, Math.round(b * 127))); break;
+        case CMD.noteOff: this.liveEvent(slot, EV.noteOff, a, 0); break;
+        case CMD.controlChange: this.liveEvent(slot, EV.controlChange, a, b); break;
+        case CMD.pitchBend: this.liveEvent(slot, EV.pitchBend, Math.round(a * 8191) + 8192, 0); break;
+        case CMD.aftertouch: this.liveEvent(slot, EV.aftertouch, Math.round(a * 127), 0); break;
+        case CMD.allNotesOff:
+          for (const s of this.slots) if (slot < 0 || s === slot) this.tracks[s]!.instrument?.allNotesOff();
+          break;
+        case CMD.setParam: this.setParam(slot, a, b, c); break;
+        case CMD.setStrip: this.setStrip(slot, a, b); break;
+        case CMD.play: if (!this.playing) this.startPlayback(0, a > 0.5); break;
+        case CMD.playWithCountIn: if (!this.playing) this.startPlayback(a, b > 0.5); break;
+        case CMD.stop: if (this.playing) this.stopPlayback(); break;
+        case CMD.locate: this.locate(a); break;
+        case CMD.setTempo: {
+          const tick = this.currentTick();
+          this.tempoMap.setConstant(a);
+          this.pos = Math.round(this.tempoMap.ticksToSeconds(tick) * this.sampleRate);
+          this.updateCycleSamples();
+          break;
+        }
+        case CMD.setCycle:
+          this.cycleOn = a > 0.5;
+          if (c > b) {
+            this.cycleStartTick = b;
+            this.cycleEndTick = c;
+          }
+          this.updateCycleSamples();
+          break;
+        case CMD.setMetronome:
+          this.metroFlags = a;
+          this.metronome.volume = b;
+          this.metronome.sound = c;
+          break;
+        case CMD.setOutputGain: this.outputGain = a; break;
+        default:
+      }
+      void d;
+    }
+  }
+
+  /** Live MIDI: slot >= 0 addresses one track; -1 goes to every track with live input on. */
+  private liveEvent(slot: number, kind: number, d1: number, d2: number): void {
+    this.midiActivity++;
+    if (slot >= 0) {
+      this.tracks[slot]?.pushEvent(0, kind, d1, d2);
+      return;
+    }
+    for (const s of this.slots) {
+      const strip = this.tracks[s]!;
+      if (strip.liveInput) strip.pushEvent(0, kind, d1, d2);
+    }
+  }
+
+  private setParam(slot: number, target: number, index: number, value: number): void {
+    let proc: Processor | null | undefined;
+    if (target === TARGET.masterEcho) proc = this.masterEcho;
+    else if (target === TARGET.masterReverb) proc = this.masterReverb;
+    else if (target >= TARGET.masterEffect) proc = this.masterEffects[target - TARGET.masterEffect]?.effect;
+    else {
+      const strip = this.tracks[slot];
+      if (!strip) return;
+      proc = target === TARGET.instrument ? strip.instrument : strip.effects[target - TARGET.effect]?.effect;
+    }
+    proc?.setParam(index, value);
+  }
+
+  private setStrip(slot: number, field: number, value: number): void {
+    if (slot === MASTER_SLOT) {
+      if (field === STRIP.gain) this.masterGain = value;
+      else if (field === STRIP.pan) this.masterPan = value;
+      return;
+    }
+    const strip = this.tracks[slot];
+    if (!strip) return;
+    switch (field) {
+      case STRIP.gain: strip.gain = value; break;
+      case STRIP.pan: strip.pan = value < -1 ? -1 : value > 1 ? 1 : value; break;
+      case STRIP.mute: strip.mute = value > 0.5; break;
+      case STRIP.solo: strip.solo = value > 0.5; break;
+      case STRIP.echoSend: strip.echoSend = value; break;
+      case STRIP.reverbSend: strip.reverbSend = value; break;
+      case STRIP.liveInput: strip.liveInput = value > 0.5; break;
+      default:
+    }
+  }
+
+  // ---------------------------------------------------------------- render
+
+  /** Renders `frames` samples into outL/outR starting at `offset`. Any length; processed in 128-frame blocks. */
+  process(outL: Float32Array, outR: Float32Array, offset = 0, frames = outL.length - offset): void {
+    const t0 = this.now ? this.now() : 0;
+    let done = 0;
+    while (done < frames) {
+      const n = Math.min(BLOCK_SIZE, frames - done);
+      this.processBlock(outL, outR, offset + done, n);
+      done += n;
+    }
+    if (this.now && frames > 0) {
+      const load = (this.now() - t0) / ((frames / this.sampleRate) * 1000);
+      this.cpu += (load - this.cpu) * (load > this.cpu ? 0.5 : 0.05);
+      this.shared.transport[TRANSPORT.cpuLoad] = this.cpu;
+      if (load > 1) this.shared.transport[TRANSPORT.dropouts] = this.shared.transport[TRANSPORT.dropouts]! + 1;
+    }
+  }
+
+  private processBlock(outL: Float32Array, outR: Float32Array, outOffset: number, frames: number): void {
+    this.drainCommands();
+    const ctx = this.ctx;
+    const startTick = this.currentTick();
+    ctx.tempo = this.tempoMap.bpmAtTick(startTick);
+    ctx.playing = this.playing;
+    ctx.beat = startTick / PPQ;
+
+    if (this.playing) this.advanceTransport(frames);
+
+    const mL = this.masterL, mR = this.masterR;
+    const eL = this.echoL, eR = this.echoR;
+    const vL = this.reverbL, vR = this.reverbR;
+    for (let i = 0; i < frames; i++) {
+      mL[i] = 0; mR[i] = 0; eL[i] = 0; eR[i] = 0; vL[i] = 0; vR[i] = 0;
+    }
+
+    let anySolo = false;
+    for (const slot of this.slots) if (this.tracks[slot]!.solo) anySolo = true;
+    let echoFed = false;
+    let reverbFed = false;
+    const shared = this.shared;
+    for (const slot of this.slots) {
+      const strip = this.tracks[slot]!;
+      if (!strip.render(frames, ctx)) continue;
+      const audible = !strip.mute && (!anySolo || strip.solo);
+      if (!audible && !strip.fading()) {
+        // Still rendered above so instruments keep their state while muted.
+        strip.mix(frames, false, mL, mR, eL, eR, vL, vR);
+        continue;
+      }
+      strip.mix(frames, audible, mL, mR, eL, eR, vL, vR);
+      if (strip.echoSend > 0.0001) echoFed = true;
+      if (strip.reverbSend > 0.0001) reverbFed = true;
+      shared.writeMeter(slot, strip.peakL, strip.peakR, strip.rmsL, strip.rmsR);
+    }
+
+    // Shared send effects: run while fed, and afterwards until their tails have rung out.
+    if (echoFed) this.echoTail = this.masterEcho.tailSeconds() * this.sampleRate;
+    if (echoFed || this.echoTail > 0) {
+      this.masterEcho.process(eL, eR, frames, ctx);
+      for (let i = 0; i < frames; i++) {
+        mL[i] = mL[i]! + eL[i]!;
+        mR[i] = mR[i]! + eR[i]!;
+      }
+      this.echoTail -= frames;
+    }
+    if (reverbFed) this.reverbTail = this.masterReverb.tailSeconds() * this.sampleRate;
+    if (reverbFed || this.reverbTail > 0) {
+      this.masterReverb.process(vL, vR, frames, ctx);
+      for (let i = 0; i < frames; i++) {
+        mL[i] = mL[i]! + vL[i]!;
+        mR[i] = mR[i]! + vR[i]!;
+      }
+      this.reverbTail -= frames;
+    }
+
+    for (const slot of this.masterEffects) if (!slot.bypass) slot.effect.process(mL, mR, frames, ctx);
+
+    // Master fader and balance, then metering.
+    const balL = this.masterPan > 0 ? 1 - this.masterPan : 1;
+    const balR = this.masterPan < 0 ? 1 + this.masterPan : 1;
+    let g = this.masterGainCur;
+    const gStep = (this.masterGain - g) / frames;
+    let pL = 0, pR = 0, qL = 0, qR = 0;
+    for (let i = 0; i < frames; i++) {
+      g += gStep;
+      const xL = mL[i]! * g * balL;
+      const xR = mR[i]! * g * balR;
+      mL[i] = xL;
+      mR[i] = xR;
+      const aL = xL < 0 ? -xL : xL;
+      const aR = xR < 0 ? -xR : xR;
+      if (aL > pL) pL = aL;
+      if (aR > pR) pR = aR;
+      qL += xL * xL;
+      qR += xR * xR;
+    }
+    this.masterGainCur = this.masterGain;
+    shared.writeMeter(MASTER_SLOT, pL, pR, Math.sqrt(qL / frames), Math.sqrt(qR / frames));
+
+    // The click joins after the master so it is never part of the mix itself.
+    this.renderClicks(mL, mR, frames);
+
+    let og = this.outputGainCur;
+    const ogStep = (this.outputGain - og) / frames;
+    for (let i = 0; i < frames; i++) {
+      og += ogStep;
+      mL[i] = mL[i]! * og;
+      mR[i] = mR[i]! * og;
+    }
+    this.outputGainCur = this.outputGain;
+    if (this.realtime) {
+      if (this.limiter.process(mL, mR, frames)) shared.transport[TRANSPORT.clipped] = 1;
+    } else if (pL > 1 || pR > 1) {
+      shared.transport[TRANSPORT.clipped] = 1;
+    }
+    for (let i = 0; i < frames; i++) {
+      outL[outOffset + i] = mL[i]!;
+      outR[outOffset + i] = mR[i]!;
+    }
+
+    this.engineSamples += frames;
+    const tr = shared.transport;
+    const tick = this.currentTick();
+    tr[TRANSPORT.positionSamples] = this.pos;
+    tr[TRANSPORT.positionTicks] = tick;
+    tr[TRANSPORT.playing] = this.playing ? 1 : 0;
+    tr[TRANSPORT.recording] = this.recording && (this.countInEndTick < 0 || tick >= this.countInEndTick) ? 1 : 0;
+    tr[TRANSPORT.tempo] = ctx.tempo;
+    tr[TRANSPORT.countIn] = this.playing && this.countInEndTick >= 0 && tick < this.countInEndTick ? Math.ceil((this.countInEndTick - tick) / this.ticksPerBar()) : 0;
+    tr[TRANSPORT.cyclePass] = this.cyclePass;
+    tr[TRANSPORT.engineSamples] = this.engineSamples;
+    tr[TRANSPORT.midiActivity] = this.midiActivity;
+    tr[TRANSPORT.recordStartTick] = this.recordStartTick;
+  }
+
+  /** Moves the playhead through one block, scheduling track events and clicks, wrapping at the cycle end. */
+  private advanceTransport(frames: number): void {
+    let remaining = frames;
+    let offset = 0;
+    const sr = this.sampleRate;
+    while (remaining > 0) {
+      let n = remaining;
+      const cycling = this.cycleOn && this.cycleEnd > this.cycleStart;
+      if (cycling && this.pos < this.cycleEnd && this.pos + n > this.cycleEnd) n = this.cycleEnd - this.pos;
+      if (n > 0) {
+        const endTick = this.tempoMap.secondsToTicks((this.pos + n) / sr);
+        this.segmentStart = this.pos;
+        this.segmentOffset = offset;
+        const maxOffset = offset + n - 1;
+        if (endTick > 0) {
+          for (const slot of this.slots) this.tracks[slot]!.scheduleUntil(endTick, offset, maxOffset, this.offsetOf);
+        }
+        this.scheduleClicks(this.tempoMap.secondsToTicks(this.pos / sr), endTick, offset, maxOffset);
+        this.pos += n;
+        offset += n;
+        remaining -= n;
+      }
+      if (cycling && this.pos === this.cycleEnd) {
+        const at = offset < frames ? offset : frames - 1;
+        for (const slot of this.slots) {
+          const strip = this.tracks[slot]!;
+          strip.releaseScheduled(at);
+          strip.seek(this.cycleStartTick);
+        }
+        this.pos = this.cycleStart;
+        this.cyclePass++;
+      }
+    }
+  }
+
+  private scheduleClicks(fromTick: number, toTick: number, blockOffset: number, maxOffset: number): void {
+    const countingIn = this.countInEndTick >= 0 && fromTick < this.countInEndTick;
+    const flags = this.metroFlags;
+    const enabled = (flags & METRO.enabled) !== 0 && (this.recording ? (flags & METRO.whileRecording) !== 0 : (flags & METRO.whilePlaying) !== 0);
+    if (!countingIn && !enabled) return;
+    const compound = this.denominator === 8 && this.numerator > 3 && this.numerator % 3 === 0;
+    const grid = (PPQ * 4) / this.denominator;
+    const bar = grid * this.numerator;
+    let k = Math.ceil(fromTick / grid - 1e-9);
+    for (let tick = k * grid; tick < toTick; k++, tick = k * grid) {
+      if (!countingIn && this.countInEndTick >= 0 && tick < this.countInEndTick) continue;
+      const inBar = ((tick % bar) + bar) % bar;
+      const beatIndex = Math.round(inBar / grid);
+      let strength = 1;
+      if (beatIndex === 0) strength = (flags & METRO.accentBar) !== 0 ? 2 : 1;
+      else if (compound && beatIndex % 3 !== 0) strength = 0;
+      let off = this.offsetOf(tick);
+      off = off < blockOffset ? blockOffset : off > maxOffset ? maxOffset : off;
+      if (this.clickCount < MAX_CLICKS) {
+        this.clickQueue[this.clickCount * 2] = off;
+        this.clickQueue[this.clickCount * 2 + 1] = strength;
+        this.clickCount++;
+      }
+    }
+  }
+
+  /** Renders the click into the block, starting each queued click on its exact sample. */
+  private renderClicks(l: Float32Array, r: Float32Array, frames: number): void {
+    let pos = 0;
+    for (let i = 0; i < this.clickCount; i++) {
+      const at = this.clickQueue[i * 2]!;
+      if (at > pos) {
+        this.metronome.process(l, r, pos, at - pos);
+        pos = at;
+      }
+      this.metronome.trigger(this.clickQueue[i * 2 + 1]!);
+    }
+    this.clickCount = 0;
+    if (pos < frames) this.metronome.process(l, r, pos, frames - pos);
+  }
+}
+
+function setParamById(p: Processor, id: string, value: number): void {
+  const i = p.params.findIndex((s) => s.id === id);
+  if (i >= 0) p.setParam(i, value);
+}
