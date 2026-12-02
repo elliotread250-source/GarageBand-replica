@@ -1,7 +1,10 @@
 import { type AudioSegment, EV, EVENT_FIELDS } from '@gbr/shared';
 import { quantizeTick } from './quantize';
 import { playedNotes, visibleLength } from './regions';
-import type { AudioRegion, MidiRegion, Project, Track } from './schema';
+import type { AudioRegion, DrummerRegion, MidiRegion, Project, Track } from './schema';
+
+/** Plays a drummer region: its notes in absolute ticks (supplied by the content package). */
+export type DrummerPlayer = (region: DrummerRegion) => readonly { tick: number; length: number; pitch: number; velocity: number }[];
 
 interface RawEvent {
   tick: number;
@@ -52,10 +55,18 @@ export function transpositionAt(project: Project, tick: number): number {
  * unrolled, transposition and velocity offsets applied, quantize applied
  * non-destructively. Drum tracks never follow the transposition track.
  */
-export function trackEvents(project: Project, track: Track, isDrumKit = false): Int32Array {
+export function trackEvents(project: Project, track: Track, isDrumKit = false, drummer?: DrummerPlayer): Int32Array {
   const events: RawEvent[] = [];
   for (const r of track.regions) {
-    if (r.mute || r.kind !== 'midi') continue;
+    if (r.mute) continue;
+    if (r.kind === 'drummer') {
+      for (const n of drummer?.(r) ?? []) {
+        events.push({ tick: n.tick, kind: EV.noteOn, d1: n.pitch, d2: clampInt(n.velocity, 1, 127) });
+        events.push({ tick: n.tick + Math.max(1, n.length), kind: EV.noteOff, d1: n.pitch, d2: 0 });
+      }
+      continue;
+    }
+    if (r.kind !== 'midi') continue;
     const transpose = isDrumKit ? 0 : transpositionAt(project, r.start);
     regionEvents(r, events, transpose);
   }
