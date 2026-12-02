@@ -63,6 +63,13 @@ jobs:
           Get-ChildItem apps/desktop/release -File | Where-Object { $_.Extension -in '.exe', '.zip' } | ForEach-Object {
             "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
           } | Tee-Object -FilePath apps/desktop/release/SHA256SUMS.txt
+      # Just the installer, kept for 90 days: the download link for the newest tested build.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GarageBand-Replica-Setup
+          retention-days: 90
+          compression-level: 0
+          path: apps/desktop/release/*Setup*.exe
       - uses: actions/upload-artifact@v4
         with:
           name: installer
