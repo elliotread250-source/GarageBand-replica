@@ -581,7 +581,8 @@
     "pluginParameter": "{name}",
     "send": "Send Level",
     "importAudio": "Import Audio",
-    "importMidi": "Import MIDI"
+    "importMidi": "Import MIDI",
+    "unpackTakes": "Unpack Takes"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -657,7 +658,11 @@
     "noTrack": "Select or record-enable a software instrument track to record.",
     "nothingToCapture": "There is no recent performance to capture.",
     "take": "Take {n}",
-    "deleteTakeN": "Delete Take {n}"
+    "deleteTakeN": "Delete Take {n}",
+    "diskLow": "Less than 500 MB of disk space is left. Recording may stop soon.",
+    "diskFull": "The disk is almost full (less than 100 MB left), so recording stopped.",
+    "audioFailed": "Recording stopped: {detail}",
+    "unpackTakes": "Unpack Takes to New Tracks"
   },
   "editor": {
     "inspector": "Editor inspector",

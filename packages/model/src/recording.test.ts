@@ -81,3 +81,64 @@ describe('recording', () => {
     expect(h.doc.tracks[0]!.regions).toEqual([]);
   });
 });
+
+describe('audio recording', () => {
+  const audioProject = () => {
+    const p = createProject();
+    const track = addTrack(p, 'audio', { name: 'Vocals' });
+    return { p, track };
+  };
+
+  it('places one take as a plain region with the latency hidden at its start', async () => {
+    const { commitAudioRecording } = await import('./recording');
+    const { p, track } = audioProject();
+    const id = commitAudioRecording(p, track.id, [{ fileId: 'Vocals#1.wav', start: 3840, offset: 25, length: 7680 }], 120)!;
+    const r = track.regions[0]!;
+    expect(r.id).toBe(id);
+    expect(r).toMatchObject({ kind: 'audio', start: 3840, length: 7680, offset: 25, fileId: 'Vocals#1.wav', name: 'Vocals', imported: false });
+    expect(r.kind === 'audio' && r.takes).toBeUndefined();
+  });
+
+  it('makes a take folder from cycle passes, switches, deletes and unpacks takes', async () => {
+    const { commitAudioRecording, selectTake, deleteTake, unpackTakes } = await import('./recording');
+    const { p, track } = audioProject();
+    const takes = [1, 2, 3].map((n) => ({ fileId: `Vocals#${n}.wav`, start: 0, offset: 10, length: 3840 }));
+    const id = commitAudioRecording(p, track.id, takes, 120)!;
+    const r = () => track.regions[0]! as Extract<(typeof track.regions)[number], { kind: 'audio' }>;
+    expect(r().fileId).toBe('Vocals#3.wav');
+    expect(r().activeTake).toBe(2);
+    selectTake(p, id, 0);
+    expect(r().fileId).toBe('Vocals#1.wav');
+    deleteTake(p, id, 0);
+    expect(r().takes!.map((t) => t.fileId)).toEqual(['Vocals#2.wav', 'Vocals#3.wav']);
+    expect(r().fileId).toBe('Vocals#2.wav');
+    const ids = unpackTakes(p, id);
+    expect(ids).toHaveLength(1);
+    expect(p.tracks).toHaveLength(2);
+    expect(p.tracks[1]!.regions[0]).toMatchObject({ kind: 'audio', fileId: 'Vocals#3.wav' });
+    expect(r().takes).toBeUndefined();
+  });
+
+  it('recording over existing audio trims it non-destructively', async () => {
+    const { commitAudioRecording } = await import('./recording');
+    const { p, track } = audioProject();
+    commitAudioRecording(p, track.id, [{ fileId: 'a.wav', start: 0, offset: 0, length: 7680 }], 120);
+    commitAudioRecording(p, track.id, [{ fileId: 'b.wav', start: 3840, offset: 0, length: 1920 }], 120);
+    const regions = track.regions.map((x) => [x.start, x.length, x.kind === 'audio' ? x.fileId : '', x.offset]);
+    expect(regions).toEqual([
+      [0, 3840, 'a.wav', 0],
+      [3840, 1920, 'b.wav', 0],
+      [5760, 1920, 'a.wav', 5760],
+    ]);
+  });
+});
+
+describe('recorded take placement', () => {
+  it('starts the region where recording started and hides the round-trip latency at the head of the file', async () => {
+    const { placeRecordedTake } = await import('./recording');
+    const at120 = (sec: number) => sec * 1920; // 120 BPM: 1920 ticks per second
+    // Recording began at 2 s (bar 2); 10 ms of round-trip latency; one second captured.
+    expect(placeRecordedTake(at120, 88200, 44100, 441, 44100)).toEqual({ start: 3840, offset: 19, length: 1900 });
+    expect(placeRecordedTake(at120, 88200, 44100, 0, 44100)).toEqual({ start: 3840, offset: 0, length: 1920 });
+  });
+});

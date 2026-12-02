@@ -33,7 +33,7 @@ interface Mirror {
 
 /**
  * An audio track listens to the interface while it is selected, armed or monitoring.
- * It records when armed (Record Enable column shown) or, with the column hidden, when selected.
+ * It records when armed, or when it is selected and no track is armed.
  */
 export function inputFor(doc: Project, track: Track): InputConfig | null {
   if (track.type !== 'audio') return null;
@@ -48,7 +48,8 @@ export function inputFor(doc: Project, track: Track): InputConfig | null {
     gateDb: rec.gateDb,
     monitor: track.monitor,
     feedbackProtection: rec.feedbackProtection,
-    record: doc.ui.header.recordEnable ? track.armed : selected,
+    // Armed tracks record when any track is armed; otherwise the selected one does.
+    record: !track.locked && (doc.tracks.some((tr) => tr.armed) ? track.armed : selected),
   };
 }
 

@@ -7,6 +7,7 @@ import { useSelection } from '../state/selection';
 import { useTransport } from '../state/transport';
 import { useUi } from '../state/ui';
 import { audio } from './engine-client';
+import { audioRecordTargets, beginAudioTake, finishAudioTake, pollAudioRecorder } from './audio-recorder';
 
 interface LiveEvent {
   tick: number;
@@ -40,6 +41,7 @@ const SAMPLE_RATE = 44100;
 const retro: LiveEvent[] = [];
 
 let targets: string[] = [];
+let audioTargets: ReturnType<typeof audioRecordTargets> = [];
 let wasRecording = false;
 let recordStart = 0;
 let lastTick = 0;
@@ -90,6 +92,7 @@ export function pollRecorder(): void {
   const tick = Math.round(audio.transport('positionTicks'));
   const pass = audio.transport('cyclePass');
   if (recordingNow && !wasRecording) beginTake();
+  pollAudioRecorder();
   audio.shared.drainLive((evTick, samples, playing, kind, d1, d2) => {
     const e = { tick: evTick, samples, playing, kind, d1, d2 };
     retro.push(e);
@@ -128,7 +131,8 @@ function beginTake(): void {
   passes = [];
   current = { notes: [], controllers: [] };
   open = new Map();
-  useRecorder.setState({ active: true, trackIds: targets, start: recordStart, end: recordStart, liveNotes: [] });
+  beginAudioTake(audioTargets, recordStart);
+  useRecorder.setState({ active: true, trackIds: [...targets, ...audioTargets.map((a) => a.trackId)], start: recordStart, end: recordStart, liveNotes: [] });
 }
 
 function finishTake(): void {
@@ -139,19 +143,22 @@ function finishTake(): void {
   const start = cycle.on ? cycle.start : Math.floor(recordStart / b) * b;
   const end = cycle.on ? cycle.end : Math.max(start + b, Math.ceil(stopTick / b) * b);
   const takes = useUi.getState().settings?.general.cycleRecordingMode !== 'merge' && cycle.on;
-  const ids = targets.length
-    ? edit(t('undo.record'), (d) => targets.map((id) => commitRecording(d, id, start, end, passes, { takes })).filter((x): x is string => x !== null))
+  const midiTargets = targets.filter((id) => useProject.getState().doc.tracks.some((tr) => tr.id === id && tr.type === 'instrument'));
+  const ids = midiTargets.length
+    ? edit(t('undo.record'), (d) => midiTargets.map((id) => commitRecording(d, id, start, end, passes, { takes })).filter((x): x is string => x !== null))
     : [];
   if (ids.length) useSelection.getState().set(ids);
   useRecorder.setState({ active: false, trackIds: [], liveNotes: [] });
   passes = [];
+  void finishAudioTake().then((audioIds) => {
+    if (audioIds.length) useSelection.getState().set([...ids, ...audioIds]);
+  });
 }
 
-/** Instrument tracks that will receive the recording: armed ones, otherwise the selected one. */
+/** Instrument tracks that will receive the recording: armed ones (when any track is armed), otherwise the selected one. */
 export function recordTargets(): string[] {
   const doc = useProject.getState().doc;
-  const armed = doc.tracks.filter((tr) => tr.type === 'instrument' && tr.armed && !tr.locked).map((tr) => tr.id);
-  if (armed.length) return armed;
+  if (doc.tracks.some((tr) => tr.armed)) return doc.tracks.filter((tr) => tr.type === 'instrument' && tr.armed && !tr.locked).map((tr) => tr.id);
   const selected = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId);
   return selected && selected.type === 'instrument' && !selected.locked ? [selected.id] : [];
 }
@@ -163,11 +170,10 @@ export function toggleRecord(): void {
     audio.stopTransport();
     return;
   }
-  const doc = useProject.getState().doc;
-  const selected = doc.tracks.find((x) => x.id === doc.ui.selectedTrackId);
   targets = recordTargets();
-  if (targets.length === 0) {
-    useUi.getState().toast(selected?.type === 'audio' ? t('record.audioLater') : t('record.noTrack'), 'info');
+  audioTargets = audioRecordTargets();
+  if (targets.length === 0 && audioTargets.length === 0) {
+    useUi.getState().toast(t('record.noTrack'), 'info');
     return;
   }
   if (tr.playing) {

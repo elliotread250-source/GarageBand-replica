@@ -15,7 +15,9 @@ import { transportActions, useTransport } from '../state/transport';
 import { useUi } from '../state/ui';
 import { useView } from '../state/view';
 import { useRecorder } from '../audio/recorder';
-import { deleteTake, deleteUnusedTakes, selectTake } from '@gbr/model';
+import { LIVE_PEAK, liveAudio } from '../audio/audio-recorder';
+import { docTempoMap } from './waveform';
+import { deleteTake, deleteUnusedTakes, selectTake, unpackTakes } from '@gbr/model';
 import { type LaneView, drawGrid, drawLanes } from './draw';
 import { REGION_TITLE, contentEndTick, prepareCanvas, pxPerTick, readColors, snapTick, trackHeight } from './geometry';
 import styles from './Tracks.module.css';
@@ -52,7 +54,7 @@ function hitTest(doc: Project, x: number, y: number, scrollX: number, scrollY: n
     const edge = Math.min(8, rw / 4);
     const lower = y > top + height / 2;
     let zone: Zone = y < top + REGION_TITLE && height >= 40 ? 'title' : 'body';
-    if (zone === 'title' && r.kind === 'midi' && r.takes && x < rx + 20) zone = 'takes';
+    if (zone === 'title' && r.kind !== 'drummer' && r.takes && x < rx + 20) zone = 'takes';
     else if (x > rx + rw - edge) zone = lower ? 'end' : 'loop';
     else if (x < rx + edge && lower) zone = 'start';
     return { trackIndex, region: r, zone };
@@ -146,7 +148,7 @@ export function Lanes() {
       const { scrollX: sx, viewWidth: w, viewHeight: hh } = useView.getState();
       const ppt = pxPerTick(useProject.getState().doc.ui.zoom);
       const rec = useRecorder.getState();
-      const key = `${tick}|${sx}|${w}|${hh}|${ppt}|${guide}|${rubber ? Object.values(rubber).join(',') : ''}|${rec.active}|${rec.end}|${rec.liveNotes.length}|${useView.getState().scrollY}`;
+      const key = `${tick}|${sx}|${w}|${hh}|${ppt}|${guide}|${rubber ? Object.values(rubber).join(',') : ''}|${rec.active}|${rec.end}|${rec.liveNotes.length}|${liveAudio()[0]?.peaks.length ?? 0}|${useView.getState().scrollY}`;
       if (key === last) return;
       last = key;
       const ctx = prepareCanvas(canvas, w, hh);
@@ -471,6 +473,22 @@ function drawRecording(ctx: CanvasRenderingContext2D, rec: ReturnType<typeof use
     ctx.fillStyle = 'rgba(60,0,0,0.85)';
     const top = y + REGION_TITLE + 3;
     const bottom = y + h - 6;
+    const live = liveAudio().find((a) => a.trackId === id);
+    if (live) {
+      // The waveform being captured, drawn as it arrives.
+      const tempo = docTempoMap(doc);
+      const mid = (top + bottom) / 2;
+      const half = (bottom - top) / 2;
+      let lastX = -1;
+      for (let k = 0; k < live.peaks.length; k++) {
+        const px = Math.round(tempo.secondsToTicks((live.firstPos + k * LIVE_PEAK) / live.sampleRate) * ppt - scrollX);
+        if (px === lastX) continue;
+        lastX = px;
+        const a = Math.min(1, live.peaks[k]!) * half;
+        if (a > 0.25) ctx.fillRect(px, mid - a, 1, a * 2);
+      }
+      continue;
+    }
     for (const n of rec.liveNotes) {
       const ny = (top + bottom) / 2 - (n.pitch - (lo + hi) / 2) * ((bottom - top - 3) / span) - 1.5;
       ctx.fillRect(n.tick * ppt - scrollX, ny, Math.max(1.5, n.length * ppt), 3);
@@ -479,7 +497,7 @@ function drawRecording(ctx: CanvasRenderingContext2D, rec: ReturnType<typeof use
 }
 
 function showTakesMenu(e: { clientX: number; clientY: number }, region: Region): void {
-  if (region.kind !== 'midi' || !region.takes) return;
+  if (region.kind === 'drummer' || !region.takes) return;
   const takes = region.takes;
   const active = region.activeTake ?? 0;
   showContextMenu(e, [
@@ -492,6 +510,7 @@ function showTakesMenu(e: { clientX: number; clientY: number }, region: Region):
     { kind: 'separator' as const },
     { kind: 'action' as const, label: t('record.deleteTakeN', { n: active + 1 }), run: () => edit(t('undo.deleteTake'), (d) => deleteTake(d, region.id, active)) },
     { kind: 'action' as const, label: t('cmd.record.deleteUnusedTakes'), run: () => edit(t('undo.deleteUnusedTakes'), (d) => deleteUnusedTakes(d, [region.id])) },
+    { kind: 'action' as const, label: t('record.unpackTakes'), run: () => edit(t('undo.unpackTakes'), (d) => unpackTakes(d, region.id)) },
   ]);
 }
 
