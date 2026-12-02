@@ -1,5 +1,4 @@
-import { Echo } from './effects/echo';
-import { Reverb } from './effects/reverb';
+import { allEffectInfo } from './effects/catalog';
 import { AnalogSynth } from './instruments/analog/analog-synth';
 import { Sampler } from './instruments/sampler/sampler';
 import type { Effect, Instrument, ParamSpec } from './types';
@@ -11,10 +10,8 @@ const instruments = new Map<string, InstrumentFactory>([
   ['analog', (sr) => new AnalogSynth(sr)],
   ['sampler', (sr) => new Sampler(sr)],
 ]);
-const effects = new Map<string, EffectFactory>([
-  ['echo', (sr) => new Echo(sr)],
-  ['reverb', (sr) => new Reverb(sr)],
-]);
+const effects = new Map<string, EffectFactory>();
+for (const info of allEffectInfo()) effects.set(info.typeId, info.create);
 
 export function registerInstrument(typeId: string, factory: InstrumentFactory): void {
   instruments.set(typeId, factory);
@@ -29,7 +26,8 @@ export function createInstrument(typeId: string, sampleRate: number): Instrument
 }
 
 export function createEffect(typeId: string, sampleRate: number): Effect | null {
-  return effects.get(typeId)?.(sampleRate) ?? null;
+  const make = effects.get(typeId) ?? allEffectInfo().find((x) => x.typeId === typeId)?.create;
+  return make?.(sampleRate) ?? null;
 }
 
 export function instrumentTypes(): string[] {

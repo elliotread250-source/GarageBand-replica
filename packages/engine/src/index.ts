@@ -26,3 +26,7 @@ export * from './stretch/onsets';
 export * from './stretch/wsola';
 export * from './stretch/psola';
 export * from './stretch/variant';
+export * from './effects/catalog';
+export { channelEqResponseDb, CHANNEL_EQ_BANDS } from './effects/eq';
+export { IR_LIBRARY } from './effects/convolution';
+export * from './dsp/biquad';
