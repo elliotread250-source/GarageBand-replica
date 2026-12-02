@@ -2,6 +2,15 @@
 
 All notable changes to GarageBand Replica are recorded here. Versions follow semantic versioning.
 
+## Unreleased
+
+### Added
+
+- Compose a Song: describe a song in your own words (style, mood, instruments, key, tempo, length or a melody
+  as note names) and the composer writes it as a full arrangement with a drummer, chords, bass, melody, pads
+  and sections. Try Another, add to the open project, or build it around a melody you played. Runs on the
+  computer, free and offline.
+
 ## 1.0.0 (2026-12-02)
 
 The complete studio: every phase of the specification from audio tracks to Learn to Play.

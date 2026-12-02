@@ -198,7 +198,8 @@
     "edit.renderArpeggio": "Render Arpeggio to Region",
     "edit.convertToMidi": "Convert to MIDI Region",
     "mix.recordAutomation": "Record Automation",
-    "help.tour": "Getting Started Tour"
+    "help.tour": "Getting Started Tour",
+    "file.compose": "Compose a Song…"
   },
   "group": {
     "projects": "Projects",
@@ -423,7 +424,8 @@
     },
     "open": "Open",
     "showInExplorer": "Show in Explorer",
-    "removeFromList": "Remove from List"
+    "removeFromList": "Remove from List",
+    "compose": "Compose a Song"
   },
   "about": {
     "version": "Version {version}",
@@ -1338,5 +1340,26 @@
         "body": "Share > Export Song to Disk saves your song as WAV, MP3, AAC, FLAC or Ogg. Help > User Guide (F1) explains everything else."
       }
     }
+  },
+  "compose": {
+    "title": "Compose a Song",
+    "intro": "Describe the song you want and the composer writes it for the band: chords, bass, a melody, pads and a drummer, each on its own track so you can change anything. You can name a style, a mood, instruments, a key, a tempo and a length, or give a melody as notes.",
+    "prompt": "Describe your song",
+    "placeholder": "For example: a sad piano ballad in A minor at 70 bpm with strings, or: upbeat house with a melody E G A B A G",
+    "examples": "Examples",
+    "understood": "Understood:",
+    "band": "Plays: {players}. Sections: {sections} ({bars} bars).",
+    "drummer": "Drummer",
+    "where": "Where the song goes",
+    "newProject": "In a new project",
+    "addToProject": "Add to this project (after what is there, in its tempo and key)",
+    "useRegion": "Build it around the melody in “{name}”",
+    "selectedRegion": "the selected region",
+    "local": "The composer runs on this computer. It is free, needs no internet, and the same words make the same song. Try Another writes a different one.",
+    "compose": "Compose",
+    "tryAnother": "Try Another",
+    "tryAnotherTip": "Writes a different song from the same description",
+    "undo": "Compose a Song",
+    "made": "“{title}” is ready. Press Space to play it."
   }
 }

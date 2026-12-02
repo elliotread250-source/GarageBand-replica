@@ -31,6 +31,17 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: 'compose',
+    title: 'Compose a Song',
+    paragraphs: [
+      'The composer writes a whole song from a description. Open it from the Project Chooser (Compose a Song) or with File > Compose a Song (Ctrl+Shift+N). Type what you want in your own words, for example "a sad piano ballad in A minor at 70 bpm with strings", "upbeat house track, 2 minutes" or "lofi beat with a melody C E G A G E", or click one of the examples.',
+      'It understands styles (pop, rock, metal, punk, indie, hip hop, trap, lo-fi, house, EDM, techno, synthwave, jazz, blues, funk, disco, R&B, reggae, country, folk, ballad, cinematic, ambient, classical, Latin and gospel), moods (happy, sad, dark, chill, energetic, epic, romantic, mysterious, dreamy, angry), instruments (piano, electric piano, acoustic or electric guitar, bass, drums, strings, violin, cello, synth, pads, organ, brass, sax, flute, choir, voice, bells, marimba, harp, arpeggios), a key ("in E minor"), a tempo ("at 90 bpm"), a length ("2 minutes", "16 bars", "short"), "just" or "only" for a solo instrument, "no drums", "simple" or "busy", "waltz" for 3/4, and a melody written as note names ("melody E G A B A G", octaves optional, like E4). Under the box it shows what it understood and who will play.',
+      'Compose makes a project with an Intro, verses, choruses (or drops for dance music), a bridge and an Outro on the arrangement track, a Drummer whose energy rises and falls with the sections, and a track for each part: chords played in the style (strummed, pulsing, stabs, a jazz comp and so on), a bass line on the chord roots, a melody that repeats and varies its phrases, pads and arpeggios. Every part is ordinary MIDI, so you can change a note in the Piano Roll, pick a new sound in the Library, mute a part or move a section.',
+      'Try Another writes a different song from the same words; the same words otherwise always make the same song. With a project open you can add the song to it instead: it starts after what is there, in the project\'s tempo and key, and one Undo removes it. Select a MIDI region you played first and tick "Build it around the melody" to make your melody the chorus hook.',
+      'The composer runs on this computer. It is free, needs no internet connection and sends nothing anywhere.',
+    ],
+  },
+  {
     id: 'tracks',
     title: 'Tracks',
     paragraphs: [

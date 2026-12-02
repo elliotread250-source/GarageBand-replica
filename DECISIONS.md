@@ -293,3 +293,10 @@ Every question therefore takes its default, applied with judgment as recorded he
 - Downloads before a release exists: the CI's installer artifact is public through nightly.link (it needs no
   GitHub sign-in and follows the newest green build of the branch), which the README links. GitHub's own
   artifact links need a signed-in account.
+- Compose a Song (after 1.0.0). The composer is rule-based music theory written into the app, not a machine
+  learning model or an online service: a description is read with keyword rules (style, mood, instruments,
+  key, tempo, length, melody notes), then a seeded generator writes the form, roman-numeral progressions per
+  mood and style, comping, bass, a phrase-based melody on chord tones, pads, arpeggios and drummer energy.
+  That keeps it free, offline, private, instant and repeatable (the same words make the same song; Try
+  Another changes the seed), and every part lands as editable MIDI and drummer regions with real patches.
+  It does not write lyrics or sing.

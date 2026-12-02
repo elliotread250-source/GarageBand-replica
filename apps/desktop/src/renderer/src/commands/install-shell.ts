@@ -1,4 +1,5 @@
 import { useExport } from '../audio/export';
+import { useChooser } from '../components/ProjectChooser';
 import { useTuner } from '../components/Tuner';
 import { useProject } from '../state/project';
 import { usePluginEditor } from '../smart/plugins';
@@ -67,6 +68,7 @@ export function installShellCommands(): void {
     'help.shortcuts': { run: () => ui().openDialog('shortcuts') },
     'help.reportIssue': { run: () => void window.gbr.app.openExternal('issues') },
     'help.userGuide': { run: () => ui().openDialog('userGuide') },
+    'file.compose': { run: () => (ui().hasProject ? ui().openDialog('compose') : (useChooser.setState({ section: 'compose' }), ui().showChooser())) },
     'help.checkUpdates': { run: () => void import('../help/updates').then((m) => m.checkForUpdates()) },
     'help.tour': { run: () => void import('../help/Tour').then((m) => m.startTour()) },
 

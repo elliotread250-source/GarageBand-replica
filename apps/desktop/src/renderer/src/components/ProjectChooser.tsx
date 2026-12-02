@@ -11,13 +11,14 @@ import { Dialog } from './Dialog';
 import { showContextMenu } from './Menu';
 import styles from './Dialogs.module.css';
 import { TemplateArt } from './TemplateArt';
+import { ChooserCompose } from '../compose/ComposeDialog';
 import { LessonTiles } from '../lessons/LessonTiles';
 
 const TEMPLATES: TemplateId[] = ['empty', 'keyboard', 'amp', 'voice', 'hiphop', 'electronic', 'songwriter'];
 /** Templates whose track content exists yet. The rest are shown disabled until their phase lands. */
 const AVAILABLE = new Set<TemplateId>(['empty', 'keyboard', 'amp', 'voice', 'hiphop', 'electronic', 'songwriter']);
 
-type Section = 'new' | 'learn' | 'recent';
+type Section = 'new' | 'compose' | 'learn' | 'recent';
 
 /** The chooser's section and lesson tab, kept while it is closed (leaving a lesson returns to Learn to Play). */
 export const useChooser = create<{ section: Section; lessonTab: 'guitar' | 'piano' | 'mine' }>(() => ({ section: 'new', lessonTab: 'piano' }));
@@ -83,10 +84,10 @@ export function ProjectChooser() {
       >
         <div className={styles.chooserMain}>
           <nav className={styles.sidebar} aria-label="Project chooser sections" role="tablist" aria-orientation="vertical">
-            {(['new', 'learn', 'recent'] as const).map((id) => (
+            {(['new', 'compose', 'learn', 'recent'] as const).map((id) => (
               <button key={id} role="tab" className={styles.sideItem} aria-selected={section === id} onClick={() => setSection(id)} data-section={id}>
-                <Icon name={id === 'new' ? 'plus' : id === 'learn' ? 'note' : 'clock'} size={14} />
-                {t(id === 'new' ? 'chooser.newProject' : id === 'learn' ? 'chooser.learn' : 'chooser.recent')}
+                <Icon name={id === 'new' ? 'plus' : id === 'compose' ? 'sparkle' : id === 'learn' ? 'note' : 'clock'} size={14} />
+                {t(id === 'new' ? 'chooser.newProject' : id === 'compose' ? 'chooser.compose' : id === 'learn' ? 'chooser.learn' : 'chooser.recent')}
               </button>
             ))}
           </nav>
@@ -119,6 +120,8 @@ export function ProjectChooser() {
                 );
               })}
             </div>
+          ) : section === 'compose' ? (
+            <ChooserCompose />
           ) : section === 'learn' ? (
             <LessonTiles />
           ) : (

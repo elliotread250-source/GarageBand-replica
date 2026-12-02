@@ -18,7 +18,7 @@ export const MENUS: MenuDef[] = [
   {
     id: 'file', label: 'menu.file',
     items: [
-      c('file.new'), c('file.open'), sub('menu.openRecent', [sep, c('file.clearRecent')], 'recent'), sep,
+      c('file.new'), c('file.compose'), c('file.open'), sub('menu.openRecent', [sep, c('file.clearRecent')], 'recent'), sep,
       c('file.close'), c('file.save'), c('file.saveAs'), c('file.revert'), sep,
       sub('menu.movie', [c('movie.open'), c('movie.remove'), c('movie.exportAudio')]),
       c('file.importAudio'), c('file.importMidi'), sep,
