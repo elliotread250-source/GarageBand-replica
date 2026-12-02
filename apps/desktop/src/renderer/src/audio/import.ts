@@ -113,12 +113,18 @@ export async function importAudioFiles(paths: string[], at: { trackId?: string; 
 /** File > Import > Audio File (Ctrl+Shift+I). */
 export async function chooseAndImportAudio(): Promise<void> {
   const paths = await window.gbr.media.chooseImport('audio');
-  if (paths.length) await importAudioFiles(paths);
+  if (paths.length) await importFiles(paths);
 }
 
 /** Explorer drops: audio files become audio regions, MIDI files instrument tracks. */
 export async function importFiles(paths: string[], at: { trackId?: string; tick?: number } = {}): Promise<void> {
-  const audioPaths = paths.filter((p) => AUDIO_EXTENSIONS.test(p));
+  // Movies open on the movie track (with their soundtrack), like Open Movie.
+  const moviePath = paths.find((p) => /\.(mp4|m4v|mov|webm)$/i.test(p));
+  if (moviePath) {
+    const { openMoviePath } = await import('../automation/Movie');
+    await openMoviePath(moviePath);
+  }
+  const audioPaths = paths.filter((p) => AUDIO_EXTENSIONS.test(p) && !/\.(mp4|m4v|mov|webm)$/i.test(p));
   const midiPaths = paths.filter((p) => MIDI_EXTENSIONS.test(p));
   if (audioPaths.length) await importAudioFiles(audioPaths, at);
   if (midiPaths.length) {

@@ -217,7 +217,11 @@ export function registerIpc(ctx: IpcContext): void {
       const win = ctx.getWindow();
       const filters =
         kind === 'audio'
-          ? [{ name: 'Audio Files', extensions: ['wav', 'aif', 'aiff', 'aifc', 'flac', 'mp3', 'm4a', 'aac', 'ogg', 'opus'] }]
+          ? [
+              { name: 'Audio and Movie Files', extensions: ['wav', 'aif', 'aiff', 'aifc', 'flac', 'mp3', 'm4a', 'aac', 'ogg', 'opus', 'mp4', 'm4v', 'mov', 'webm'] },
+              { name: 'Audio Files', extensions: ['wav', 'aif', 'aiff', 'aifc', 'flac', 'mp3', 'm4a', 'aac', 'ogg', 'opus'] },
+              { name: 'Movies', extensions: ['mp4', 'm4v', 'mov', 'webm'] },
+            ]
           : kind === 'movie'
             ? [{ name: 'Movies', extensions: ['mp4', 'm4v', 'mov', 'webm'] }]
             : [{ name: 'MIDI Files', extensions: ['mid', 'midi', 'smf'] }];

@@ -17,7 +17,8 @@ import { docTempoMap } from '../tracks/waveform';
 import styles from './Automation.module.css';
 
 /** The open movie: a URL for the player, its length, thumbnails for the lane, and whether its window shows. */
-export const useMovie = create<{ fileId: string | null; url: string | null; duration: number; thumbs: ImageBitmap[]; window: boolean }>(() => ({
+export const useMovie = create<{ fileId: string | null; url: string | null; duration: number; thumbs: ImageBitmap[]; aspect: number; window: boolean }>(() => ({
+  aspect: 16 / 9,
   fileId: null,
   url: null,
   duration: 0,
@@ -25,7 +26,8 @@ export const useMovie = create<{ fileId: string | null; url: string | null; dura
   window: false,
 }));
 
-async function loadThumbs(url: string): Promise<{ duration: number; thumbs: ImageBitmap[] }> {
+/** Frames along the movie track: about one a second (up to 150), shown as they are read. */
+async function loadThumbs(url: string, onProgress?: (info: { duration: number; thumbs: ImageBitmap[]; aspect: number }) => void): Promise<{ duration: number; thumbs: ImageBitmap[]; aspect: number }> {
   const video = document.createElement('video');
   video.muted = true;
   video.src = url;
@@ -34,16 +36,18 @@ async function loadThumbs(url: string): Promise<{ duration: number; thumbs: Imag
     video.onerror = () => reject(new Error('The movie could not be read'));
   });
   const duration = video.duration || 0;
+  const aspect = video.videoWidth > 0 && video.videoHeight > 0 ? video.videoWidth / video.videoHeight : 16 / 9;
   const thumbs: ImageBitmap[] = [];
-  const count = Math.max(1, Math.min(24, Math.ceil(duration / 2)));
+  const count = Math.max(1, Math.min(150, Math.ceil(duration)));
   for (let i = 0; i < count; i++) {
     video.currentTime = (duration * (i + 0.5)) / count;
     await new Promise<void>((resolve) => {
       video.onseeked = () => resolve();
     });
-    thumbs.push(await createImageBitmap(video, { resizeHeight: 40, resizeQuality: 'low' }));
+    thumbs.push(await createImageBitmap(video, { resizeHeight: 80, resizeQuality: 'medium' }));
+    if (onProgress && (i % 8 === 7 || i === count - 1)) onProgress({ duration, thumbs: [...thumbs], aspect });
   }
-  return { duration, thumbs };
+  return { duration, thumbs, aspect };
 }
 
 async function show(fileId: string, bytes: Uint8Array): Promise<void> {
@@ -52,7 +56,9 @@ async function show(fileId: string, bytes: Uint8Array): Promise<void> {
   const url = URL.createObjectURL(new Blob([bytes.slice().buffer], { type: fileId.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4' }));
   useMovie.setState({ fileId, url, duration: 0, thumbs: [], window: true });
   try {
-    const info = await loadThumbs(url);
+    const info = await loadThumbs(url, (partial) => {
+      if (useMovie.getState().url === url) useMovie.setState(partial);
+    });
     if (useMovie.getState().url === url) useMovie.setState(info);
   } catch {
     useUi.getState().toast(t('movie.unreadable'), 'warning');
@@ -62,7 +68,11 @@ async function show(fileId: string, bytes: Uint8Array): Promise<void> {
 /** Track > Open Movie: copies the movie into the project, shows the movie track and window, and imports its sound. */
 export async function openMovie(): Promise<void> {
   const [path] = await window.gbr.media.chooseImport('movie');
-  if (!path) return;
+  if (path) await openMoviePath(path);
+}
+
+/** Opens a movie file (from Open Movie, File > Import or a drop on the tracks). */
+export async function openMoviePath(path: string): Promise<void> {
   const bytes = await window.gbr.media.readExternal(path);
   const root = await ensureMediaRoot();
   const fileId = (path.split(/[\\/]/).pop() ?? 'Movie.mp4').replace(/[\\/:*?"<>|]/g, '_');
@@ -70,7 +80,8 @@ export async function openMovie(): Promise<void> {
   // The movie's own soundtrack becomes an audio track, when it has one.
   let audio: { fileId: string; seconds: number } | null = null;
   try {
-    const decoded = await decodeAudioFile(bytes, path);
+    // The decoder takes over the buffer it is given, so it gets a copy: the picture still needs the bytes.
+    const decoded = await decodeAudioFile(bytes.slice(), path);
     const frames = decoded.channels[0]?.length ?? 0;
     if (frames > 0) {
       const { encodeWav } = await import('@gbr/engine');
@@ -112,7 +123,7 @@ export async function restoreMovie(): Promise<void> {
 
 export function MovieRow() {
   const movie = useProject((s) => s.doc.globals.movie);
-  const { thumbs, duration } = useMovie();
+  const { thumbs, duration, aspect } = useMovie();
   const doc = useProject((s) => s.doc);
   const scrollX = useView((s) => s.scrollX);
   const width = useView((s) => s.viewWidth);
@@ -127,15 +138,23 @@ export function MovieRow() {
     if (!ctx) return;
     ctx.clearRect(0, 0, width, 48);
     if (!movie || thumbs.length === 0 || duration <= 0) return;
+    // A continuous filmstrip: frames side by side at their own shape, each showing the moment under it.
     const tempo = docTempoMap(doc);
     const ppt = pxPerTick(doc.ui.zoom);
+    const xAt = (seconds: number) => tempo.secondsToTicks(Math.max(0, seconds - movie.offset)) * ppt - scrollX;
+    const x0 = xAt(movie.offset);
+    const x1 = xAt(duration);
+    const fw = Math.max(24, Math.round(40 * aspect));
     const step = duration / thumbs.length;
-    thumbs.forEach((bmp, i) => {
-      const start = tempo.secondsToTicks(Math.max(0, i * step - movie.offset)) * ppt - scrollX;
-      const end = tempo.secondsToTicks(Math.max(0, (i + 1) * step - movie.offset)) * ppt - scrollX;
-      if (end < 0 || start > width) return;
-      ctx.drawImage(bmp, start, 4, Math.max(1, end - start - 1), 40);
-    });
+    ctx.fillStyle = '#000';
+    ctx.fillRect(Math.max(0, x0), 3, Math.min(width, x1) - Math.max(0, x0), 42);
+    for (let x = x0; x < x1; x += fw) {
+      if (x + fw < 0) continue;
+      if (x > width) break;
+      const seconds = tempo.ticksToSeconds(Math.max(0, (x + fw / 2 + scrollX) / ppt)) + movie.offset;
+      const bmp = thumbs[Math.max(0, Math.min(thumbs.length - 1, Math.floor(seconds / step)))]!;
+      ctx.drawImage(bmp, x, 4, Math.min(fw - 1, x1 - x), 40);
+    }
   });
   return (
     <div className={styles.globalRow} style={{ height: 48 }} data-global="movie">
@@ -150,7 +169,7 @@ export function MovieRow() {
           </button>
         </span>
       </div>
-      <div className={styles.globalLane} data-testid="global-movie">
+      <div className={styles.globalLane} data-testid="global-movie" data-frames={thumbs.length}>
         <canvas ref={canvas} />
       </div>
     </div>
@@ -184,7 +203,7 @@ export function MovieWindow() {
   }, [offset, url]);
   if (!open || !url) return null;
   return (
-    <FloatingWindow title={t('movie.window')} onClose={() => useMovie.setState({ window: false })} initial={{ x: window.innerWidth - 400, y: 120 }} testId="movie-window" style={{ width: 360 }}>
+    <FloatingWindow title={t('movie.window')} onClose={() => useMovie.setState({ window: false })} initial={{ x: window.innerWidth - 520, y: 120 }} testId="movie-window" style={{ width: 480 }} resizable dragAnywhere>
       <div className={styles.movieWindow}>
         <video ref={video} src={url} muted playsInline data-testid="movie-video" />
       </div>
