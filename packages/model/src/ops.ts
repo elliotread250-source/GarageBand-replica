@@ -377,7 +377,7 @@ export function setRegions(p: Project, ids: readonly string[], fields: Partial<R
     const r = ref.region as Region & Partial<RegionFields>;
     for (const [key, value] of Object.entries(fields) as [keyof RegionFields, unknown][]) {
       if (key === 'name' || key === 'mute') (r as Record<string, unknown>)[key] = value;
-      else if (key in r) (r as Record<string, unknown>)[key] = value;
+      else if (key in r || (r.kind === 'audio' && key === 'quantize')) (r as Record<string, unknown>)[key] = value;
     }
     if (r.kind === 'midi') r.transpose = Math.max(-36, Math.min(36, r.transpose));
     if (r.kind === 'audio') r.transpose = Math.max(-12, Math.min(12, r.transpose));
@@ -457,4 +457,13 @@ export function deleteRange(p: Project, regionId: string, from: number, to: numb
   }
   deleteRegions(p, [middle]);
   return kept;
+}
+
+/** Flex markers of an audio region (Audio Editor). Markers stay sorted by their source moment. */
+export function setFlexMarkers(p: Project, regionId: string, markers: readonly { src: number; dst: number }[]): void {
+  const ref = findRegion(p, regionId);
+  if (!ref || ref.track.locked || ref.region.kind !== 'audio') return;
+  const sorted = [...markers].sort((a, b) => a.src - b.src);
+  if (sorted.length) ref.region.flex = sorted.map((m) => ({ src: Math.max(0, m.src), dst: Math.max(0, Math.round(m.dst)) }));
+  else delete ref.region.flex;
 }

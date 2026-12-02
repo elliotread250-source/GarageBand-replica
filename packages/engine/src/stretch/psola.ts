@@ -1,16 +1,18 @@
 import { PitchDetector } from '../pitch';
 
 const HOP = 256;
+/** Pitch-track resolution: fine enough for vibrato, cheap enough for long takes. */
+const TRACK_HOP = 512;
 
 /** Fundamental per analysis hop (0 = unvoiced), lightly median-smoothed. */
 export function pitchTrack(x: Float32Array, sampleRate: number): Float32Array {
   const window = 2048;
-  const det = new PitchDetector(sampleRate, window, 0.15);
-  const frames = Math.max(1, Math.ceil(x.length / HOP));
+  const det = new PitchDetector(sampleRate, window, 0.15, 60);
+  const frames = Math.max(1, Math.ceil(x.length / TRACK_HOP));
   const f0 = new Float32Array(frames);
   const buf = new Float32Array(window);
   for (let f = 0; f < frames; f++) {
-    const start = f * HOP - window / 2;
+    const start = f * TRACK_HOP - window / 2;
     for (let i = 0; i < window; i++) buf[i] = x[start + i] ?? 0;
     const r = det.detect(buf, 0.004);
     f0[f] = r && r.clarity > 0.75 && r.hz > 50 && r.hz < 1200 ? r.hz : 0;
@@ -37,7 +39,7 @@ export function psolaShift(x: Float32Array, sampleRate: number, ratioAt: (sample
   const len = x.length;
   const out = new Float32Array(len);
   const norm = new Float32Array(len);
-  const f0At = (pos: number) => track[Math.min(track.length - 1, Math.max(0, Math.round(pos / HOP)))]!;
+  const f0At = (pos: number) => track[Math.min(track.length - 1, Math.max(0, Math.round(pos / TRACK_HOP)))]!;
   // Analysis marks: one per period in voiced parts (on the local peak), every HOP elsewhere.
   const marks: number[] = [];
   const periods: number[] = [];

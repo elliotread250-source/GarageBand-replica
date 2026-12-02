@@ -8,7 +8,8 @@ import { useCompare } from '../state/compare';
 import { useProject } from '../state/project';
 import { audio } from './engine-client';
 import { loadGeneralMidi, useSoundLibrary } from './soundfonts';
-import { ensureClip } from './clips';
+import { ensureClip, useClips } from './clips';
+import { clipForRegion, useVariants } from './variants';
 
 /** The instrument the engine should run: the sampler when its library is loaded, otherwise the synth fallback. */
 export function playableInstrument(patch: Patch): Patch['instrument'] {
@@ -29,6 +30,13 @@ interface Mirror {
   live: boolean;
   /** Serialized input config last sent, to post only changes. */
   input: string;
+  /** Serialized audio segments last sent. */
+  audio: string;
+}
+
+/** A track's audio regions as engine segments, each playing its rendered variant when one is needed and ready. */
+function segmentsFor(doc: Project, track: Track) {
+  return audioSegments(track, (r) => clipForRegion(doc, track, r));
 }
 
 /**
@@ -96,7 +104,8 @@ function sync(doc: Project): void {
       const slot = freeSlots.pop();
       if (slot === undefined) continue;
       const input = inputFor(doc, track);
-      slots.set(track.id, { slot, track, live, input: JSON.stringify(input) });
+      const segments = segmentsFor(doc, track);
+      slots.set(track.id, { slot, track, live, input: JSON.stringify(input), audio: JSON.stringify(segments) });
       loadClipsFor(track);
       audio.post({
         type: 'setTrack',
@@ -106,7 +115,7 @@ function sync(doc: Project): void {
           effects: track.patch.effects,
           liveInput: live,
           events: trackEvents(doc, track),
-          audio: audioSegments(track),
+          audio: segments,
           input,
           gain: dbToGain(track.volumeDb),
           pan: panToEngine(track.pan),
@@ -127,9 +136,15 @@ function sync(doc: Project): void {
       sendStrip(mirror.slot, track, prev);
     }
     if (prev.regions !== track.regions || transpositionChanged) audio.post({ type: 'setEvents', slot: mirror.slot, events: trackEvents(doc, track) });
-    if (prev.regions !== track.regions && (track.type === 'audio' || prev.type === 'audio')) {
-      audio.post({ type: 'setAudio', slot: mirror.slot, segments: audioSegments(track) });
-      loadClipsFor(track);
+    if (track.type === 'audio' || prev.type === 'audio') {
+      // Regions, tempo, key and the track's pitch settings all shape what plays.
+      const segments = segmentsFor(doc, track);
+      const key = JSON.stringify(segments);
+      if (key !== mirror.audio) {
+        audio.post({ type: 'setAudio', slot: mirror.slot, segments });
+        mirror.audio = key;
+      }
+      if (prev.regions !== track.regions) loadClipsFor(track);
     }
     if (mirror.live !== live) audio.setStrip(mirror.slot, 'liveInput', live ? 1 : 0);
     const input = inputFor(doc, track);
@@ -193,6 +208,26 @@ export function startEngineSync(): void {
     for (const mirror of slots.values()) {
       if (mirror.track.patch.instrument?.typeId === 'sampler') audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(mirror.track.patch) });
     }
+  });
+  // A file loading or a variant finishing changes which clip a region plays.
+  const refreshAudio = () => {
+    const doc = useProject.getState().doc;
+    for (const track of doc.tracks) {
+      const mirror = slots.get(track.id);
+      if (!mirror || track.type !== 'audio') continue;
+      const segments = segmentsFor(doc, track);
+      const key = JSON.stringify(segments);
+      if (key !== mirror.audio) {
+        audio.post({ type: 'setAudio', slot: mirror.slot, segments });
+        mirror.audio = key;
+      }
+    }
+  };
+  useVariants.subscribe((s, prev) => {
+    if (s.version !== prev.version) refreshAudio();
+  });
+  useClips.subscribe((s, prev) => {
+    if (s.version !== prev.version) refreshAudio();
   });
   sync(useProject.getState().doc);
   useProject.subscribe((state, prev) => {

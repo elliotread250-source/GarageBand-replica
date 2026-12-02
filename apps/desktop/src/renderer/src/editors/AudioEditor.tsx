@@ -1,4 +1,4 @@
-import { type AudioRegion, deleteRange, findRegion, regionEnd, resizeRegion, setRegions, splitRegions, visibleLength } from '@gbr/model';
+import { type AudioRegion, QUANTIZE_VALUES, type QuantizeValue, type Track, deleteRange, setFlexMarkers, findRegion, regionEnd, resizeRegion, setRegions, splitRegions, visibleLength } from '@gbr/model';
 import { PPQ, ticksPerBar } from '@gbr/shared';
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
@@ -11,6 +11,8 @@ import { useTransport } from '../state/transport';
 import { prepareCanvas } from '../tracks/geometry';
 import { docTempoMap, drawWaveform } from '../tracks/waveform';
 import styles from './Editor.module.css';
+import { flexMap, transientsOf } from './flex';
+import { showContextMenu } from '../components/Menu';
 
 const RULER = 18;
 const EDGE = 5;
@@ -25,12 +27,19 @@ interface AudioEditorState {
 
 export const useAudioEditor = create<AudioEditorState>(() => ({ zoom: 60, range: null, tab: 'region' }));
 
-const na = () => t('common.notAvailable');
+function setTrackAudio(trackId: string, change: Partial<Pick<Track, 'pitchCorrection' | 'flex'>>, label: string, coalesce?: string): void {
+  edit(label, (d) => {
+    const tr = d.tracks.find((x) => x.id === trackId);
+    if (tr) Object.assign(tr, change);
+  }, coalesce ? { coalesce } : undefined);
+}
 
-/** Track and Region tabs (spec 9). Flex, pitch correction, transpose and follow tempo arrive with the stretch engine. */
-function AudioInspector({ region }: { region: AudioRegion }) {
+/** Track and Region tabs (spec 9). */
+function AudioInspector({ region, track }: { region: AudioRegion; track: Track }) {
   const tab = useAudioEditor((s) => s.tab);
   const ids = [region.id];
+  const pc = track.pitchCorrection ?? { amount: 0, limitToKey: false };
+  const q = region.quantize ?? { grid: 'off' as QuantizeValue, strength: 100 };
   return (
     <aside className={styles.inspector} aria-label={t('editor.inspector')}>
       <div className={styles.inspectorTabs} role="group">
@@ -39,15 +48,31 @@ function AudioInspector({ region }: { region: AudioRegion }) {
       </div>
       {tab === 'track' ? (
         <>
-          <label className={styles.field} title={na()}>
+          <label className={styles.field}>
             {t('audioEditor.pitchCorrection')}
-            <input type="range" min={0} max={100} value={0} disabled aria-label={t('audioEditor.pitchCorrection')} />
+            <div className={styles.fieldRow}>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={pc.amount}
+                aria-label={t('audioEditor.pitchCorrection')}
+                onChange={(e) => setTrackAudio(track.id, { pitchCorrection: { ...pc, amount: Number(e.target.value) } }, t('audioEditor.pitchCorrection'), `pc:${track.id}`)}
+                onPointerUp={endGesture}
+                data-testid="audio-pitch-correction"
+              />
+              <span className={styles.value}>{pc.amount}</span>
+            </div>
           </label>
-          <label className={styles.field} title={na()}>
-            <span><input type="checkbox" disabled /> {t('audioEditor.limitToKey')}</span>
+          <label className={styles.field}>
+            <span>
+              <input type="checkbox" checked={pc.limitToKey} onChange={(e) => setTrackAudio(track.id, { pitchCorrection: { ...pc, limitToKey: e.target.checked } }, t('audioEditor.limitToKey'))} data-testid="audio-limit-key" /> {t('audioEditor.limitToKey')}
+            </span>
           </label>
-          <label className={styles.field} title={na()}>
-            <span><input type="checkbox" disabled /> {t('audioEditor.enableFlex')}</span>
+          <label className={styles.field}>
+            <span>
+              <input type="checkbox" checked={Boolean(track.flex)} onChange={(e) => setTrackAudio(track.id, { flex: e.target.checked }, t('audioEditor.enableFlex'))} data-testid="audio-flex" /> {t('audioEditor.enableFlex')}
+            </span>
           </label>
         </>
       ) : (
@@ -66,18 +91,35 @@ function AudioInspector({ region }: { region: AudioRegion }) {
               }}
             />
           </label>
-          <label className={styles.field} title={na()}>
+          <label className={styles.field}>
             {t('editor.timeQuantize')}
-            <select disabled aria-label={t('editor.timeQuantize')}>
-              <option>{t('editor.off')}</option>
+            <select
+              value={q.grid}
+              aria-label={t('editor.timeQuantize')}
+              data-testid="audio-quantize"
+              onChange={(e) => edit(t('undo.quantize'), (d) => setRegions(d, ids, { quantize: { grid: e.target.value as QuantizeValue, strength: q.strength } }))}
+            >
+              {QUANTIZE_VALUES.map((v) => <option key={v} value={v}>{v === 'off' ? t('editor.off') : v}</option>)}
             </select>
           </label>
-          <label className={styles.field} title={na()}>
-            {t('editor.transpose')}
-            <input type="range" min={-12} max={12} value={region.transpose} disabled aria-label={t('editor.transpose')} />
+          <label className={styles.field}>
+            {t('editor.strength')}
+            <div className={styles.fieldRow}>
+              <input type="range" min={0} max={100} value={q.strength} aria-label={t('editor.strength')} disabled={q.grid === 'off'} onChange={(e) => edit(t('undo.quantize'), (d) => setRegions(d, ids, { quantize: { grid: q.grid, strength: Number(e.target.value) } }), { coalesce: `aqs:${region.id}` })} onPointerUp={endGesture} />
+              <span className={styles.value}>{q.strength}</span>
+            </div>
           </label>
-          <label className={styles.field} title={na()}>
-            <span><input type="checkbox" checked={region.followTempo} disabled /> {t('audioEditor.followTempo')}</span>
+          <label className={styles.field}>
+            {t('editor.transpose')}
+            <div className={styles.fieldRow}>
+              <input type="range" min={-12} max={12} value={region.transpose} aria-label={t('editor.transpose')} onChange={(e) => edit(t('undo.transpose'), (d) => setRegions(d, ids, { transpose: Number(e.target.value) }), { coalesce: `atr:${region.id}` })} onPointerUp={endGesture} data-testid="audio-transpose" />
+              <span className={styles.value}>{region.transpose > 0 ? `+${region.transpose}` : region.transpose}</span>
+            </div>
+          </label>
+          <label className={styles.field}>
+            <span>
+              <input type="checkbox" checked={region.followTempo} onChange={(e) => edit(t('audioEditor.followTempo'), (d) => setRegions(d, ids, { followTempo: e.target.checked }))} data-testid="audio-follow-tempo" /> {t('audioEditor.followTempo')}
+            </span>
           </label>
           <label className={styles.field}>
             <span>
@@ -114,7 +156,7 @@ function AudioInspector({ region }: { region: AudioRegion }) {
 }
 
 /** Zoomable waveform of the region with its own ruler and playhead; marquee, trim, split and delete. */
-function AudioWaveform({ region, locked }: { region: AudioRegion; locked: boolean }) {
+function AudioWaveform({ region, track, locked }: { region: AudioRegion; track: Track; locked: boolean }) {
   const doc = useProject((s) => s.doc);
   const { zoom, range } = useAudioEditor();
   const clipsVersion = useClips((s) => s.version);
@@ -122,7 +164,7 @@ function AudioWaveform({ region, locked }: { region: AudioRegion; locked: boolea
   const canvas = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 600, h: 160 });
-  const drag = useRef<{ kind: 'range' | 'start' | 'end'; anchor: number } | null>(null);
+  const drag = useRef<{ kind: 'range' | 'start' | 'end' | 'flex'; anchor: number; marker?: number } | null>(null);
 
   const bar = ticksPerBar(doc.timeSignature);
   const viewStart = Math.max(0, Math.floor((region.start - bar / 2) / bar) * bar);
@@ -179,7 +221,22 @@ function AudioWaveform({ region, locked }: { region: AudioRegion; locked: boolea
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     ctx.fillRect(rx, RULER + 2, 1, size.h - RULER - 4);
     ctx.fillRect(rx + rw - 1, RULER + 2, 1, size.h - RULER - 4);
-  }, [doc, region, zoom, size, clipsVersion, viewStart, bar]);
+    if (track.flex && clip) {
+      // Flex: transients as faint lines, markers bright with a handle in the upper half.
+      const fm = flexMap(region, tempo, clip.channels[0]!.length / clip.sampleRate);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      for (const s of transientsOf(region.fileId)) {
+        const x = Math.round(xOf(fm.origin + fm.tickAt(s)));
+        if (x >= rx && x <= rx + rw) ctx.fillRect(x, RULER + 2, 1, size.h - RULER - 4);
+      }
+      ctx.fillStyle = '#ffd23f';
+      for (const m of region.flex ?? []) {
+        const x = Math.round(xOf(fm.origin + m.dst));
+        ctx.fillRect(x, RULER + 2, 1.5, size.h - RULER - 4);
+        ctx.fillRect(x - 4, RULER + 4, 9, 8);
+      }
+    }
+  }, [doc, region, track.flex, zoom, size, clipsVersion, viewStart, bar]);
 
   // Playhead and marquee, redrawn every frame.
   useEffect(() => {
@@ -211,11 +268,37 @@ function AudioWaveform({ region, locked }: { region: AudioRegion; locked: boolea
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
+  const flexInfo = () => {
+    const clip = clipData(region.fileId);
+    if (!track.flex || !clip) return null;
+    return flexMap(region, docTempoMap(doc), clip.channels[0]!.length / clip.sampleRate);
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
     const { x, y } = local(e);
     const tick = Math.max(0, tickAt(x));
+    if (e.button !== 0) return;
+    const fm = flexInfo();
+    if (fm && y >= RULER && y < RULER + (size.h - RULER) / 2 && !locked) {
+      // Flex: grab a marker, or add one at the nearest transient.
+      const markers = [...(region.flex ?? [])];
+      let index = markers.findIndex((m) => Math.abs(xOf(fm.origin + m.dst) - x) <= EDGE);
+      if (index < 0) {
+        const c = tick - fm.origin;
+        let src = fm.srcAt(c);
+        const near = transientsOf(region.fileId).find((s) => Math.abs(s - src) < 0.03);
+        if (near !== undefined) src = near;
+        const dst = near !== undefined ? fm.tickAt(near) : c;
+        markers.push({ src, dst: Math.round(dst) });
+        edit(t('undo.flex'), (d) => setFlexMarkers(d, region.id, markers), { coalesce: `flex:${region.id}` });
+        index = [...markers].sort((a, b) => a.src - b.src).findIndex((m) => m.src === src);
+      }
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = { kind: 'flex', anchor: tick, marker: index };
+      return;
+    }
     if (y < RULER + (size.h - RULER) / 2) {
-      // Upper half: move the playhead.
+      // Upper half (or the ruler with Flex on): move the playhead.
       audio.locate(Math.round(tick));
       return;
     }
@@ -242,6 +325,18 @@ function AudioWaveform({ region, locked }: { region: AudioRegion; locked: boolea
       return;
     }
     const tick = Math.max(0, tickAt(x));
+    if (g.kind === 'flex') {
+      const fm = flexInfo();
+      const markers = [...(region.flex ?? [])].sort((a, b) => a.src - b.src);
+      const m = g.marker === undefined ? undefined : markers[g.marker];
+      if (!fm || !m) return;
+      // Between its neighbours, so the audio never runs backwards.
+      const lo = (markers[g.marker! - 1]?.dst ?? 0) + 10;
+      const hi = (markers[g.marker! + 1]?.dst ?? Infinity) - 10;
+      markers[g.marker!] = { ...m, dst: Math.round(Math.max(lo, Math.min(hi, tick - fm.origin))) };
+      edit(t('undo.flex'), (d) => setFlexMarkers(d, region.id, markers), { coalesce: `flex:${region.id}` });
+      return;
+    }
     if (g.kind === 'range') {
       const from = Math.max(region.start, Math.min(g.anchor, tick));
       const to = Math.min(regionEnd(region), Math.max(g.anchor, tick));
@@ -301,7 +396,24 @@ function AudioWaveform({ region, locked }: { region: AudioRegion; locked: boolea
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onDoubleClick={(e) => {
-          if (local(e).y > RULER) useAudioEditor.setState({ range: { from: region.start, to: regionEnd(region) } });
+          const { x, y } = local(e);
+          const fm = flexInfo();
+          if (fm && y < RULER + (size.h - RULER) / 2) {
+            // Double-click a flex marker to remove it.
+            const markers = [...(region.flex ?? [])].sort((a, b) => a.src - b.src);
+            const index = markers.findIndex((m) => Math.abs(xOf(fm.origin + m.dst) - x) <= EDGE);
+            if (index >= 0) {
+              markers.splice(index, 1);
+              edit(t('undo.flex'), (d) => setFlexMarkers(d, region.id, markers));
+            }
+            return;
+          }
+          if (y > RULER) useAudioEditor.setState({ range: { from: region.start, to: regionEnd(region) } });
+        }}
+        onContextMenu={(e) => {
+          if (!track.flex || !region.flex?.length) return;
+          e.preventDefault();
+          showContextMenu(e, [{ kind: 'action', label: t('audioEditor.resetFlex'), run: () => edit(t('audioEditor.resetFlex'), (d) => setFlexMarkers(d, region.id, [])) }]);
         }}
         data-testid="audio-waveform"
         role="application"
@@ -332,8 +444,8 @@ export function AudioEditor({ regionId }: { regionId: string }) {
   if (!ref || ref.region.kind !== 'audio') return null;
   return (
     <div className={styles.body}>
-      <AudioInspector region={ref.region} />
-      <AudioWaveform region={ref.region} locked={ref.track.locked} />
+      <AudioInspector region={ref.region} track={ref.track} />
+      <AudioWaveform region={ref.region} track={ref.track} locked={ref.track.locked} />
     </div>
   );
 }

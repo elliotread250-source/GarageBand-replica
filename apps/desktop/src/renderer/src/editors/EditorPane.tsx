@@ -7,6 +7,7 @@ import { useSelection } from '../state/selection';
 import styles from './Editor.module.css';
 import { PianoRoll } from './PianoRoll';
 import { AudioEditor } from './AudioEditor';
+import { useVariants } from '../audio/variants';
 import { usePianoRoll } from './piano-roll-state';
 import { RegionInspector } from './RegionInspector';
 
@@ -17,6 +18,7 @@ export function EditorPane() {
   const midiOut = usePianoRoll((s) => s.midiOut);
   const showLane = usePianoRoll((s) => s.showLane);
   const tab = usePianoRoll((s) => s.tab);
+  const processing = useVariants((s) => s.pending);
 
   // The selected MIDI region, else the first MIDI region on the selected track.
   let target: { region: MidiRegion; trackId: string } | null = null;
@@ -54,6 +56,8 @@ export function EditorPane() {
       <div className={styles.pane} data-testid="pane-editor">
         <div className={styles.bar}>
           <span className={styles.title}>{audioTarget ? `${audioTarget.trackName}: ${audioTarget.name || t('editor.untitledRegion')}` : t('audioEditor.title')}</span>
+          <span className={styles.spacer} />
+          {processing > 0 ? <span className={styles.title} data-testid="audio-processing">{t('audioEditor.processing')}</span> : null}
         </div>
         {audioTarget ? <AudioEditor regionId={audioTarget.id} /> : <div className={styles.empty}>{t('audioEditor.empty')}</div>}
       </div>

@@ -3,6 +3,7 @@ import { type Project, type Region, playedNotes, visibleLength } from '@gbr/mode
 import { type Colors, REGION_TITLE, autoGridTicks, pxPerTick, trackHeight } from './geometry';
 import type { TempoMap } from '@gbr/engine';
 import { clipData, useClips } from '../audio/clips';
+import { clipForRegion } from '../audio/variants';
 import { docTempoMap, drawWaveform } from './waveform';
 
 export interface LaneView {
@@ -82,12 +83,13 @@ export function drawLanes(ctx: CanvasRenderingContext2D, v: LaneView): void {
       const x = r.start * ppt - scrollX;
       const w = visibleLength(r) * ppt;
       if (x > width || x + w < 0) continue;
-      drawRegion(ctx, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors, tempo, width);
+      const clipId = r.kind === 'audio' ? clipForRegion(doc, track, r) : '';
+      drawRegion(ctx, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors, tempo, width, clipId);
     }
   });
 }
 
-function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors, tempo: TempoMap, viewWidth: number): void {
+function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors, tempo: TempoMap, viewWidth: number, clipId: string): void {
   const [body, header] = regionColors(r, c);
   const ppt = w / visibleLength(r);
   ctx.save();
@@ -157,7 +159,7 @@ function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: numb
     }
   }
   if (r.kind === 'audio' && bottom - top > 4) {
-    const clip = clipData(r.fileId);
+    const clip = clipData(clipId) ?? clipData(r.fileId);
     if (clip) {
       drawWaveform(ctx, r, clip, tempo, x, w, top, bottom, Math.max(0, x), Math.min(viewWidth, x + w), 'rgba(8,28,56,0.78)');
     } else if (useClips.getState().missing[r.fileId] !== undefined) {

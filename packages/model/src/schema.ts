@@ -98,6 +98,10 @@ export const audioRegionSchema = z.object({
   /** Cycle-recording takes (take folder). `fileId` always mirrors the active take. */
   takes: z.array(z.object({ fileId: z.string().max(200) })).optional(),
   activeTake: z.number().int().min(0).optional(),
+  /** Flex markers: the moment `src` (seconds into the file) moved to content tick `dst`. */
+  flex: z.array(z.object({ src: z.number().min(0), dst: z.number().min(0) })).optional(),
+  /** Audio Time Quantize (moves transients to the grid). Missing means off. */
+  quantize: quantizeSchema.optional(),
 });
 
 export const drummerRegionSchema = z.object({
@@ -144,6 +148,10 @@ export const trackSchema = z.object({
   reverbSend: z.number().min(0).max(1),
   /** Audio input channel selection, e.g. "1", "2", "1+2". */
   input: z.string().max(20),
+  /** Audio Editor > Track: Pitch Correction (0 = off) and Limit to Key. */
+  pitchCorrection: z.object({ amount: z.number().min(0).max(100), limitToKey: z.boolean() }).optional(),
+  /** Audio Editor > Track: Enable Flex. */
+  flex: z.boolean().optional(),
   /** Smart Controls > Recording Settings (audio tracks). Missing means the defaults. */
   recording: z
     .object({

@@ -42,9 +42,11 @@ test('the Audio Editor shows the selected audio region and edits gain and revers
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await expect.poll(async () => (await regions(page))[0]!.gainDb).toBe(-6);
-  // Disabled until the stretch engine: shown, not hidden.
+  // Track tab: Pitch Correction and Limit to Key belong to the track.
   await page.getByTestId('pane-editor').getByRole('button', { name: 'Track', exact: true }).click();
-  await expect(page.getByLabel('Pitch Correction')).toBeDisabled();
+  await expect(page.getByTestId('audio-pitch-correction')).toBeEnabled();
+  await page.getByTestId('audio-limit-key').check();
+  await expect.poll(async () => ((await docOf(page)).tracks[0] as unknown as { pitchCorrection?: { limitToKey: boolean } }).pitchCorrection?.limitToKey).toBe(true);
 });
 
 test('a marquee in the waveform deletes a range, leaving both sides in place', async () => {

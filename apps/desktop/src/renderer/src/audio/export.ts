@@ -13,6 +13,7 @@ import type { ExportReply, ExportRequest } from './export.worker';
 import ExportWorker from './export.worker?worker';
 import { generalMidiData, loadGeneralMidi, useSoundLibrary } from './soundfonts';
 import { allClips, ensureClip } from './clips';
+import { clipForRegion, ensureVariants } from './variants';
 
 export type Mp3Quality = 'low' | 'medium' | 'high' | 'highest';
 export const MP3_KBPS: Record<Mp3Quality, number> = { low: 64, medium: 128, high: 192, highest: 256 };
@@ -83,7 +84,7 @@ export function engineMessages(doc: Project): EngineMessage[] {
         effects: track.patch.effects,
         liveInput: false,
         events: trackEvents(doc, track),
-        audio: audioSegments(track),
+        audio: audioSegments(track, (r) => clipForRegion(doc, track, r)),
         gain: dbToGain(track.volumeDb),
         pan: panToEngine(track.pan),
         mute: track.mute,
@@ -124,6 +125,8 @@ export async function exportSong(options: ExportOptions): Promise<void> {
     if (doc.tracks.some((tr) => tr.patch.instrument?.typeId === 'sampler') && useSoundLibrary.getState().gm !== 'missing') await loadGeneralMidi();
     // Every audio file the song plays must be in memory.
     await Promise.all(doc.tracks.flatMap((tr) => tr.regions.flatMap((r) => (r.kind === 'audio' ? [ensureClip(r.fileId)] : []))));
+    // Stretched and pitched regions must be rendered before the song is.
+    await ensureVariants(doc);
     if (Atomics.load(cancel, 0)) return;
     const info = useUi.getState().settings?.myInfo;
     const request: ExportRequest = {

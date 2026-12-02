@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { ask } from './dialogs';
 import { edit, history, isEdited, loadDocument, useProject } from './project';
 import { clearClips } from '../audio/clips';
+import { clearVariants } from '../audio/variants';
 import { carryMediaTo, resetUntitledRoot, untitledMediaRoot } from '../audio/media';
 import { useSelection } from './selection';
 import { useTransport } from './transport';
@@ -40,6 +41,7 @@ async function rememberRecent(path: string, doc: Project): Promise<void> {
 function adopt(doc: Project, path: string | null, edited = false, untitledMedia: string | null = null): void {
   liveAllNotesOff();
   clearClips();
+  clearVariants();
   resetUntitledRoot(path ? null : untitledMedia);
   useSelection.getState().clear();
   loadDocument(doc, path, edited);

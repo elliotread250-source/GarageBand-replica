@@ -12,9 +12,10 @@ export class PitchDetector {
     private readonly sampleRate: number,
     readonly windowSize = 4096,
     private readonly threshold = 0.12,
+    minHz = 27.5,
   ) {
     this.minLag = Math.max(2, Math.floor(sampleRate / 2000));
-    this.maxLag = Math.min(Math.floor(windowSize / 2), Math.ceil(sampleRate / 27.5));
+    this.maxLag = Math.min(Math.floor(windowSize / 2), Math.ceil(sampleRate / minHz));
     this.diff = new Float32Array(this.maxLag + 1);
     this.raw = new Float32Array(this.maxLag + 1);
   }

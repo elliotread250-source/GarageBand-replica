@@ -586,7 +586,8 @@
     "reverse": "Reverse Playback",
     "regionGain": "Region Gain",
     "deleteRange": "Delete Selection",
-    "resize": "Resize Region"
+    "resize": "Resize Region",
+    "flex": "Flex"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -841,6 +842,8 @@
     "waveform": "Waveform",
     "zoom": "Zoom",
     "selection": "Delete removes the selection · Ctrl+T splits at its edges · Alt+Space previews it",
-    "empty": "Record or import audio on this track to edit it here."
+    "empty": "Record or import audio on this track to edit it here.",
+    "resetFlex": "Reset All Flex Edits",
+    "processing": "Processing audio…"
   }
 }
