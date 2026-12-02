@@ -396,9 +396,9 @@
   color: var(--record);
 }
 .record[aria-pressed='true'] {
-  background: var(--record);
+  background: var(--record-soft);
   border-color: var(--record);
-  color: #fff;
+  color: var(--record-text);
 }
 .textToggle {
   height: 28px;

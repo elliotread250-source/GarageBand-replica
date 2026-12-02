@@ -25,6 +25,9 @@
   --accent-text: #4aa3ff;
   --cycle: #f2c230;
   --record: #ff3b30;
+  /* Lit record buttons: a see-through red with a bright red symbol. */
+  --record-soft: rgba(255, 69, 58, 0.3);
+  --record-text: #ff6961;
   --play: #30d158;
   --solo: #ffd60a;
   --mute: #40c8e0;

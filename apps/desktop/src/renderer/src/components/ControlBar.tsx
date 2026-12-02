@@ -48,7 +48,7 @@ export function ControlBar() {
         <CommandButton command="transport.forward" qh="forward" icon="forward" className={styles.transportButton} />
         <CommandButton command="transport.stop" qh="stop" icon="stop" className={styles.transportButton} />
         <CommandButton command="transport.play" qh="play" icon="play" lit="var(--play)" className={styles.transportButton} />
-        <CommandButton command="transport.record" qh="record" icon="record" lit="var(--record)" className={`${styles.transportButton} ${countIn > 0 ? styles.pulse : ''}`} pressed={recording || countIn > 0} />
+        <CommandButton command="transport.record" qh="record" icon="record" lit="var(--record-soft)" litFg="var(--record-text)" className={`${styles.transportButton} ${countIn > 0 ? styles.pulse : ''}`} pressed={recording || countIn > 0} />
         <CommandButton command="transport.cycle" qh="cycle" icon="cycle" lit="var(--cycle)" litFg="#1c1c1e" className={styles.transportButton} />
       </div>
       <Lcd />

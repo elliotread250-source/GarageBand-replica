@@ -101,7 +101,7 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
           )}
           <HeaderButton label={t('track.mute')} pressed={track.mute} lit="var(--mute)" blink={soloedOut && !track.mute} onClick={() => set(t('undo.mute'), { mute: !track.mute })} icon="speaker" testId="mute" />
           <HeaderButton label={t('track.solo')} pressed={track.solo} lit="var(--solo)" litFg="#1c1c1e" onClick={() => set(t('undo.solo'), { solo: !track.solo })} icon="headphones" testId="solo" />
-          {header.recordEnable ? <HeaderButton label={t('track.recordEnable')} pressed={track.armed} lit="var(--record)" onClick={() => set(t('undo.recordEnable'), { armed: !track.armed })} icon="record" testId="arm" /> : null}
+          {header.recordEnable ? <HeaderButton label={t('track.recordEnable')} pressed={track.armed} lit="var(--record-soft)" litFg="var(--record-text)" onClick={() => set(t('undo.recordEnable'), { armed: !track.armed })} icon="record" testId="arm" /> : null}
           {header.monitoring && track.type === 'audio' ? <HeaderButton label={t('track.monitoring')} pressed={track.monitor} lit="var(--monitor)" onClick={() => set(t('undo.monitoring'), { monitor: !track.monitor })} icon="monitor" testId="monitor" /> : null}
           {header.lock ? <HeaderButton label={t('track.lock')} pressed={track.locked} lit="#8e8e93" onClick={() => setLocked(track.id, !track.locked)} icon="lock" testId="lock" /> : null}
         </div>

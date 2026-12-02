@@ -509,11 +509,17 @@ function drawRecording(ctx: CanvasRenderingContext2D, rec: ReturnType<typeof use
     const index = doc.tracks.findIndex((tr) => tr.id === id);
     if (index < 0) continue;
     const y = index * h - scrollY + 1;
+    // A see-through red, so the lanes stay visible behind what is being recorded.
     ctx.fillStyle = red;
-    ctx.globalAlpha = 0.85;
+    ctx.globalAlpha = 0.28;
     ctx.fillRect(x, y, w, h - 3);
+    ctx.globalAlpha = 0.55;
+    ctx.fillRect(x, y, w, REGION_TITLE);
+    ctx.globalAlpha = 0.9;
+    ctx.fillRect(x, y, w, 1.5);
+    ctx.fillRect(x, y + h - 4.5, w, 1.5);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(60,0,0,0.85)';
+    ctx.fillStyle = 'rgba(255,214,210,0.92)';
     const top = y + REGION_TITLE + 3;
     const bottom = y + h - 6;
     const live = liveAudio().find((a) => a.trackId === id);
