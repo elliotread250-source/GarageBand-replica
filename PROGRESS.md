@@ -88,8 +88,8 @@
   chords, half sampled, plus 16 audio tracks, every track with 4 effects, master chain on; one core of this
   sandbox's 2.3 GHz Xeon vCPU, roughly half a current desktop core): dry audio tracks 44 %, vocal chains 62 %,
   guitar rigs (Pedalboard, Amp Designer, compressor, EQ) 111 %, a stress case with 16 convolution reverbs,
-  high-gain amps and pitch correction as inserts 613 %. CI prints the same report from the Windows runner in
-  the job summary. Fixes found by the bench: amp cabinets moved from a 512-tap direct FIR to a zero-latency
+  high-gain amps and pitch correction as inserts 613 %. The Windows CI runner (a shared cloud VM) measured
+  66 %, 91 %, 160 % and 379 % on commit 10dd78a, whose CI run passed every step. Fixes found by the bench: amp cabinets moved from a 512-tap direct FIR to a zero-latency
   partitioned convolver; the bass amp no longer looks up parameters by name per sample.
 
 ## What Phase 4 verified
@@ -253,7 +253,8 @@ no Windows desktop.
       the MIDI activity dot in the LCD.
 - [ ] Output device switching, unplugging the active output (fallback toast) and plugging in a new one.
 - [ ] Engine CPU on a 4-core machine with 32 tracks: the CI job summary shows the benchmark on the Windows
-      runner; still to check by ear with a real 256-frame device buffer (no dropouts, CPU meter in the LCD).
+      runner (91 % of one core for the vocal mix there); still to check by ear with a real 256-frame device
+      buffer (no dropouts, CPU meter in the LCD).
 - [ ] A guitar through a Hi-Z interface into Clean Combo and Arena Lead: monitoring latency feels playable,
       the -60 dB input gate removes hum between notes, Tuner and amp together.
 - [ ] An expression pedal (CC 11) on a USB MIDI controller moves the Classic Wah treadle in "Wah Clean" and

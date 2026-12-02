@@ -148,3 +148,8 @@ Every question therefore takes its default, applied with judgment as recorded he
 - Amp cabinets use a zero-latency convolver: the first 64 taps run directly, the remaining 448 as partitioned
   FFT convolution once per 64 samples. It equals the direct FIR sample for sample at a third of the cost, so
   monitoring through an amp adds no latency.
+- Multi-threaded rendering (planned for Phase 11). On the Windows CI runner a 32-track vocal mix already needs
+  91 % of the single audio thread. All AudioWorklet nodes of one AudioContext share that thread, so the engine
+  will split tracks across a pool of workers that render one block ahead into shared memory (one extra
+  128-sample block of latency), with the worklet mixing their results; WebAssembly SIMD for the hottest loops
+  comes on top.
