@@ -214,12 +214,18 @@ export class Glide {
 export class InsertFx {
   private readonly l = new Float32Array(128);
   private readonly r = new Float32Array(128);
-  constructor(readonly effect: Effect) {}
+  private readonly index: Map<string, number>;
+  constructor(readonly effect: Effect) {
+    this.index = new Map(effect.params.map((p, i) => [p.id, i]));
+  }
+  /** Sets several parameters (when the instrument's own parameters change, not per block). */
   set(values: Record<string, number>): void {
-    for (const [id, v] of Object.entries(values)) {
-      const i = this.effect.params.findIndex((p) => p.id === id);
-      if (i >= 0) this.effect.setParam(i, v);
-    }
+    for (const id in values) this.setOne(id, values[id]!);
+  }
+  /** Sets one parameter without allocating (safe per block). */
+  setOne(id: string, value: number): void {
+    const i = this.index.get(id);
+    if (i !== undefined) this.effect.setParam(i, value);
   }
   run(mixL: Float64Array, mixR: Float64Array, n: number, ctx: ProcessContext, mix = 1): void {
     const l = this.l;
