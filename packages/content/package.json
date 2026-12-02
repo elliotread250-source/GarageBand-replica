@@ -1,6 +1,6 @@
 {
   "name": "@gbr/content",
-  "version": "0.2.0-dev",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Factory content: patches, drummers, loop definitions, lessons, icons and the asset licence manifest.",

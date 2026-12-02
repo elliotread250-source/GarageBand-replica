@@ -2,9 +2,31 @@
 
 All notable changes to GarageBand Replica are recorded here. Versions follow semantic versioning.
 
-## Unreleased
+## 1.0.0 (2026-12-02)
+
+The complete studio: every phase of the specification from audio tracks to Learn to Play.
 
 ### Added
+
+- Instruments (Phase 6): thirteen more engines (FM, wavetable, organ, electric piano, clav, tape keys, acoustic
+  kit, drum machine, plucked string, studio strings and horns, vocal synth, arpeggiator, layers) and the
+  591-patch library, every patch loudness-checked through its own effects, with Smart Controls faces.
+- Drummer (Phase 7): 31 drummers in seven styles with eight presets each, drummer tracks and yellow regions,
+  the Drummer Editor (XY pad, kit pieces, fills, swing, follow, details) and Convert to MIDI.
+- Loops (Phase 8): 3,359 loops in eleven packs, the Loop Browser with in-key, in-time preview, green, blue and
+  yellow loops, sound packs and Add Region to Loop Library. Voice, Hip Hop, Electronic and Songwriter templates.
+- Automation and global tracks (Phase 9): lanes for every parameter, curves, touch-write, fade-out, arrangement
+  sections that move, copy and delete, tempo ramps, transposition, movie and master tracks.
+- Sharing (Phase 10): FLAC, Ogg Opus and AAC export, ringtones, stems, MIDI files, project archives (.gbrz) and
+  movie export.
+- Score (Phase 10): notation for any MIDI region with note entry and editing, Print and Export Score as PDF.
+- Learn to Play (Phase 10): 15 piano and 12 guitar lessons, the full-window lesson view with every notation
+  view, animated keyboard and fretboard, speed, cycle sections and mixer, How Did I Play? scoring for MIDI and
+  audio input with history and review, and My Songs.
+- Polish (Phase 11): Track Colour, Change Icon, Freeze (and Track Lock freezing), the Groove Track, Cut
+  Section, tempo and transposition point commands, locators and cycle moves, Play from Selection, Preview,
+  Print Score, the bundled User Guide (F1), the Getting Started tour, Check for Updates, shortcut remapping,
+  Quick Help for every labelled control and transport announcements for screen readers.
 
 - Audio tracks: audio regions with waveforms, per-project Audio Files folders (untitled projects keep theirs
   until the first save), missing-file hatching and Locate to relink.
@@ -39,6 +61,7 @@ All notable changes to GarageBand Replica are recorded here. Versions follow sem
 
 - Input monitoring sounds only on the selected or record-enabled track, so several tracks can share an input.
 - Faster amp cabinets (zero-latency partitioned convolution) and bass amp.
+- Accessibility: higher-contrast accent colours, named controls and roles; axe-core checks run in the UI tests.
 
 ## 0.1.0 (2026-12-02)
 

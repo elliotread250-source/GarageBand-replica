@@ -262,3 +262,34 @@ Every question therefore takes its default, applied with judgment as recorded he
 - My Songs are stored in settings (up to 30 songs, 20,000 notes per part): from a MIDI file the busiest
   non-drum part becomes yours and the other parts the band (with General MIDI sounds); from a project track
   the other instrument tracks are the band. Sections fall every four bars.
+- Freeze (Phase 11). Track Lock and Track > Freeze render the track (instrument, effects and the automation of
+  both, before volume, pan and sends) into the project's Freeze folder in the background, keyed by everything
+  the sound depends on (regions, patch, tempo map, metre, key, transposition, the groove track and a drummer's
+  follow track). While the key matches, the engine plays the file in place of the instrument and the strip's
+  volume, pan, sends and their automation still act live; when anything changes the track plays live until
+  the next Play refreezes it. Locked tracks cannot be edited. Freeze files travel with Save As; a missing one
+  is simply rendered again.
+- Groove Track (Phase 11). The groove track's note starts are the hits; a following track's note starts move
+  to the nearest hit within a sixteenth, with each note's length kept. Only MIDI and drummer tracks lead or
+  follow: moving audio transients to a groove (the spec's audio case) is not done, and audio tracks show no
+  checkbox.
+- Track colours are twelve named colours (palette indexes 0 to 11 of the 24 the format allows) that tint the
+  header and every region of the track; Change Icon offers twelve of the app's icons.
+- Updates (Phase 11). Help > Check for Updates and the optional check at launch ask GitHub for the newest
+  published release and offer its download page. The app does not download and install updates itself: that
+  needs published releases with update metadata, and publishing waits for the owner's release token.
+- The User Guide is bundled in the app (searchable, one page per area) and its pictures are screenshots the
+  Playwright suite takes of the real app (GUIDE_SHOTS=1 refreshes them). The first-run tour shows once, on the
+  first project, and never in UI tests; Help > Getting Started Tour shows it again.
+- Shortcut remapping is in Help > Keyboard Shortcuts: Change captures the next key chord, a chord is taken
+  from any other command that had it (the sheet says which), Backspace removes a shortcut, and Reset or Reset
+  All restores the defaults.
+- Accessibility (Phase 11). axe-core runs in the UI tests on the chooser, studio, dialogs, Settings, Loop
+  Browser and lessons, and must find no serious or critical problem. To pass contrast, filled accent
+  backgrounds behind white text use #0063d1 (5.7:1) and accent text on dark panes #4aa3ff (5.4:1); the bright
+  #0a84ff stays for lines and outlines. Quick Help explains any labelled control from its name, title and
+  shortcut when no longer help text is written for it. A hidden live region announces playing, recording and
+  stopped for Narrator.
+- Downloads before a release exists: the CI's installer artifact is public through nightly.link (it needs no
+  GitHub sign-in and follows the newest green build of the branch), which the README links. GitHub's own
+  artifact links need a signed-in account.

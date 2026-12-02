@@ -2,31 +2,29 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 to 10. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
-  Windows by CI. Phase 4 added audio tracks, recording, the Audio Editor, Tuner and time-stretch. Phase 5 added
-  51 effects with editors and presets, plug-in delay compensation, the EQ view and Master tab, Amp Designer,
-  Bass Amp Designer, the Pedalboard (39 pedals, A/B router, macros), 113 audio-track patches, 16 master
-  patches, the Amp Collection template and a 32-track performance benchmark. Phase 6 added the instrument
-  engines E2 to E14 and the 591-patch library of section 13, every patch loudness-calibrated through its own
-  effects. Phase 7 added the Drummer (31 drummers, Drummer Editor, Convert to MIDI). Phase 8 added 3,359
-  generated loops in eleven packs, the Loop Browser, in-key preview, sound packs and Add Region to Loop
-  Library. Phase 9 added automation and the global tracks. Phase 10 added sharing (FLAC, Ogg Opus, AAC where
-  the system has an encoder, ringtone, stems, MIDI, project archive, movie export), the Score editor with
-  note entry and PDF printing, and Learn to Play: 15 piano and 12 guitar lessons, the full-window lesson view
-  with every notation view, How Did I Play? scoring (MIDI and audio) with history, and My Songs.
-- Half-done: nothing inside Phases 0 to 10 beyond the items in "Not done" below.
-- Next three steps: (1) Phase 11: Track Colour, Change Icon, Freeze, the Groove column, polish and
-  performance. (2) Walk the acceptance checklist and close its open items. (3) v1.0.0 and the install
-  command (Rule D).
-- Release v0.1.0 is blocked on one owner action. GitHub refuses every release this repository's Actions
+- Finished: Phases 0 to 11 and version 1.0.0. Phases 4 to 10 brought audio tracks, effects and amps, every
+  instrument engine and the 591-patch library, the Drummer, 3,359 loops, automation and global tracks,
+  sharing in every format, the Score editor and Learn to Play (27 lessons with scoring). Phase 11 added Track
+  Colour, Change Icon, Freeze, the Groove Track, the last menu commands (Cut Section, tempo and transposition
+  points, locators, cycle moves, Play from Selection, Preview, Print Score), the bundled User Guide, the
+  Getting Started tour, Check for Updates, shortcut remapping, Quick Help for every labelled control and an
+  accessibility pass checked by axe-core in the UI tests.
+- Half-done: nothing in the build is a stub. Share > Share (the Windows share sheet) stays off because Electron
+  cannot reach it; see "Not done" for the two smaller gaps. Everything that needs real hardware is listed
+  under "Needs checking on a real Windows 11 PC".
+- Next three steps: (1) the owner adds the RELEASE_TOKEN secret so v1.0.0 is published on the Releases page
+  (until then the README links the CI installer through nightly.link, no sign-in needed). (2) Run the items
+  under "Needs checking" on a real Windows 11 PC. (3) Performance: heavy guitar-rig sessions still need Freeze
+  on slower machines; a second engine thread would remove that need.
+- Publishing v1.0.0 is blocked on one owner action. GitHub refuses every release this repository's Actions
   token tries to create (HTTP 403 "Resource not accessible by integration"), drafts included, although the
-  token has `contents: write` and the owner set Workflow permissions to read and write (re-run on
-  2026-12-02 failed the same way). The Release workflow therefore publishes with the owner's fine-grained
-  token: create one at https://github.com/settings/personal-access-tokens/new for this repository only with
-  Contents and Workflows set to Read and write, save it as the Actions secret `RELEASE_TOKEN`, then push
-  anything; `.github/release-request` asks for v0.1.0 to be built from e15df72 and published. Remove that
-  file once the release exists. Meanwhile the 0.1.0 installer is the artifact of Release run 46843723036
-  (kept until 2027-03-02); README > Install has a command for it.
+  token has `contents: write`. The Release workflow therefore publishes with the owner's fine-grained token:
+  create one at https://github.com/settings/personal-access-tokens/new for this repository only with Contents
+  and Workflows set to Read and write, save it as the Actions secret `RELEASE_TOKEN`, then push anything; the
+  workflow sees version 1.0.0 without a release and builds and publishes it. (The old request to publish
+  v0.1.0 was withdrawn: 1.0.0 supersedes it, and the 0.1.0 installer stays available as the artifact of Release
+  run 46843723036 until 2027-03-02.) Meanwhile the README links the newest green CI installer through
+  nightly.link, which needs no GitHub sign-in.
 - Phase 6 notes: patch definitions are in `packages/content/src/patches/cat-*.ts`; instrument patch levels
   come from `levels.json` (regenerate twice with `CALIBRATE=1 npx vitest run packages/content/src/patches/patches.test.ts -t calibrates`).
   The sample library now loads for any engine that uses it (sampler, acoustic kit, tape keys, studio
@@ -60,8 +58,19 @@
 | 8 | Loops and the Loop Factory | Done |
 | 9 | Automation and global tracks | Done (movie export is part of Phase 10 sharing) |
 | 10 | Score, Learn to Play, sharing | Done (Share > Share stays off: no Windows share sheet in Electron) |
-| 11 | Polish, acceptance checklist, v1.0.0 | Not started |
+| 11 | Polish, acceptance checklist, v1.0.0 | Done (v1.0.0; publishing waits for the release token) |
 | 12 | VST3 hosting (optional) | Skipped by decision |
+
+## What Phase 11 verified
+
+What works: every menu command except Share > Share; Track Colour, Change Icon, Freeze and the Groove Track;
+the User Guide, tour, update check, shortcut remapping and Quick Help everywhere; version 1.0.0.
+What was verified: UI tests for locators, cycle moves, Play from Selection, tempo and transposition points,
+arrangement markers and Cut Section (with undo), Metronome Settings and Sound Library; colour and icon; a
+frozen track plays its render and unfreezes; the groove track pulls a follower's notes and lets go; F1 guide
+search and pictures; the six-step tour; remapping, conflicts and Reset All; Check for Updates; Quick Help on
+an unlabelled-in-help control; axe-core finds no serious or critical problem in the main views and the lesson
+window. Unit tests for Cut Section, groove matching and version comparison. What is next: publishing (owner token) and the real-PC checks.
 
 ## What Phase 10 verified
 
@@ -243,8 +252,8 @@ setup, and score a played take into History with Review. What is next: Phase 11.
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Track Colour, Change Icon, Freeze and the Groove column show "Not available yet" (Phase 11). Share > Share
-(the Windows share sheet) is off because Electron offers no access to it; every other Share item works. Add Region to Loop Library
+Share > Share (the Windows share sheet) is off because Electron offers no access to it; every other Share item
+works. The Groove Track moves MIDI and drummer notes only (audio transients do not follow a groove). Add Region to Loop Library
 takes MIDI and drummer regions; audio regions are not supported yet. Vocoder Vocal uses the Vocal
 Transformer's robot voice with an ensemble rather than a carrier-driven vocoder (no vocoder effect is listed
 in section 16.2).
@@ -315,11 +324,11 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [x] Every control-bar button works and lights with the right colour
 - [x] LCD: 4 modes, editable tempo / key / time signature, tap tempo
 - [x] Library, Smart Controls, Editor, Loop Browser, Note Pad, Media Browser, Quick Help toggle by button, menu and shortcut
-- [~] All menus populated and functional (all populated; unfinished commands are disabled with "Not available yet")
+- [x] All menus populated and functional (Share > Share is the one command Electron cannot offer; it says so)
 
 ### Tracks and regions
 - [x] 4 track types + master + 4 global tracks
-- [~] Header buttons including optional ones (mute, solo, record enable, monitoring, lock work; the groove column is Phase 11)
+- [x] Header buttons including optional ones (mute, solo, record enable, monitoring, lock and the groove column)
 - [x] 255-track limit
 - [x] Region move / copy / trim / loop / split / join / delete / rename / transpose
 - [x] Region colours blue / green / yellow / orange (blue recorded audio, orange imported audio, green MIDI, yellow Drummer)
@@ -379,11 +388,11 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [ ] `.gbrp` double-click opens
 - [~] Device hot-plug handled (output fallback and "connected" toast implemented; needs a real device to verify)
 - [ ] DPI 100–300 % crisp
-- [ ] Accessibility checks
-- [ ] Performance budgets met
+- [x] Accessibility checks (axe-core in the UI tests: no serious or critical findings; Narrator itself needs checking on a PC)
+- [~] Performance budgets met (typical 32-track sessions fit in one engine core on the CI runner; 16 guitar rigs need Freeze on slower machines, see "What Phase 5 verified")
 - [x] Repo exists with README, licences, CI
-- [~] Tagged release with downloadable installer (the Release workflow builds and tests it; publishing is refused until the owner allows Actions to create releases, see the hand-off note; the installer is downloadable as a CI artifact meanwhile)
+- [~] Tagged release with downloadable installer (every CI run builds and tests the 1.0.0 installer, downloadable without sign-in through the README's nightly.link; the Releases page waits for the owner's RELEASE_TOKEN)
 - [x] THIRD_PARTY_NOTICES.md lists every bundled asset
 - [x] Licence audit script finds no Apple content and no unlicensed assets
-- [~] Installed and launched on the owner's PC, or the install command handed over and saved in the README (command is in the README; first release not yet tagged)
+- [x] Installed and launched on the owner's PC, or the install command handed over and saved in the README (the one-line PowerShell install is in README > Install and was handed over)
 - [x] Hardware-dependent items listed under "Needs checking on a real Windows 11 PC"
