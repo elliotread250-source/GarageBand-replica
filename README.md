@@ -36,11 +36,17 @@ If the repository is made private, that line can no longer see the release. Use 
 gh release download --repo elliotread250-source/GarageBand-replica --pattern "*Setup*.exe" --dir "$env:TEMP\gbr" --clobber; Start-Process (Get-ChildItem "$env:TEMP\gbr\*Setup*.exe" | Select-Object -First 1).FullName -ArgumentList '/S' -Wait; Start-Process "$env:LOCALAPPDATA\Programs\GarageBand Replica\GarageBand Replica.exe"
 ```
 
-If the Releases page is still empty (publishing needs the repository to let Actions create releases, see
+If the Releases page is still empty (publishing waits for the owner's `RELEASE_TOKEN` secret, see
 [PROGRESS.md](PROGRESS.md)), install the newest tested build straight from GitHub Actions with the GitHub CLI:
 
 ```powershell
 $id = gh run list --repo elliotread250-source/GarageBand-replica --workflow ci.yml --status success --limit 1 --json databaseId -q '.[0].databaseId'; gh run download $id --repo elliotread250-source/GarageBand-replica --name installer --dir "$env:TEMP\gbr"; Start-Process (Get-ChildItem "$env:TEMP\gbr\*Setup*.exe" | Select-Object -First 1).FullName -ArgumentList '/S' -Wait; Start-Process "$env:LOCALAPPDATA\Programs\GarageBand Replica\GarageBand Replica.exe"
+```
+
+The 0.1.0 installer itself is kept as an Actions artifact until March 2027:
+
+```powershell
+gh run download 46843723036 --repo elliotread250-source/GarageBand-replica --name GarageBand-Replica-v0.1.0-installer --dir "$env:TEMP\gbr010"; Start-Process (Get-ChildItem "$env:TEMP\gbr010\*Setup*.exe" | Select-Object -First 1).FullName -ArgumentList '/S' -Wait; Start-Process "$env:LOCALAPPDATA\Programs\GarageBand Replica\GarageBand Replica.exe"
 ```
 
 ### SmartScreen warning
@@ -73,7 +79,9 @@ pnpm package:win    # Windows installer and portable zips (run on Windows)
 ```
 
 The Windows installer is produced by GitHub Actions on `windows-latest` (`.github/workflows/ci.yml`). Pushing
-a tag `v*` runs `.github/workflows/release.yml`, which publishes the installer to a GitHub Release.
+a version without a release (or a tag and commit named in `.github/release-request`) runs
+`.github/workflows/release.yml`, which builds, tests and publishes the installer as a GitHub Release using the
+owner's `RELEASE_TOKEN` secret.
 
 ## Repository layout
 

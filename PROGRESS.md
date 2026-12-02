@@ -14,14 +14,15 @@
 - Next three steps: (1) Phase 6: the dedicated instrument engines of section 12 (E2..E14), starting with the
   electric piano, organ and drum-machine engines. (2) The full instrument patch library of section 13 on those
   engines, with audition gates. (3) The arpeggiator and remaining Smart Controls faces.
-- Release v0.1.0 is blocked on one owner action. The Release workflow (run 46787026992, commit e15df72)
-  passed every step on Windows, but GitHub refused the final "create release" call with
-  "HTTP 403: Resource not accessible by integration", although the job token had `contents: write` and the
-  repository has no rulesets. The session cannot read or change Actions settings. Owner: open the
-  repository's Settings > Actions > General, set Workflow permissions to "Read and write permissions",
-  save, then re-run that failed Release run (Actions > Release > Re-run failed jobs). It tags v0.1.0 on
-  e15df72 and publishes the installer. Until then the 0.1.0 installer is the `installer` artifact of CI run
-  46785626285 (commit 22e1636, kept until 2026-12-09); README > Install has a command for it.
+- Release v0.1.0 is blocked on one owner action. GitHub refuses every release this repository's Actions
+  token tries to create (HTTP 403 "Resource not accessible by integration"), drafts included, although the
+  token has `contents: write` and the owner set Workflow permissions to read and write (re-run on
+  2026-12-02 failed the same way). The Release workflow therefore publishes with the owner's fine-grained
+  token: create one at https://github.com/settings/personal-access-tokens/new for this repository only with
+  Contents and Workflows set to Read and write, save it as the Actions secret `RELEASE_TOKEN`, then push
+  anything; `.github/release-request` asks for v0.1.0 to be built from e15df72 and published. Remove that
+  file once the release exists. Meanwhile the 0.1.0 installer is the artifact of Release run 46843723036
+  (kept until 2027-03-02); README > Install has a command for it.
 - Phase 5 notes: pedals reuse the effects' own DSP inside one Pedalboard effect; live MIDI reaches the
   selected audio track when it has a Pedalboard, so an expression pedal (CC 11) drives Macro 1. Monitoring
   sounds only on the selected or record-enabled track. Amp patch levels come from `audio-levels.json`
