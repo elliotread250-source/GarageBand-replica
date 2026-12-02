@@ -561,5 +561,5 @@ function showTakesMenu(e: { clientX: number; clientY: number }, region: Region):
 export function locateAtX(x: number): void {
   const d = useProject.getState().doc;
   const v = useView.getState();
-  transportActions.locate(snapTick(d, (x + v.scrollX) / pxPerTick(d.ui.zoom)));
+  transportActions.locate(snapTick(d, (x + v.scrollX) / pxPerTick(d.ui.zoom), true));
 }

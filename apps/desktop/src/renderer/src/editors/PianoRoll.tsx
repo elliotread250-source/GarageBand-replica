@@ -1,5 +1,5 @@
 import { type MidiRegion, type Note, type Project, newId, setNotes } from '@gbr/model';
-import { midiNoteName, ticksPerBar, ticksPerBeat } from '@gbr/shared';
+import { ticksPerBar, ticksPerBeat } from '@gbr/shared';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { audio } from '../audio/engine-client';
 import { slotOf } from '../audio/engine-sync';
@@ -11,9 +11,11 @@ import { ControllerLane } from './ControllerLane';
 import styles from './Editor.module.css';
 import { editorSnap, gridStep, isBlackKey, isVisible, noteStart, velocityColor } from './notes-util';
 import { usePianoRoll } from './piano-roll-state';
+import { type LitKey, drawPianoKeys } from './keyboard-draw';
+import { useLiveNotes } from '../audio/live-notes';
 
 export const ROW = 12;
-const KEYS_W = 64;
+const KEYS_W = 76;
 const EDGE = 4;
 
 interface Props {
@@ -108,6 +110,12 @@ export function PianoRoll({ region, trackId }: Props) {
         ctx.fillRect(0, y + ROW - 1, size.w, 1);
       }
     }
+    // While notes are dragged, their rows light up across the grid, in line with the lit keys.
+    if (preview && drag.current?.kind === 'move' && drag.current.started) {
+      const selIds = new Set(selected);
+      ctx.fillStyle = 'rgba(10,132,255,0.16)';
+      for (const p of new Set(preview.filter((n) => selIds.has(n.id)).map((n) => n.pitch))) ctx.fillRect(0, (127 - p) * ROW - sy, size.w, ROW);
+    }
     // Outside the region is shaded.
     const rx = region.start * ppt - sx;
     const rEnd = (region.start + region.length) * ppt - sx;
@@ -162,32 +170,55 @@ export function PianoRoll({ region, trackId }: Props) {
       ctx.fillRect(x, y, Math.abs(rubber.x1 - rubber.x0), Math.abs(rubber.y1 - rubber.y0));
       ctx.strokeRect(x + 0.5, y + 0.5, Math.abs(rubber.x1 - rubber.x0), Math.abs(rubber.y1 - rubber.y0));
     }
-  }, [notes, region, selected, scroll, size, zoom, doc, ppt, rubber]);
+  }, [notes, preview, region, selected, scroll, size, zoom, doc, ppt, rubber]);
 
-  // Keyboard on the left.
+  // What the keyboard on the left lights up: the key you hold, the notes you drag (with their names), the notes
+  // sounding as the song plays, what you play live, and the pitches of the selected notes.
+  const keysState = useRef({ scrollY: 0, h: 0, region, preview: null as Note[] | null, dragging: false, pressed: null as number | null });
+  keysState.current = { ...keysState.current, scrollY: scroll.y, h: size.h, region, preview, dragging: Boolean(preview && drag.current?.kind === 'move' && drag.current.started) };
   useEffect(() => {
-    const canvas = keysCanvas.current;
-    if (!canvas) return;
-    const ctx = prepareCanvas(canvas, KEYS_W, size.h);
-    if (!ctx) return;
-    ctx.font = '9px "Segoe UI", system-ui, sans-serif';
-    ctx.textBaseline = 'middle';
-    for (let p = 127; p >= 0; p--) {
-      const y = (127 - p) * ROW - scroll.y;
-      if (y > size.h || y + ROW < 0) continue;
-      const black = isBlackKey(p);
-      ctx.fillStyle = black ? '#1e1e20' : '#e9e9ec';
-      ctx.fillRect(0, y, black ? KEYS_W * 0.62 : KEYS_W, ROW);
-      if (!black) {
-        ctx.fillStyle = '#b0b0b5';
-        ctx.fillRect(0, y + ROW - 0.5, KEYS_W, 0.5);
+    let raf = 0;
+    let last = '';
+    const frame = () => {
+      raf = requestAnimationFrame(frame);
+      const canvas = keysCanvas.current;
+      if (!canvas) return;
+      const ks = keysState.current;
+      const lit = new Map<number, LitKey>();
+      const sel = new Set(usePianoRoll.getState().selected);
+      if (!ks.dragging) for (const n of ks.region.notes) if (sel.has(n.id) && isVisible(ks.region, n)) lit.set(n.pitch, { colour: '#7db7ff' });
+      const held = useLiveNotes.getState().held;
+      for (const p of Object.keys(held)) lit.set(Number(p), { colour: '#ffb340' });
+      const tr = useTransport.getState();
+      if (tr.playing) {
+        const r = ks.region;
+        const passes = r.loopLength > r.length ? Math.ceil(r.loopLength / r.length) : 1;
+        for (const n of r.notes) {
+          if (!isVisible(r, n)) continue;
+          for (let pass = 0; pass < passes; pass++) {
+            const s0 = noteStart(r, n) + pass * r.length;
+            if (tr.tick >= s0 && tr.tick < s0 + n.length) lit.set(n.pitch, { colour: '#30d158' });
+          }
+        }
       }
-      if (p % 12 === 0) {
-        ctx.fillStyle = '#3a3a3e';
-        ctx.fillText(midiNoteName(p), KEYS_W - 26, y + ROW / 2);
+      if (ks.dragging && ks.preview) {
+        const lead = ks.preview.find((n) => sel.has(n.id));
+        for (const n of ks.preview) if (sel.has(n.id)) lit.set(n.pitch, { colour: '#0a84ff', label: n === lead });
       }
-    }
-  }, [scroll.y, size.h]);
+      if (ks.pressed !== null) lit.set(ks.pressed, { colour: '#0a84ff', label: true });
+      const key = `${ks.scrollY}|${ks.h}|${[...lit].map(([p, k]) => `${p}${k.colour}${k.label ? 'L' : ''}`).join(',')}`;
+      if (key === last) return;
+      last = key;
+      // Lit keys as data too, for tests and assistive tools: "64" or "64*" for the named (dragged) key.
+      const box = canvas.parentElement;
+      if (box) box.dataset.lit = [...lit].map(([p, k]) => `${p}${k.label ? '*' : ''}`).join(',');
+      const ctx = prepareCanvas(canvas, KEYS_W, ks.h);
+      if (!ctx) return;
+      drawPianoKeys(ctx, { width: KEYS_W, height: ks.h, row: ROW, scrollY: ks.scrollY, lit });
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   // Ruler with the playhead.
   useEffect(() => {
@@ -353,26 +384,34 @@ export function PianoRoll({ region, trackId }: Props) {
     commit(label, result);
   };
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
+  const onKeyDown = (e: KeyboardEvent | React.KeyboardEvent) => {
     const st = usePianoRoll.getState();
     const sel = new Set(st.selected);
     const d = useProject.getState().doc;
     const transform = (label: string, fn: (n: Note) => Note) => {
       if (sel.size === 0) return;
-      commit(label, region.notes.map((n) => (sel.has(n.id) ? fn(n) : n)));
+      const next = region.notes.map((n) => (sel.has(n.id) ? fn(n) : n));
+      commit(label, next);
+      // Hear where the first selected note went.
+      const lead = next.find((n) => sel.has(n.id));
+      if (lead) audition(trackId, lead.pitch, lead.velocity);
     };
+    const arrow = e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight';
     let handled = true;
     if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey) {
+      // In the editor Delete only ever removes notes, never the region behind them.
       if (sel.size) commit(t('undo.deleteNotes'), region.notes.filter((n) => !sel.has(n.id)));
       st.select([]);
     } else if (e.ctrlKey && e.key.toLowerCase() === 'a') st.select(region.notes.filter((n) => isVisible(region, n)).map((n) => n.id));
-    else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    else if (arrow && !e.ctrlKey && sel.size > 0 && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      // Up and Down move the selected notes a semitone (Shift: an octave).
       const amount = (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 12 : 1);
       transform(t('undo.transposeNotes'), (n) => ({ ...n, pitch: Math.max(0, Math.min(127, n.pitch + amount)) }));
-    } else if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    } else if (arrow && !e.ctrlKey && sel.size > 0) {
+      // Left and Right move them by one grid step.
       const step = gridStep(d, zoom) * (e.key === 'ArrowRight' ? 1 : -1);
       transform(t('undo.nudgeNotes'), (n) => ({ ...n, tick: Math.max(0, n.tick + step) }));
-    } else if (e.key === 'Escape') st.select([]);
+    } else if (e.key === 'Escape' && sel.size > 0) st.select([]);
     else handled = false;
     if (handled) {
       e.preventDefault();
@@ -388,11 +427,31 @@ export function PianoRoll({ region, trackId }: Props) {
     return () => usePianoRoll.setState({ keyHandler: null });
   }, []);
 
-  const onKeysPointerDown = (e: React.PointerEvent) => {
+  // The keyboard on the left plays like a real one: press and hold a key, slide to play the next.
+  const keyPitchAt = (e: React.PointerEvent | React.MouseEvent) => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const pitch = pitchAt(e.clientY - rect.top);
-    audition(trackId, pitch, 100);
-    // Clicking a key selects every note of that pitch.
+    return pitchAt(e.clientY - rect.top);
+  };
+  const pressKey = (pitch: number | null) => {
+    const ks = keysState.current;
+    if (ks.pressed === pitch) return;
+    const slot = slotOf(trackId);
+    if (ks.pressed !== null && slot !== undefined) audio.noteOff(ks.pressed, slot);
+    ks.pressed = pitch;
+    if (pitch !== null && slot !== undefined) audio.noteOn(pitch, 100 / 127, slot);
+  };
+  const onKeysPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    pressKey(keyPitchAt(e));
+  };
+  const onKeysPointerMove = (e: React.PointerEvent) => {
+    if (keysState.current.pressed !== null) pressKey(keyPitchAt(e));
+  };
+  const onKeysPointerUp = () => pressKey(null);
+  const onKeysDoubleClick = (e: React.MouseEvent) => {
+    // Double-click a key to select every note of that pitch (Shift adds them to the selection).
+    const pitch = keyPitchAt(e);
     const ids = region.notes.filter((n) => n.pitch === pitch && isVisible(region, n)).map((n) => n.id);
     if (e.shiftKey) usePianoRoll.getState().select([...usePianoRoll.getState().selected, ...ids]);
     else usePianoRoll.getState().select(ids);
@@ -411,6 +470,10 @@ export function PianoRoll({ region, trackId }: Props) {
           className={styles.keys}
           style={{ width: KEYS_W }}
           onPointerDown={onKeysPointerDown}
+          onPointerMove={onKeysPointerMove}
+          onPointerUp={onKeysPointerUp}
+          onPointerCancel={onKeysPointerUp}
+          onDoubleClick={onKeysDoubleClick}
           onWheel={(e) => {
             if (scroller.current) scroller.current.scrollTop += e.deltaY;
           }}

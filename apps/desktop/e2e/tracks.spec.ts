@@ -225,8 +225,9 @@ test('ruler: drag in the cycle strip creates the cycle area and click moves the 
   });
   expect(cycle).toEqual([BAR * 2, BAR * 4]);
   // Bar 3 fits inside the ruler at the smallest window size the CI runner's screen allows.
+  // The playhead goes exactly where you click (no snapping), here just after the start of bar 3.
   await page.mouse.click(ruler.x + BAR_PX * 2 + 1, ruler.y + 26);
-  await expect(page.getByTestId('lcd-position')).toHaveText('0003 . 1 . 1 . 001');
+  await expect(page.getByTestId('lcd-position')).toHaveText(/^0003 \. 1 \. 1 \. 0[0-9]{2}$/);
 });
 
 test('save, edit, revert, reopen from Recent, and close with an unsaved-changes prompt', async () => {

@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   check:
+    # Free only while the repository is public (see ci.yml).
+    if: ${{ !github.event.repository.private }}
     name: Is there a new version to release?
     runs-on: ubuntu-latest
     outputs:

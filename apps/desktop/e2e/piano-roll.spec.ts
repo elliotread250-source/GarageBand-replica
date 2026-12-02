@@ -140,3 +140,53 @@ test('controller lane adds a modulation point with Ctrl+click', async () => {
   expect(r.controllers[0]!.value).toBeGreaterThan(50);
   expect(r.controllers[0]!.value).toBeLessThan(77);
 });
+
+test('the keyboard lights up the key a note is dragged to and plays when pressed', async () => {
+  const { page } = ctx;
+  await page.evaluate(() => window.__gbrTest.addNotes(0, 0, 3840, [{ tick: 0, length: 900, pitch: 60, velocity: 100 }]));
+  await page.keyboard.press('e');
+  await expect(page.getByTestId('piano-roll')).toBeVisible();
+  const keys = page.getByTestId('piano-roll-keys');
+  const start = await rollPoint(page, 300, 60);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  // Up three rows: C3 to D#3, held mid-drag.
+  await page.mouse.move(start.x, start.y - ROW * 3, { steps: 6 });
+  await expect(keys).toHaveAttribute('data-lit', /(^|,)63\*/);
+  await page.mouse.up();
+  expect((await region(page)).notes[0]!.pitch).toBe(63);
+  // Selected notes keep their keys lit.
+  await expect(keys).toHaveAttribute('data-lit', /(^|,)63(,|$)/);
+  // Pressing a key on the keyboard plays it and lights it while held.
+  const kb = (await keys.boundingBox())!;
+  const roll = page.getByTestId('piano-roll');
+  const scrollY = await roll.evaluate((el) => el.scrollTop);
+  const y = kb.y + (127 - 67) * ROW - scrollY + ROW / 2;
+  await page.mouse.move(kb.x + 10, y);
+  await page.mouse.down();
+  await expect(keys).toHaveAttribute('data-lit', /(^|,)67\*/);
+  await page.mouse.up();
+  await expect(keys).not.toHaveAttribute('data-lit', /(^|,)67\*/);
+});
+
+test('editor keys work after clicking a button, and Space plays instead of pressing the button again', async () => {
+  const { page } = ctx;
+  await page.evaluate(() => window.__gbrTest.addNotes(0, 0, 3840, [{ tick: 0, length: 900, pitch: 60, velocity: 100 }]));
+  await page.keyboard.press('e');
+  const p = await rollPoint(page, 300, 60);
+  await page.mouse.click(p.x, p.y);
+  // A click on a toolbar button no longer keeps the keyboard.
+  await page.getByTestId('toggle-lane').click();
+  await page.getByTestId('toggle-lane').click();
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => (await region(page)).notes[0]!.pitch).toBe(61);
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect.poll(async () => (await region(page)).notes[0]!.pitch).toBe(49);
+  await page.keyboard.press('Space');
+  await expect.poll(() => page.evaluate(() => (window.__gbrTest.useTransport.getState() as { playing: boolean }).playing)).toBe(true);
+  await page.keyboard.press('Space');
+  // Delete removes the selected note, never the region.
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await region(page)).notes.length).toBe(0);
+  expect((await page.evaluate(() => window.__gbrTest.useProject.getState().doc)).tracks[0]!.regions).toHaveLength(1);
+});

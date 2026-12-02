@@ -15,6 +15,8 @@ type RulerDrag =
   | { kind: 'cycle-move'; grab: number; start: number; end: number; moved: boolean };
 
 /** Bar ruler with the cycle strip in its top half and the playhead cap. */
+let pendingScrub: number | null = null;
+
 export function Ruler() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -99,6 +101,17 @@ export function Ruler() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // Scrubbing moves the playhead at most once a frame, so dragging stays smooth.
+  const scrubTo = (tick: number) => {
+    const first = pendingScrub === null;
+    pendingScrub = tick;
+    if (!first) return;
+    requestAnimationFrame(() => {
+      if (pendingScrub !== null) transportActions.locate(pendingScrub);
+      pendingScrub = null;
+    });
+  };
+
   const tickAt = (clientX: number, bypass = false) => {
     const rect = box.current!.getBoundingClientRect();
     const doc = useProject.getState().doc;
@@ -112,8 +125,9 @@ export function Ruler() {
     const y = e.clientY - rect.top;
     const tick = tickAt(e.clientX, e.ctrlKey);
     if (y >= STRIP) {
+      // The playhead moves freely, to exactly where you point, not to the grid.
       drag.current = { kind: 'scrub' };
-      transportActions.locate(tick);
+      transportActions.locate(tickAt(e.clientX, true));
       return;
     }
     const tr = useTransport.getState();
@@ -146,7 +160,7 @@ export function Ruler() {
     const minLen = 60;
     switch (g.kind) {
       case 'scrub':
-        transportActions.locate(tick);
+        scrubTo(tickAt(e.clientX, true));
         break;
       case 'cycle-new': {
         if (tick === g.anchor) break;
@@ -173,6 +187,10 @@ export function Ruler() {
   const onPointerUp = () => {
     const g = drag.current;
     drag.current = null;
+    if (g?.kind === 'scrub' && pendingScrub !== null) {
+      transportActions.locate(pendingScrub);
+      pendingScrub = null;
+    }
     // A click on the cycle area turns cycle on or off.
     if (g?.kind === 'cycle-move' && !g.moved) useTransport.getState().toggleCycle();
     if (g?.kind === 'cycle-new' && !g.moved && g.inside) useTransport.getState().toggleCycle();

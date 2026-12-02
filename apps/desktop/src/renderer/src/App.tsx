@@ -1,6 +1,7 @@
 import { installShareCommands } from './commands/install-share';
 import { MovieWindow } from './automation/Movie';
 import { installNavigationCommands } from './commands/install-navigation';
+import { startFocusTracking } from './state/focus-area';
 import { installAutomationCommands } from './commands/install-automation';
 import { AddLoopDialog, SoundPacksDialog } from './loops/LoopDialogs';
 import type { AppInfo } from '@gbr/shared';
@@ -56,6 +57,7 @@ installTransportCommands();
 installEditCommands();
 installAutomationCommands();
 installNavigationCommands();
+startFocusTracking();
 installShareCommands();
 trackEditedState();
 

@@ -1,6 +1,5 @@
 import { type MidiRegion, findRegion } from '@gbr/model';
 import { Icon } from '@gbr/ui-kit';
-import { isTextTarget } from '../commands/shortcuts';
 import { t } from '../i18n';
 import { useProject } from '../state/project';
 import { useSelection } from '../state/selection';
@@ -90,9 +89,6 @@ export function EditorPane() {
     <div
       className={styles.pane}
       data-testid="pane-editor"
-      onKeyDown={(e) => {
-        if (!isTextTarget(e.target)) usePianoRoll.getState().keyHandler?.(e);
-      }}
     >
       <div className={styles.bar}>
         <span className={styles.title}>{target ? `${track?.name ?? ''}: ${target.region.name || t('editor.untitledRegion')}` : t('cmd.view.editor')}</span>

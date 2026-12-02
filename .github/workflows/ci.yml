@@ -16,6 +16,9 @@ permissions:
 
 jobs:
   build:
+    # Free only while the repository is public: GitHub bills Actions minutes and storage on private repositories,
+    # so CI never runs there.
+    if: ${{ !github.event.repository.private }}
     name: Lint, test, build and package (Windows)
     runs-on: windows-latest
     timeout-minutes: 45

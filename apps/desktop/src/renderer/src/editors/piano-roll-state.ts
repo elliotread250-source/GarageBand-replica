@@ -13,7 +13,7 @@ interface PianoRollState {
   laneController: number;
   tab: 'pianoRoll' | 'score';
   /** Keyboard handler of the open Piano Roll, so keys pressed anywhere in the editor pane act on its notes. */
-  keyHandler: ((e: React.KeyboardEvent) => void) | null;
+  keyHandler: ((e: KeyboardEvent | React.KeyboardEvent) => void) | null;
   setRegion(id: string): void;
   select(ids: readonly string[]): void;
   toggle(id: string): void;
