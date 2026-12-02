@@ -108,21 +108,23 @@ test('the Library changes the drummer and kit; lanes create drummer regions; Con
   await page.getByTestId('drummer-kit').selectOption('electronic-drum-kit/trap-kit');
   expect((await docOf(page)).tracks[0]!.patch.patchId).toBe('electronic-drum-kit/trap-kit');
 
-  // Double-click after the part adds another drummer region (with the Library closed, so the lane is wide).
-  await page.keyboard.press('y');
-  await expect(page.getByTestId('pane-library')).toBeHidden();
+  // Double-click in an empty part of the lane adds a drummer region there: clear the lane first, then
+  // double-click in bar 2 (this works at any window size).
+  await page.evaluate((id) => window.__gbrTest.useSelection.getState().set([id]), doc.tracks[0]!.regions[0]!.id);
+  await page.click('[data-menu="edit"]');
+  await page.click('[role="menu"] [data-command="edit.delete"]');
+  expect((await docOf(page)).tracks[0]!.regions).toHaveLength(0);
   const lanes = (await page.getByTestId('lanes').boundingBox())!;
-  expect(lanes.width).toBeGreaterThan(10 * BAR_PX);
-  await page.mouse.dblclick(lanes.x + 8.5 * BAR_PX, lanes.y + TRACK_H / 2);
+  await page.mouse.dblclick(lanes.x + 1.5 * BAR_PX, lanes.y + TRACK_H / 2);
   doc = await docOf(page);
-  expect(doc.tracks[0]!.regions.map((r) => [r.kind, r.start])).toEqual([['drummer', 0], ['drummer', 8 * 4 * PPQ]]);
+  expect(doc.tracks[0]!.regions.map((r) => [r.kind, r.start, r.length])).toEqual([['drummer', 4 * PPQ, 8 * 4 * PPQ]]);
 
   // Convert the first region: a MIDI region on a new instrument track playing the same kit.
   await page.evaluate((id) => window.__gbrTest.useSelection.getState().set([id]), doc.tracks[0]!.regions[0]!.id);
   await page.getByTestId('drummer-convert').click();
   doc = await docOf(page);
   expect(doc.tracks.map((tr) => [tr.type, tr.name])).toEqual([['drummer', 'Nova'], ['instrument', 'Nova MIDI']]);
-  expect(doc.tracks[0]!.regions).toHaveLength(1);
+  expect(doc.tracks[0]!.regions).toHaveLength(0);
   expect(doc.tracks[1]!.regions[0]!.kind).toBe('midi');
   expect((doc.tracks[1]!.regions[0]!.notes ?? []).length).toBeGreaterThan(50);
   expect(doc.tracks[1]!.patch.patchId).toBe('electronic-drum-kit/trap-kit');

@@ -103,10 +103,10 @@ test('add green, yellow and blue loops; sound packs; add a region to the loop li
   await page.getByTestId('loops-reset').click();
   await page.click('[data-testid="loops-buttons"] [data-keyword="Kits"]');
   const lanes = page.getByTestId('lanes');
-  await page.locator('[data-kind="drummer"]').first().dragTo(lanes, { targetPosition: { x: 4 * 96 + 10, y: 68 * 2 + 20 } });
+  await page.locator('[data-kind="drummer"]').first().dragTo(lanes, { targetPosition: { x: 96 + 10, y: 68 * 2 + 20 } });
   await expect.poll(async () => (await docOf(page)).tracks.map((tr) => tr.type)).toEqual(['instrument', 'drummer']);
   doc = await docOf(page);
-  expect(doc.tracks[1]!.regions[0]).toMatchObject({ kind: 'drummer', start: 4 * 4 * 960 });
+  expect(doc.tracks[1]!.regions[0]).toMatchObject({ kind: 'drummer', start: 4 * 960 });
 
   // A blue loop renders to audio and lands on a new audio track.
   await page.getByTestId('loops-reset').click();
