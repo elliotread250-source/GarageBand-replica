@@ -11,6 +11,7 @@ import { useVariants } from '../audio/variants';
 import { usePianoRoll } from './piano-roll-state';
 import { RegionInspector } from './RegionInspector';
 import { DrummerEditor } from '../drummer/DrummerEditor';
+import { ScoreView } from '../score/ScoreView';
 
 /** The bottom-pane editor. Which editor shows depends on the selected region or track. */
 export function EditorPane() {
@@ -98,7 +99,7 @@ export function EditorPane() {
         {target ? (
           <div className={styles.tabs} role="group">
             <button aria-pressed={tab === 'pianoRoll'} onClick={() => usePianoRoll.setState({ tab: 'pianoRoll' })}>{t('cmd.editor.pianoRoll')}</button>
-            <button aria-pressed={tab === 'score'} disabled title={t('common.notAvailable')}>{t('cmd.editor.score')}</button>
+            <button aria-pressed={tab === 'score'} onClick={() => usePianoRoll.setState({ tab: 'score' })} data-testid="tab-score">{t('cmd.editor.score')}</button>
           </div>
         ) : null}
         <span className={styles.spacer} />
@@ -116,7 +117,7 @@ export function EditorPane() {
       {target ? (
         <div className={styles.body}>
           <RegionInspector region={target.region} />
-          <PianoRoll region={target.region} trackId={target.trackId} />
+          {tab === 'score' ? <ScoreView region={target.region} trackId={target.trackId} /> : <PianoRoll region={target.region} trackId={target.trackId} />}
         </div>
       ) : (
         <div className={styles.empty}>{otherKind ? t('editor.laterKind') : t('panes.editorEmpty')}</div>

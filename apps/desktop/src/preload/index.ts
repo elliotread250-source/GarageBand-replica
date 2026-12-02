@@ -41,6 +41,7 @@ const api: GbrApi = {
     chooseSavePath: invoke('exports.chooseSavePath'),
     chooseFolder: invoke('exports.chooseFolder'),
     write: invoke('exports.write'),
+    printPdf: invoke('exports.printPdf'),
   },
   media: {
     createUntitledRoot: invoke('media.createUntitledRoot'),

@@ -76,6 +76,8 @@ export interface GbrApi {
     /** A folder for several files (stems); created if needed. */
     chooseFolder(suggestedName: string): Promise<string | null>;
     write(path: string, bytes: Uint8Array): Promise<void>;
+    /** Renders a self-contained HTML page (no scripts) to an A4 PDF. */
+    printPdf(html: string): Promise<Uint8Array>;
   };
   /**
    * Project media (recordings, imports, peaks). A media root is a saved project's folder,
@@ -190,6 +192,7 @@ export const ipcArgSchemas = {
   'exports.chooseSavePath': z.tuple([z.string().max(300), z.enum(EXPORT_FORMATS), projectPath.nullable()]),
   'exports.write': z.tuple([z.string().min(4).max(4000).refine((p) => /\.(wav|aiff|aif|mp3|flac|ogg|m4a|m4r|mid|gbrz|webm|pdf)$/i.test(p), 'unsupported export type'), z.instanceof(Uint8Array)]),
   'exports.chooseFolder': z.tuple([z.string().max(300)]),
+  'exports.printPdf': z.tuple([z.string().max(8_000_000)]),
   'window.setProgress': z.tuple([z.number().min(-1).max(1)]),
   'media.createUntitledRoot': z.tuple([]),
   'media.read': z.tuple([mediaRoot, mediaRel]),

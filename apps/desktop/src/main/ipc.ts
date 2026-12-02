@@ -2,7 +2,7 @@ import { extractArchive } from './archive';
 import { access, mkdir, readFile, readdir, unlink } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
 import { writeFileAtomic } from './atomic';
-import { type BrowserWindow, type IpcMainInvokeEvent, app, dialog, ipcMain, shell } from 'electron';
+import { BrowserWindow, type IpcMainInvokeEvent, app, dialog, ipcMain, shell } from 'electron';
 import {
   APP_NAME, IPC_EVENTS, IPC_PREFIX, ISSUES_URL, RELEASES_URL, REPO_URL,
   type AppInfo, type ExternalTarget, type IpcChannel, type WindowState, ipcArgSchemas,
@@ -168,6 +168,17 @@ export function registerIpc(ctx: IpcContext): void {
     'exports.write': async (_e, path, bytes) => {
       if (!isAbsolute(path)) throw new Error('Export path must be absolute');
       await writeFileAtomic(path, bytes);
+    },
+    'exports.printPdf': async (_e, html) => {
+      // A hidden, script-free window renders the page; Chromium's printer makes the PDF.
+      const win = new BrowserWindow({ show: false, width: 800, height: 1100, webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+      try {
+        await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+        const pdf = await win.webContents.printToPDF({ pageSize: 'A4', printBackground: true });
+        return new Uint8Array(pdf);
+      } finally {
+        win.destroy();
+      }
     },
     'window.setProgress': (_e, fraction) => {
       ctx.getWindow()?.setProgressBar(fraction < 0 ? -1 : fraction);

@@ -1087,5 +1087,23 @@
     "noMidi": "There are no MIDI or Drummer regions to export.",
     "archiveDone": "Saved {file}",
     "noMovie": "Open a movie first (Track > Movie > Open Movie)."
+  },
+  "score": {
+    "clef": "Clef",
+    "clefs": {
+      "auto": "Automatic",
+      "grand": "Grand Staff",
+      "treble": "Treble",
+      "bass": "Bass"
+    },
+    "noteValue": "Note value for new notes",
+    "values": {
+      "16": "Whole note",
+      "8": "Half note",
+      "4": "Quarter note",
+      "2": "Eighth note",
+      "1": "Sixteenth note"
+    },
+    "print": "Print to PDF"
   }
 }
