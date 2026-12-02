@@ -1,0 +1,241 @@
+.browser {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  min-height: 0;
+  padding: 6px 8px;
+  font-size: var(--fs-label);
+  color: var(--text-primary);
+}
+.toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.toolbar select {
+  min-width: 0;
+  flex: 1;
+}
+.segment {
+  display: inline-flex;
+  border: 1px solid var(--separator);
+  border-radius: 5px;
+  overflow: hidden;
+  flex: none;
+}
+.segment button {
+  border: 0;
+  padding: 2px 7px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.segment button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.reset {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.search {
+  width: 100%;
+  box-sizing: border-box;
+}
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 45%;
+  overflow: auto;
+  flex: none;
+}
+.buttonGroup {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 3px;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.pair {
+  display: contents;
+}
+.keyword {
+  padding: 3px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--separator);
+  background: var(--bg-pane-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.keyword[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.keyword:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+.favOnly {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 4px;
+  max-height: 40%;
+  flex: none;
+  overflow: hidden;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border: 1px solid var(--separator);
+  border-radius: 4px;
+}
+.column button {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  border: 0;
+  padding: 3px 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.column button small {
+  color: var(--text-secondary);
+}
+.column button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.column button:disabled {
+  color: var(--text-disabled);
+}
+.results {
+  flex: 1;
+  min-height: 80px;
+  overflow: auto;
+  border: 1px solid var(--separator);
+  border-radius: 4px;
+}
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  display: grid;
+  grid-template-columns: 18px 10px 1fr 26px 30px 30px;
+  gap: 6px;
+  align-items: center;
+  padding: 0 6px;
+  cursor: default;
+  user-select: none;
+}
+.row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.025);
+}
+.row[aria-selected='true'] {
+  background: rgba(10, 132, 255, 0.35);
+}
+.row[data-previewing] .name {
+  color: var(--accent);
+}
+.star {
+  border: 0;
+  background: transparent;
+  color: #f2c94c;
+  padding: 0;
+  cursor: pointer;
+}
+.kind {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.midi {
+  background: var(--region-midi);
+}
+.audio {
+  background: var(--region-audio);
+}
+.drummer {
+  background: var(--region-drummer);
+}
+.name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.beats,
+.tempo,
+.key {
+  color: var(--text-secondary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.footer {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--text-secondary);
+}
+.footer input[type='range'] {
+  flex: 1;
+  min-width: 40px;
+}
+.link {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+}
+.packs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 380px;
+}
+.packRow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--separator);
+}
+.packRow small {
+  color: var(--text-secondary);
+}
+.form {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  min-width: 420px;
+}
+.descriptors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+}

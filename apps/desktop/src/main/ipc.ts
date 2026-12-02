@@ -29,6 +29,10 @@ export interface IpcContext {
 }
 
 /** %APPDATA%/GarageBand Replica/Patches */
+function userLoopDir(): string {
+  return join(app.getPath('userData'), 'Loops');
+}
+
 function userPatchDir(): string {
   return join(app.getPath('userData'), 'Patches');
 }
@@ -206,6 +210,23 @@ export function registerIpc(ctx: IpcContext): void {
     'patches.revealUserFolder': async () => {
       await mkdir(userPatchDir(), { recursive: true });
       if (!ctx.testMode) await shell.openPath(userPatchDir());
+    },
+    'loops.listUser': async () => {
+      const dir = userLoopDir();
+      const files = await readdir(dir).catch(() => [] as string[]);
+      const out: string[] = [];
+      for (const f of files.filter((x) => x.endsWith('.json'))) {
+        const text = await readFile(join(dir, f), 'utf8').catch(() => null);
+        if (text) out.push(text);
+      }
+      return out;
+    },
+    'loops.saveUser': async (_e, fileName, json) => {
+      JSON.parse(json);
+      await writeFileAtomic(join(userLoopDir(), `${fileName}.json`), json);
+    },
+    'loops.deleteUser': async (_e, fileName) => {
+      await unlink(join(userLoopDir(), `${fileName}.json`)).catch(() => undefined);
     },
   };
 

@@ -47,6 +47,21 @@ export interface TrackConfig {
   layer?: ProcessorConfig | null;
 }
 
+export interface PreviewConfig {
+  instrument: ProcessorConfig | null;
+  effects?: ProcessorConfig[];
+  arp?: ProcessorConfig | null;
+  layer?: ProcessorConfig | null;
+  /** Sorted [tick, kind, d1, d2] events from tick 0 of the loop. */
+  events: Int32Array;
+  lengthTicks: number;
+  gain?: number;
+  echoSend?: number;
+  reverbSend?: number;
+  /** Start in step with the song when it is playing (the loop's bar lines meet the song's). */
+  sync?: boolean;
+}
+
 /** Structural changes. These allocate, so they are applied between blocks, never inside the render loop. */
 export type EngineMessage =
   | { type: 'setTrack'; slot: number; config: TrackConfig | null }
@@ -55,6 +70,8 @@ export type EngineMessage =
   | { type: 'setEvents'; slot: number; events: Int32Array }
   | { type: 'setArp'; slot: number; arp: ProcessorConfig | null }
   | { type: 'setLayer'; slot: number; layer: ProcessorConfig | null }
+  /** Loop Browser preview: a strip of its own that loops `lengthTicks`, in time with the song while it plays. */
+  | { type: 'setPreview'; preview: PreviewConfig | null }
   | { type: 'setTempoMap'; points: TempoPoint[] }
   | { type: 'setTimeSignature'; numerator: number; denominator: number }
   | { type: 'setMasterEffects'; effects: ProcessorConfig[] }
@@ -102,6 +119,11 @@ export class Engine {
   private stopFadeFrom = -1;
   /** Slots in use, ascending, so the render loop never scans 255 empty entries. */
   private slots: number[] = [];
+  /** Loop Browser preview (see setPreview). */
+  private preview: TrackStrip | null = null;
+  private previewLength = 0;
+  private previewTick = 0;
+  private previewSync = true;
 
   // Transport
   private playing = false;
@@ -252,6 +274,29 @@ export class Engine {
       case 'setLayer': {
         const strip = this.tracks[msg.slot];
         if (strip) strip.layer = this.buildInstrument(msg.layer, strip.layer);
+        break;
+      }
+      case 'setPreview': {
+        const p = msg.preview;
+        if (!p || p.lengthTicks <= 0) {
+          this.preview = null;
+          break;
+        }
+        const strip = new TrackStrip();
+        strip.instrument = this.buildInstrument(p.instrument, null);
+        strip.effects = this.buildEffects(p.effects ?? [], []);
+        this.assignArp(strip, p.arp ?? null);
+        strip.layer = this.buildInstrument(p.layer ?? null, null);
+        strip.events = p.events;
+        strip.gain = p.gain ?? 1;
+        strip.echoSend = p.echoSend ?? 0;
+        strip.reverbSend = p.reverbSend ?? 0;
+        this.preview = strip;
+        this.previewLength = p.lengthTicks;
+        this.previewSync = p.sync ?? true;
+        // In step with the song: start where the song is within the loop's length.
+        this.previewTick = this.previewSync && this.playing ? this.currentTick() % p.lengthTicks : 0;
+        strip.seek(this.previewTick);
         break;
       }
       case 'setTempoMap': {
@@ -605,6 +650,16 @@ export class Engine {
       shared.writeMeter(slot, strip.peakL, strip.peakR, strip.rmsL, strip.rmsR);
     }
 
+    if (this.preview) {
+      this.runPreview(frames, ctx);
+      const p = this.preview;
+      if (p.render(frames, ctx)) {
+        p.mix(frames, true, mL, mR, eL, eR, vL, vR);
+        if (p.echoSend > 0.0001) echoFed = true;
+        if (p.reverbSend > 0.0001) reverbFed = true;
+      }
+    }
+
     // Shared send effects: run while fed, and afterwards until their tails have rung out.
     if (echoFed) this.echoTail = this.masterEcho.tailSeconds() * this.sampleRate;
     if (echoFed || this.echoTail > 0) {
@@ -704,6 +759,40 @@ export class Engine {
     tr[TRANSPORT.cycleStartTick] = this.cycleStartTick;
     tr[TRANSPORT.cycleEndTick] = this.cycleEndTick;
     tr[TRANSPORT.cycleOn] = this.cycleOn ? 1 : 0;
+  }
+
+  /** Schedules one block of the preview loop on its own clock, wrapping at the loop end. */
+  private runPreview(frames: number, ctx: ProcessContext): void {
+    const p = this.preview!;
+    const len = this.previewLength;
+    const ticksPerSample = (ctx.tempo * PPQ) / 60 / this.sampleRate;
+    if (this.previewSync && this.playing) {
+      // Follow the song (locates and cycle jumps included).
+      const want = this.currentTick() % len;
+      if (Math.abs(want - this.previewTick) > ticksPerSample * frames * 2) {
+        p.releaseScheduled(0);
+        p.seek(want);
+      }
+      this.previewTick = want;
+    }
+    let tick = this.previewTick;
+    let offset = 0;
+    while (offset < frames) {
+      const left = frames - offset;
+      const end = Math.min(len, tick + left * ticksPerSample);
+      const start = tick;
+      const base = offset;
+      p.scheduleUntil(end, base, frames - 1, (t) => base + Math.round((t - start) / ticksPerSample));
+      const used = Math.max(1, Math.ceil((end - tick) / ticksPerSample));
+      offset += used;
+      tick = end;
+      if (tick >= len - 1e-6) {
+        p.releaseScheduled(Math.min(frames - 1, offset));
+        p.seek(0);
+        tick = 0;
+      }
+    }
+    this.previewTick = tick;
   }
 
   /** Moves the playhead through one block, scheduling track events and clicks, wrapping at the cycle end. */

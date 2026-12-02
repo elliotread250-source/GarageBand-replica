@@ -307,6 +307,10 @@ export function installEditCommands(): void {
       },
       enabled: inStudio,
     },
+    'edit.addToLoopLibrary': {
+      run: () => useUi.getState().openDialog('addLoop'),
+      enabled: () => hasSelection() && selected().some((id) => ['midi', 'drummer'].includes(findRegion(doc(), id)?.region.kind ?? '')),
+    },
     'edit.convertToMidi': {
       run: () => {
         for (const id of selected().filter((x) => findRegion(doc(), x)?.region.kind === 'drummer')) convertToMidi(id);
@@ -404,6 +408,7 @@ export function regionContextMenu(): MenuEntry[] {
     { kind: 'command', id: 'edit.loop' },
     { kind: 'command', id: 'edit.renameRegions' },
     { kind: 'command', id: 'edit.convertToMidi' },
+    { kind: 'command', id: 'edit.addToLoopLibrary' },
     { kind: 'action', label: muted ? t('region.unmute') : t('region.mute'), run: () => edit(muted ? t('undo.unmuteRegion') : t('undo.muteRegion'), (draft) => setRegions(draft, ids, { mute: !muted })) },
   ];
 }

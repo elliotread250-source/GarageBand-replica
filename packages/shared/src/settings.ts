@@ -34,6 +34,8 @@ export const settingsSchema = z.object({
     showOriginalTempoKey: z.boolean(),
     libraryLocation: z.string(),
     favorites: z.array(z.string()),
+    /** Sound packs the user removed from the Loop Browser (spec 15: install and remove packs). */
+    removedPacks: z.array(z.string()).default([]),
   }),
   myInfo: z.object({
     composer: z.string(),
@@ -89,7 +91,7 @@ export const defaultSettings: Settings = {
     whilePlaying: true,
     countInBars: 1,
   },
-  loops: { filterRelevant: false, showOriginalTempoKey: true, libraryLocation: '', favorites: [] },
+  loops: { filterRelevant: false, showOriginalTempoKey: true, libraryLocation: '', favorites: [], removedPacks: [] },
   myInfo: { composer: '', artist: '', album: '' },
   advanced: {
     autoNormalize: true,

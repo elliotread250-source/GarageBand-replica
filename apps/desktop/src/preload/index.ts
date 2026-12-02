@@ -72,6 +72,11 @@ const api: GbrApi = {
     deleteUser: invoke('patches.deleteUser'),
     revealUserFolder: invoke('patches.revealUserFolder'),
   },
+  loops: {
+    listUser: invoke('loops.listUser'),
+    saveUser: invoke('loops.saveUser'),
+    deleteUser: invoke('loops.deleteUser'),
+  },
   settings: {
     get: invoke('settings.get'),
     set: invoke('settings.set'),

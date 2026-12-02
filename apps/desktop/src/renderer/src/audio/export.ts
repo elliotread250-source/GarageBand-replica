@@ -8,7 +8,7 @@ import { ask } from '../state/dialogs';
 import { useProject } from '../state/project';
 import { useSelection } from '../state/selection';
 import { useUi } from '../state/ui';
-import { eventsFor, panToEngine, playableInstrument, playableLayer } from './engine-sync';
+import { eventsFor, panToEngine, playableInstrument, playableLayer, usesSampleLibrary } from './engine-sync';
 import type { ExportReply, ExportRequest } from './export.worker';
 import ExportWorker from './export.worker?worker';
 import { generalMidiData, loadGeneralMidi, useSoundLibrary } from './soundfonts';
@@ -125,7 +125,7 @@ export async function exportSong(options: ExportOptions): Promise<void> {
   void window.gbr.window.setProgress(0);
   try {
     // Sampler tracks need the General MIDI library; without it they render with their synth stand-in.
-    if (doc.tracks.some((tr) => tr.patch.instrument?.typeId === 'sampler') && useSoundLibrary.getState().gm !== 'missing') await loadGeneralMidi();
+    if (doc.tracks.some((tr) => usesSampleLibrary(tr.patch)) && useSoundLibrary.getState().gm !== 'missing') await loadGeneralMidi();
     // Every audio file the song plays must be in memory.
     await Promise.all(doc.tracks.flatMap((tr) => tr.regions.flatMap((r) => (r.kind === 'audio' ? [ensureClip(r.fileId)] : []))));
     // Stretched and pitched regions must be rendered before the song is.

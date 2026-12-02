@@ -1,3 +1,4 @@
+import { addLoop, findLoopAnywhere } from '../loops/actions';
 import { createDrummerRegionAt } from '../drummer/actions';
 import { useClips } from '../audio/clips';
 import { importFiles } from '../audio/import';
@@ -412,12 +413,26 @@ export function Lanes() {
       className={styles.scroller}
       onScroll={onScroll}
       onDragOver={(e) => {
-        if (e.dataTransfer.types.includes('Files')) {
+        if (e.dataTransfer.types.includes('Files') || e.dataTransfer.types.includes('application/x-gbr-loop')) {
           e.preventDefault();
           e.dataTransfer.dropEffect = 'copy';
         }
       }}
       onDrop={(e) => {
+        const loopId = e.dataTransfer.getData('application/x-gbr-loop');
+        if (loopId) {
+          e.preventDefault();
+          const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+          const d = useProject.getState().doc;
+          const v = useView.getState();
+          // Loops land on the bar line under the pointer, on the track under it (or a new track below the others).
+          const bar = ticksPerBar(d.timeSignature);
+          const tick = Math.floor(Math.max(0, (e.clientX - rect.left + v.scrollX) / pxPerTick(d.ui.zoom)) / bar) * bar;
+          const track = d.tracks[Math.floor((e.clientY - rect.top + v.scrollY) / trackHeight(d))];
+          const def = findLoopAnywhere(loopId);
+          if (def) void addLoop(def, { trackId: track?.id ?? null, tick });
+          return;
+        }
         const files = [...e.dataTransfer.files];
         if (files.length === 0) return;
         e.preventDefault();

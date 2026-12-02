@@ -40,6 +40,8 @@ export interface LoopDef {
   patchId: string;
   recipe?: Recipe;
   drummer?: { id: string; settings: Record<string, number | string | boolean>; seed: number };
+  /** Notes written out (the user's own loops); generated loops have a recipe or a drummer instead. */
+  notes?: LoopNote[];
   /** Track volume a new track for this loop starts at: chords on instruments that ignore velocity (organs, choirs) play quieter. */
   volumeDb?: number;
 }
@@ -435,6 +437,7 @@ export const LOOP_PACKS: readonly string[] = [...new Set(LOOPS.map((l) => l.pack
 const PPQ = 960;
 /** The notes of a loop in its own key, from tick 0 (drum loops are played by their drummer). */
 export function loopNotes(def: LoopDef): LoopNote[] {
+  if (def.notes) return def.notes;
   if (def.drummer) {
     return generateDrummer(findDrummer(def.drummer.id), { start: 0, end: def.beats * PPQ, settings: def.drummer.settings, seed: def.drummer.seed, numerator: 4, denominator: 4, crashAtStart: false }).map((n) => ({
       tick: n.tick,

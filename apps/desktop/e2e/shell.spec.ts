@@ -34,7 +34,7 @@ test('runs cross-origin isolated with a locked-down renderer', async () => {
   expect(facts.sab).toBe(true);
   expect(facts.node).toBe('undefined');
   expect(facts.origin).toBe('app://studio');
-  expect(facts.api).toEqual(['app', 'exports', 'media', 'patches', 'presets', 'project', 'settings', 'window']);
+  expect(facts.api).toEqual(['app', 'exports', 'loops', 'media', 'patches', 'presets', 'project', 'settings', 'window']);
 });
 
 test('rejects IPC calls with invalid arguments', async () => {

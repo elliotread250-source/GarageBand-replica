@@ -107,6 +107,11 @@ function sendStrip(slot: number, track: Track, prev: Track | null): void {
   if (!prev || prev.reverbSend !== track.reverbSend) audio.setStrip(slot, 'reverbSend', track.reverbSend);
 }
 
+/** Whether a patch plays from the General MIDI sample library (its instrument or its layer). */
+export function usesSampleLibrary(patch: Patch): boolean {
+  return USES_LIBRARY.has(patch.instrument?.typeId ?? '') || USES_LIBRARY.has(patch.layer?.typeId ?? '');
+}
+
 /** A track's notes for the engine; drummer regions are played by their drummer, and drums never transpose. */
 export function eventsFor(doc: Project, track: Track): Int32Array {
   return trackEvents(doc, track, track.type === 'drummer' || isDrumPatch(track.patch), (r) => drummerRegionNotes(doc, r));
@@ -131,7 +136,7 @@ function loadClipsFor(track: Track): void {
 
 function sync(doc: Project): void {
   // The 148 MB General MIDI library loads the first time any track needs it.
-  if (useSoundLibrary.getState().gm === 'idle' && doc.tracks.some((tr) => USES_LIBRARY.has(tr.patch.instrument?.typeId ?? '') || USES_LIBRARY.has(tr.patch.layer?.typeId ?? ''))) void loadGeneralMidi();
+  if (useSoundLibrary.getState().gm === 'idle' && doc.tracks.some((tr) => usesSampleLibrary(tr.patch))) void loadGeneralMidi();
   const prevDoc = lastDoc;
   lastDoc = doc;
   const seen = new Set<string>();

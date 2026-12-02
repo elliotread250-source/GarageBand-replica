@@ -190,3 +190,18 @@ Every question therefore takes its default, applied with judgment as recorded he
   same kit, volume, pan and sends, and removes the drummer region. The drummer track itself keeps holding only
   drummer regions, which keeps the Drummer Editor and Library simple.
 - New Take (Drummer Editor) keeps every setting and draws a new seed, for a fresh variation of the same part.
+- Loops (Phase 8). The 3,359 loops are original and generated: each is a recipe (role, progression, rhythm,
+  key, scale, seed) played by a composer, or a drummer preset played by the drummer generator, so the installer
+  carries no loop audio and every loop is exactly repeatable. Green loops become MIDI regions that follow the
+  project key through the region's Transpose (the shortest way, at most six semitones), yellow loops become
+  drummer regions, and blue loops are rendered to a WAV in the project when added: two passes are played and
+  the second kept, so echoes and releases from the end are already sounding at the start and the loop repeats
+  without a seam (tested against a continuous three-pass render). Chord loops play each voice softer, since
+  patches are levelled for a single note; chord loops on velocity-insensitive instruments (organ, choir) start
+  their new track at -8 to -10 dB.
+- The loop preview is a strip of its own in the engine with its own clock: it loops while the song is stopped
+  and follows the song position while it plays, so a previewed loop's bar lines meet the song's.
+- Sound packs are the eleven genre packs plus My Loops. Removing a pack hides its loops (they are generated, so
+  nothing is deleted from disk) and installing it brings them back; the choice is a setting. User loops (Add
+  Region to Loop Library, MIDI and drummer regions) are saved as JSON in the user's Loops folder with their
+  notes written out. Audio regions cannot be added to the library yet (the command stays off for them).

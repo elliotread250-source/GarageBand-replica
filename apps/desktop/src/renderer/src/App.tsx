@@ -1,3 +1,4 @@
+import { AddLoopDialog, SoundPacksDialog } from './loops/LoopDialogs';
 import type { AppInfo } from '@gbr/shared';
 import { useEffect, useState } from 'react';
 import { bootAudio } from './audio/boot';
@@ -111,6 +112,8 @@ export function App() {
       {dialog === 'newTrack' ? <NewTrackDialog /> : null}
       {dialog === 'exportSong' ? <ExportDialog /> : null}
       {dialog === 'calibrate' ? <CalibrateDialog /> : null}
+      {dialog === 'soundPacks' ? <SoundPacksDialog /> : null}
+      {dialog === 'addLoop' ? <AddLoopDialog /> : null}
       <ExportProgress />
       <AskDialogHost />
       {view === 'studio' ? <MusicalTypingWindow /> : null}

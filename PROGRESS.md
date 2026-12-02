@@ -2,7 +2,7 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 to 7. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
+- Finished: Phases 0 to 8. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
   Windows by CI. Phase 4 added audio tracks, recording, the Audio Editor, Tuner and time-stretch. Phase 5 added
   51 effects with editors and presets, plug-in delay compensation, the EQ view and Master tab, Amp Designer,
   Bass Amp Designer, the Pedalboard (39 pedals, A/B router, macros), 113 audio-track patches, 16 master
@@ -11,13 +11,17 @@
   plucked string, studio strings and horns, vocal synth, arpeggiator, layers) and the 591-patch library of
   section 13, every patch loudness-calibrated through its own effects. Phase 7 added the Drummer: 31 drummers
   in seven genres with eight presets each, drummer tracks and regions, the Drummer Editor (presets, XY pad,
-  sections, fills, swing, follow, details, New Take, Convert to MIDI) and the drummer Library.
+  sections, fills, swing, follow, details, New Take, Convert to MIDI) and the drummer Library. Phase 8 added
+  3,359 generated loops in eleven packs, the Loop Browser (buttons and columns, scale, packs, search,
+  favourites), in-key and in-sync preview, green, blue and yellow loops added by drag or double-click,
+  seamless audio rendering for blue loops, sound pack install and remove, and Add Region to Loop Library.
 - Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items, the
   Voice, Hip Hop, Electronic and Songwriter templates follow their phases. Performance: typical
   32-track sessions fit in one core even on this sandbox's slow vCPU; 16 guitar rigs need about 1.1 cores here
   (see "What Phase 5 verified"), so more engine speed work is planned for Phase 11.
-- Next three steps: (1) Phase 8: the loop library (3000+ generated Apple-free loops), Loop Browser and Loop
-  Factory. (2) Phase 9: automation and global tracks. (3) Phase 10: Score, Learn to Play and sharing.
+- Next three steps: (1) Phase 9: automation lanes and global tracks (arrangement, tempo, transposition,
+  movie). (2) Phase 10: Score, Learn to Play and sharing (FLAC, AAC, Ogg, ringtone, stems, MIDI, archive).
+  (3) Phase 11: polish, the acceptance checklist and v1.0.0.
 - Release v0.1.0 is blocked on one owner action. GitHub refuses every release this repository's Actions
   token tries to create (HTTP 403 "Resource not accessible by integration"), drafts included, although the
   token has `contents: write` and the owner set Workflow permissions to read and write (re-run on
@@ -57,7 +61,7 @@
 | 5 | Effects, Amp Designer, Bass Amp Designer, Pedalboard | Done |
 | 6 | All instrument engines and the full patch library | Done |
 | 7 | Drummer | Done |
-| 8 | Loops and the Loop Factory | Not started |
+| 8 | Loops and the Loop Factory | Done |
 | 9 | Automation and global tracks | Not started |
 | 10 | Score, Learn to Play, sharing | Not started |
 | 11 | Polish, acceptance checklist, v1.0.0 | Not started |
@@ -341,10 +345,10 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 ### Drummer and loops
 - [x] 31 drummers × 8 presets, deterministic generation, section-aware fills
 - [x] 20 acoustic + 26 electronic kits + percussion kits
-- [ ] ≥ 3,000 loops, all filters return results, seamless looping gate
-- [ ] Preview in tempo / key and in sync
-- [ ] Add-to-library dialog
-- [ ] Sound packs install / remove
+- [x] ≥ 3,000 loops, all filters return results, seamless looping gate
+- [x] Preview in tempo / key and in sync
+- [x] Add-to-library dialog (MIDI and drummer regions; audio regions not yet)
+- [x] Sound packs install / remove
 
 ### Automation and arrangement
 - [ ] A shows automation with per-track parameter menu covering volume, pan, sends, Smart Controls and every plug-in parameter

@@ -124,3 +124,23 @@ export function normalizeInPlace(left: Float32Array, right: Float32Array, ceilin
   }
   return gain;
 }
+
+/**
+ * Renders a loop so it repeats without a seam: the events hold two passes, both are played from tick 0, and the
+ * second is kept, so whatever rings past the end of the first pass (releases, echoes, reverb) is already there
+ * when the loop starts again. Returns exactly one loop length.
+ */
+export function renderLoop(engine: Engine, lengthTicks: number): RenderResult {
+  const sr = engine.sampleRate;
+  const len = Math.max(1, Math.round(engine.tempoMap.ticksToSeconds(lengthTicks) * sr));
+  const latency = engine.outputLatency();
+  const total = Math.ceil((2 * len + latency) / BLOCK_SIZE) * BLOCK_SIZE;
+  const left = new Float32Array(total);
+  const right = new Float32Array(total);
+  engine.metronome.volume = 0;
+  engine.queue.push(CMD.setMetronome, 0, 0, 0, 0);
+  engine.queue.push(CMD.locate, 0, 0);
+  engine.queue.push(CMD.play);
+  for (let pos = 0; pos < total; pos += BLOCK_SIZE) engine.process(left, right, pos, BLOCK_SIZE);
+  return { left: left.slice(latency + len, latency + 2 * len), right: right.slice(latency + len, latency + 2 * len), sampleRate: sr };
+}

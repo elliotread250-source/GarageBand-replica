@@ -1,3 +1,4 @@
+import { LoopBrowser } from '../loops/LoopBrowser';
 import { useState } from 'react';
 import { EditorPane } from '../editors/EditorPane';
 import { LibraryPane } from '../library/LibraryPane';
@@ -65,8 +66,10 @@ export function RightPane({ width }: { width: number }) {
             placeholder={t('panes.notePadPlaceholder')}
             aria-label={t('cmd.view.notePad')}
           />
+        ) : right === 'loops' ? (
+          <LoopBrowser />
         ) : (
-          <div className={styles.empty}>{t(right === 'loops' ? 'panes.loopsEmpty' : 'panes.mediaEmpty')}</div>
+          <div className={styles.empty}>{t('panes.mediaEmpty')}</div>
         )}
       </div>
     </aside>

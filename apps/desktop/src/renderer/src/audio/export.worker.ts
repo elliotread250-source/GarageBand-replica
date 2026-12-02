@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { Mp3Encoder } from '@breezystack/lamejs';
-import { type AudioMetadata, CMD, Engine, type EngineMessage, MASTER_SLOT, RenderCancelled, STRIP, type SoundFontMeta, encodeAiff, encodeWav, normalizeInPlace, renderSong } from '@gbr/engine';
+import { type AudioMetadata, CMD, Engine, type EngineMessage, MASTER_SLOT, RenderCancelled, STRIP, type SoundFontMeta, encodeAiff, encodeWav, normalizeInPlace, renderLoop, renderSong } from '@gbr/engine';
 import { id3Tag } from './id3';
 
 export interface ExportRequest {
@@ -18,6 +18,8 @@ export interface ExportRequest {
   metadata: AudioMetadata;
   /** Int32 flag in shared memory: set to 1 to cancel (the render loop never yields to messages). */
   cancel: Int32Array;
+  /** Render a seamless loop of this many ticks instead of a song (the messages carry two passes). */
+  loopTicks?: number;
 }
 
 export type ExportReply =
@@ -67,7 +69,7 @@ self.onmessage = (event: MessageEvent<ExportRequest>) => {
     engine.queue.push(CMD.setStrip, MASTER_SLOT, STRIP.gain, req.masterGain);
     engine.queue.push(CMD.setStrip, MASTER_SLOT, STRIP.pan, req.masterPan);
     const scale = req.format === 'mp3' ? 0.8 : 1;
-    const out = renderSong(engine, {
+    const out = req.loopTicks ? renderLoop(engine, req.loopTicks) : renderSong(engine, {
       startTick: req.startTick,
       endTick: req.endTick,
       onProgress: (f) => post({ type: 'progress', fraction: f * scale }),

@@ -111,6 +111,12 @@ export interface GbrApi {
     deleteUser(fileName: string): Promise<void>;
     revealUserFolder(): Promise<void>;
   };
+  /** Loops the user added with Add Region to Loop Library, as JSON strings. */
+  loops: {
+    listUser(): Promise<string[]>;
+    saveUser(fileName: string, json: string): Promise<void>;
+    deleteUser(fileName: string): Promise<void>;
+  };
   settings: {
     get(): Promise<Settings>;
     set(patch: SettingsPatch): Promise<Settings>;
@@ -200,6 +206,9 @@ export const ipcArgSchemas = {
   'patches.saveUser': z.tuple([patchFile, z.string().max(1_000_000)]),
   'patches.deleteUser': z.tuple([patchFile]),
   'patches.revealUserFolder': z.tuple([]),
+  'loops.listUser': z.tuple([]),
+  'loops.saveUser': z.tuple([patchFile, z.string().max(2_000_000)]),
+  'loops.deleteUser': z.tuple([patchFile]),
 } as const;
 
 export type IpcChannel = keyof typeof ipcArgSchemas;

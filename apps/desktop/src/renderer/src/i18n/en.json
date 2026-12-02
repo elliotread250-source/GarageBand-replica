@@ -11,7 +11,8 @@
     "tracks": "Tracks",
     "on": "On",
     "off": "Off",
-    "save": "Save"
+    "save": "Save",
+    "done": "Done"
   },
   "menu": {
     "file": "File",
@@ -458,7 +459,6 @@
     "libraryEmpty": "Select a track to choose its sound.",
     "smartEmpty": "Select a track to see its Smart Controls.",
     "editorEmpty": "Select a region to edit it.",
-    "loopsEmpty": "The loop library is built in a later phase of the build.",
     "notePadPlaceholder": "Notes for this project…",
     "mediaEmpty": "Audio files and movies from your Music and Videos folders will be listed here.",
     "tracksHint": "Drag loops or audio files here",
@@ -599,7 +599,8 @@
     "changeDrummer": "Change Drummer",
     "drummerSettings": "Drummer Settings",
     "drummerPreset": "Drummer Preset {name}",
-    "convertDrummer": "Convert to MIDI Region"
+    "convertDrummer": "Convert to MIDI Region",
+    "addLoop": "Add Loop {name}"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -975,5 +976,55 @@
     "simple": "Simple",
     "complex": "Complex",
     "kitLabel": "Kit"
+  },
+  "loops": {
+    "view": "View",
+    "buttonView": "Button view",
+    "columnView": "Column view",
+    "buttonsShort": "Buttons",
+    "columnsShort": "Columns",
+    "pack": "Sound pack",
+    "allPacks": "All Loops",
+    "scale": "Scale",
+    "scales": {
+      "any": "Any Scale",
+      "major": "Major",
+      "minor": "Minor",
+      "neither": "Neither",
+      "good-for-both": "Good for Both"
+    },
+    "reset": "Reset keywords and filters",
+    "search": "Search loops",
+    "favoritesOnly": "Favourites only",
+    "by": {
+      "instrument": "Instruments",
+      "genre": "Genres",
+      "descriptor": "Descriptors",
+      "favorites": "Favourites"
+    },
+    "results": "Loops",
+    "count": "{n} loops",
+    "previewVolume": "Preview volume",
+    "soundPacks": "Sound Packs…",
+    "favorite": "Favourite",
+    "kindMidi": "Software instrument loop (green)",
+    "kindAudio": "Audio loop (blue)",
+    "kindDrummer": "Drummer loop (yellow)",
+    "addFailed": "{name} could not be added: {detail}",
+    "soundPacksTitle": "Sound Library",
+    "soundPacksHelp": "Loop packs that are installed show in the Loop Browser. Removing a pack hides its loops; install it again any time.",
+    "packCount": "{n} loops",
+    "installed": "Installed",
+    "notInstalled": "Not installed",
+    "remove": "Remove",
+    "install": "Install",
+    "addTitle": "Add Region to Loop Library",
+    "addSave": "Create",
+    "name": "Name",
+    "genre": "Genre",
+    "instrument": "Instrument",
+    "descriptors": "Descriptors",
+    "addNeedsRegion": "Select a MIDI or Drummer region first.",
+    "saved": "{name} is in My Loops."
   }
 }
