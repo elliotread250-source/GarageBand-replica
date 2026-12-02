@@ -8,6 +8,7 @@ import { Clav, PluckedString } from './instruments/string/pluck';
 import { DrumMachine } from './instruments/drums/drum-machine';
 import { DrumKit } from './instruments/drums/drum-kit';
 import { WavetableSynth } from './instruments/wavetable/wavetable-synth';
+import { VocalSynth } from './instruments/vocal/vocal-synth';
 import type { Effect, Instrument, ParamSpec } from './types';
 
 type InstrumentFactory = (sampleRate: number) => Instrument;
@@ -24,6 +25,7 @@ const instruments = new Map<string, InstrumentFactory>([
   ['drum-machine', (sr) => new DrumMachine(sr)],
   ['drumkit', (sr) => new DrumKit(sr)],
   ['wavetable', (sr) => new WavetableSynth(sr)],
+  ['vocal', (sr) => new VocalSynth(sr)],
 ]);
 const effects = new Map<string, EffectFactory>();
 for (const info of allEffectInfo()) effects.set(info.typeId, info.create);
