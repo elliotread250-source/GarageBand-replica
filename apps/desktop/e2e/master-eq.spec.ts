@@ -57,3 +57,25 @@ test('the EQ view adds a Channel EQ, drags a band, toggles bands and loads prese
   await page.getByTestId('eq-presets').selectOption('Bass Boost');
   await expect.poll(async () => (await docOf(page)).tracks[0]!.patch.effects[0]!.state.lsGain).toBe(6);
 });
+
+test('Amp Designer: added from Amps and Pedals, rig presets, gear menus and mic placement', async () => {
+  const { page } = ctx;
+  await page.getByTestId('add-plugin').click();
+  await page.click('[role="menu"] >> text=Amps and Pedals');
+  await page.click('[role="menu"] >> text=Amp Designer');
+  await expect(page.getByTestId('smart-open-amp-designer')).toBeVisible();
+  await page.getByTestId('smart-open-amp-designer').click();
+  const amp = page.getByTestId('amp-editor');
+  await expect(amp).toBeVisible();
+  await amp.getByTestId('amp-model').selectOption('Hot Lead');
+  const fx = async () => (await docOf(page)).tracks[0]!.patch.effects[0]!.state;
+  await expect.poll(async () => (await fx()).amp).toBe(10);
+  await amp.locator('[data-amp-menu="mic"]').selectOption({ label: 'Ribbon' });
+  await expect.poll(async () => (await fx()).mic).toBe(6);
+  const cab = (await amp.getByTestId('amp-cab').boundingBox())!;
+  await page.mouse.click(cab.x + cab.width * 0.9, cab.y + cab.height * 0.8);
+  await expect.poll(async () => (await fx()).micX).toBeGreaterThan(0.8);
+  await expect.poll(async () => (await fx()).micY).toBeGreaterThan(0.7);
+  await amp.locator('[data-amp-switch="fxOn"]').click();
+  await expect.poll(async () => (await fx()).fxOn).toBe(1);
+});

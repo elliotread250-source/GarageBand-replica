@@ -13,6 +13,7 @@ import { useCompare } from '../state/compare';
 import { MASTER_ID, defForPatch, setSmart } from '../state/patches';
 import { MasterControls } from './MasterControls';
 import { EqView } from './EqView';
+import { AmpEditor } from './AmpEditor';
 import { endGesture, useProject } from '../state/project';
 import { MAX_EFFECT_SLOTS, setMasterSendParam, addEffect, applyPreset, pluginMenu, presetsFor, moveEffect, pluginName, removeEffect, setPluginParam, setSend, toggleBypass, usePluginEditor } from './plugins';
 import styles from './Smart.module.css';
@@ -57,6 +58,17 @@ export function SmartControlsPane() {
           <button aria-pressed={view === 'eq'} onClick={() => useSmartTab.setState({ view: 'eq' })} data-testid="smart-view-eq">{t('smart.eq')}</button>
         </div>
         <span className={styles.spacer} />
+        {track && tab === 'track'
+          ? (['amp-designer', 'bass-amp-designer', 'pedalboard'] as const).map((typeId) => {
+              const slot = track.patch.effects.findIndex((fx) => fx.typeId === typeId);
+              if (slot < 0) return null;
+              return (
+                <button key={typeId} className={styles.btn} onClick={() => usePluginEditor.setState({ trackId: track.id, target: slot })} data-testid={`smart-open-${typeId}`}>
+                  {pluginName(typeId, 'effect')}
+                </button>
+              );
+            })
+          : null}
         <button className={styles.btn} disabled title={na}>{t('smart.arpeggiator')}</button>
       </div>
       {view === 'eq' && (tab === 'master' || track) ? (
@@ -219,6 +231,9 @@ export function PluginEditorWindow() {
     <FloatingWindow title={title} onClose={() => usePluginEditor.setState({ trackId: null, target: null })} initial={{ x: Math.max(20, window.innerWidth / 2 - 210), y: 140 }} testId="plugin-editor">
       {typeof target === 'number' ? <EffectHeader key={`${track.id}:${target}:${proc.typeId}`} trackId={track.id} index={target} typeId={proc.typeId} state={proc.state} bypass={Boolean(proc.bypass)} /> : null}
       {proc.typeId === 'channel-eq' ? <EqCurve state={proc.state} /> : null}
+      {(proc.typeId === 'amp-designer' || proc.typeId === 'bass-amp-designer') && typeof target === 'number' ? (
+        <AmpEditor trackId={track.id} index={target} typeId={proc.typeId} state={proc.state} />
+      ) : (
       <div className={styles.editor}>
         {specs.map((spec) => {
           const value = proc.state[spec.id] ?? spec.default;
@@ -264,6 +279,7 @@ export function PluginEditorWindow() {
           );
         })}
       </div>
+      )}
     </FloatingWindow>
   );
 }

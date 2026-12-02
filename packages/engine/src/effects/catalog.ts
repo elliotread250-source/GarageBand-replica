@@ -14,6 +14,11 @@ import { SpaceDesigner } from './convolution';
 import { Exciter, SubBass } from './special';
 import { CorrelationMeter, Gain, LevelMeter, TestOscillator } from './utility';
 import { EFFECT_PRESETS } from './presets';
+import { AmpDesigner, BassAmpDesigner } from './amp';
+import { AMP_PRESETS, BASS_AMP_PRESETS } from './amp-presets';
+
+EFFECT_PRESETS['amp-designer'] = AMP_PRESETS;
+EFFECT_PRESETS['bass-amp-designer'] = BASS_AMP_PRESETS;
 
 export const EFFECT_CATEGORIES = ['Amps and Pedals', 'Delay', 'Distortion', 'Dynamics', 'EQ', 'Filter', 'Imaging', 'Modulation', 'Pitch', 'Reverb', 'Specialized', 'Utility'] as const;
 export type EffectCategory = (typeof EFFECT_CATEGORIES)[number];
@@ -36,6 +41,8 @@ const e = (typeId: string, name: string, category: EffectCategory, create: (sr: 
 
 /** Every built-in effect (spec 16.2). Amp Designer, Bass Amp Designer and Pedalboard are registered with the amps. */
 export const EFFECT_CATALOG: EffectInfo[] = [
+  e('amp-designer', 'Amp Designer', 'Amps and Pedals', (sr) => new AmpDesigner(sr)),
+  e('bass-amp-designer', 'Bass Amp Designer', 'Amps and Pedals', (sr) => new BassAmpDesigner(sr)),
   e('echo', 'Echo', 'Delay', (sr) => new Echo(sr)),
   e('stereo-delay', 'Stereo Delay', 'Delay', (sr) => new StereoDelay(sr)),
   e('tape-delay', 'Tape Delay', 'Delay', (sr) => new TapeDelay(sr)),

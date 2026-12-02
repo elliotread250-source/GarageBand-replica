@@ -859,5 +859,12 @@
   "relink": {
     "missing": "{count} audio file(s) used by this project are missing, starting with “{first}”.",
     "locate": "Locate…"
+  },
+  "amp": {
+    "model": "Model",
+    "output": "Output",
+    "compact": "Compact view",
+    "micPlacement": "Microphone placement",
+    "micHint": "Drag the white dot: left to right is the centre of the speaker cone to its edge (brighter to darker); top to bottom is close to far (more bass close up, more room further away)."
   }
 }

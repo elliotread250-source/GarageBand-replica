@@ -30,3 +30,4 @@ export * from './effects/catalog';
 export { channelEqResponseDb, CHANNEL_EQ_BANDS } from './effects/eq';
 export { IR_LIBRARY } from './effects/convolution';
 export * from './dsp/biquad';
+export { AMP_MODELS, CABINETS, MICS, AMP_EQ_TYPES, AMP_REVERBS, BASS_MODELS, BASS_CABS } from './effects/amp';

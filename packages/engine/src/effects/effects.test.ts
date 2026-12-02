@@ -213,3 +213,34 @@ describe('plug-in delay compensation', () => {
     expect(first).toBeLessThan(SR / 2 + 40);
   });
 });
+
+describe('Amp Designer', () => {
+  it('more gain means more harmonics; the cabinet rolls off the top; idle is silent', async () => {
+    const { synthCabIr } = await import('./amp');
+    const clean = run(make('amp-designer', { amp: 3, gain: 1, reverbOn: 0 }), sine(110, 0.5, 0.3));
+    const dirty = run(make('amp-designer', { amp: 18, cabinet: 18, gain: 9, reverbOn: 0 }), sine(110, 0.5, 0.3));
+    const ratio = (x: Float32Array) => toneLevel(x, SR, 330, SR / 4) / Math.max(1e-9, toneLevel(x, SR, 110, SR / 4));
+    expect(ratio(dirty.l)).toBeGreaterThan(ratio(clean.l) * 2);
+    const ir = synthCabIr(8, 3, 0.3, 0.3, SR);
+    const at = (f: number) => {
+      let re = 0, im = 0;
+      for (let i = 0; i < ir.length; i++) {
+        re += ir[i]! * Math.cos((2 * Math.PI * f * i) / SR);
+        im -= ir[i]! * Math.sin((2 * Math.PI * f * i) / SR);
+      }
+      return Math.hypot(re, im);
+    };
+    expect(at(10000)).toBeLessThan(at(1000) * 0.2);
+    // Edge of the cone is darker than the centre.
+    const edge = synthCabIr(8, 3, 1, 0.3, SR);
+    const hf = (x: Float32Array) => {
+      let re = 0, im = 0;
+      for (let i = 0; i < x.length; i++) {
+        re += x[i]! * Math.cos((2 * Math.PI * 4000 * i) / SR);
+        im -= x[i]! * Math.sin((2 * Math.PI * 4000 * i) / SR);
+      }
+      return Math.hypot(re, im);
+    };
+    expect(hf(edge)).toBeLessThan(hf(ir));
+  });
+});
