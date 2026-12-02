@@ -66,11 +66,16 @@ const regionBase = {
   mute: z.boolean(),
 };
 
+export const takeSchema = z.object({ notes: z.array(noteSchema), controllers: z.array(controllerEventSchema) });
+
 export const midiRegionSchema = z.object({
   ...regionBase,
   kind: z.literal('midi'),
   notes: z.array(noteSchema),
   controllers: z.array(controllerEventSchema),
+  /** Cycle-recording takes. `notes`/`controllers` always mirror the active take. */
+  takes: z.array(takeSchema).optional(),
+  activeTake: z.number().int().min(0).optional(),
   transpose: z.number().int().min(-36).max(36),
   velocityOffset: z.number().int().min(-127).max(127),
   quantize: quantizeSchema,
@@ -196,6 +201,7 @@ export const projectSchema = z.object({
 export type Processor = z.infer<typeof processorSchema>;
 export type Patch = z.infer<typeof patchSchema>;
 export type Note = z.infer<typeof noteSchema>;
+export type Take = z.infer<typeof takeSchema>;
 export type ControllerEvent = z.infer<typeof controllerEventSchema>;
 export type Quantize = z.infer<typeof quantizeSchema>;
 export type QuantizeValue = (typeof QUANTIZE_VALUES)[number];

@@ -31,8 +31,10 @@ export const CMD = {
   setMetronome: 15,
   /** a = gain */
   setOutputGain: 16,
-  /** a = count-in bars (0 = none); starts playback with pre-roll */
+  /** a = count-in bars (0 = none), b = record (0/1); starts playback with pre-roll */
   playWithCountIn: 17,
+  /** Punch in: start recording at the current position while playing (a = 1) or stop recording (a = 0). */
+  setRecording: 18,
 } as const;
 
 /** setParam targets: the instrument, or effect slot n as TARGET.effect + n. */

@@ -29,20 +29,67 @@ export const TRANSPORT = {
   midiActivity: 11,
   /** Tick at which the current recording pass started (after count-in). */
   recordStartTick: 12,
+  /** Cycle range in effect (ticks), so the UI can fold cycle passes. */
+  cycleStartTick: 13,
+  cycleEndTick: 14,
+  cycleOn: 15,
 } as const;
 const TRANSPORT_FIELDS = 16;
+
+/**
+ * Live MIDI the engine actually played, stamped with the playhead position.
+ * Single producer (audio thread), single consumer (UI). Each record:
+ * [tick, engineSamples, playing(0/1), kind, d1, d2].
+ */
+export const LIVE_RECORD_FIELDS = 6;
+export const LIVE_RING_CAPACITY = 8192;
 
 export class SharedState {
   readonly buffer: ArrayBufferLike;
   readonly meters: Float32Array;
   readonly transport: Float64Array;
+  /** [writeIndex] in records; the reader keeps its own read index. */
+  private readonly liveHeader: Int32Array;
+  private readonly live: Float64Array;
+  private liveRead = 0;
 
   constructor(buffer?: ArrayBufferLike) {
     const meterBytes = METER_SLOTS * METER_FIELDS * 4;
-    const bytes = meterBytes + TRANSPORT_FIELDS * 8;
+    const transportBytes = TRANSPORT_FIELDS * 8;
+    const headerBytes = 8;
+    const liveBytes = LIVE_RING_CAPACITY * LIVE_RECORD_FIELDS * 8;
+    const bytes = meterBytes + transportBytes + headerBytes + liveBytes;
     this.buffer = buffer ?? (typeof SharedArrayBuffer !== 'undefined' ? new SharedArrayBuffer(bytes) : new ArrayBuffer(bytes));
     this.meters = new Float32Array(this.buffer, 0, METER_SLOTS * METER_FIELDS);
     this.transport = new Float64Array(this.buffer, meterBytes, TRANSPORT_FIELDS);
+    this.liveHeader = new Int32Array(this.buffer, meterBytes + transportBytes, 2);
+    this.live = new Float64Array(this.buffer, meterBytes + transportBytes + headerBytes, LIVE_RING_CAPACITY * LIVE_RECORD_FIELDS);
+    this.liveRead = Atomics.load(this.liveHeader, 0);
+  }
+
+  /** Audio thread: publish one live event. Old events are overwritten if the UI falls far behind. */
+  pushLive(tick: number, samples: number, playing: boolean, kind: number, d1: number, d2: number): void {
+    const w = Atomics.load(this.liveHeader, 0);
+    const o = (w % LIVE_RING_CAPACITY) * LIVE_RECORD_FIELDS;
+    const l = this.live;
+    l[o] = tick;
+    l[o + 1] = samples;
+    l[o + 2] = playing ? 1 : 0;
+    l[o + 3] = kind;
+    l[o + 4] = d1;
+    l[o + 5] = d2;
+    Atomics.store(this.liveHeader, 0, (w + 1) | 0);
+  }
+
+  /** UI thread: calls `fn` for every live event published since the last call. */
+  drainLive(fn: (tick: number, samples: number, playing: boolean, kind: number, d1: number, d2: number) => void): void {
+    const w = Atomics.load(this.liveHeader, 0);
+    if (w - this.liveRead > LIVE_RING_CAPACITY) this.liveRead = w - LIVE_RING_CAPACITY;
+    const l = this.live;
+    for (; this.liveRead !== w; this.liveRead = (this.liveRead + 1) | 0) {
+      const o = (this.liveRead % LIVE_RING_CAPACITY) * LIVE_RECORD_FIELDS;
+      fn(l[o]!, l[o + 1]!, l[o + 2]! > 0.5, l[o + 3]!, l[o + 4]!, l[o + 5]!);
+    }
   }
 
   /** Audio thread: fold one block's levels into a slot. */

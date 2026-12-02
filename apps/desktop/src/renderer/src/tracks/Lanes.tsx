@@ -12,11 +12,13 @@ import { useSelection } from '../state/selection';
 import { transportActions, useTransport } from '../state/transport';
 import { useUi } from '../state/ui';
 import { useView } from '../state/view';
+import { useRecorder } from '../audio/recorder';
+import { deleteTake, deleteUnusedTakes, selectTake } from '@gbr/model';
 import { type LaneView, drawGrid, drawLanes } from './draw';
 import { REGION_TITLE, contentEndTick, prepareCanvas, pxPerTick, readColors, snapTick, trackHeight } from './geometry';
 import styles from './Tracks.module.css';
 
-type Zone = 'title' | 'body' | 'start' | 'end' | 'loop';
+type Zone = 'title' | 'body' | 'start' | 'end' | 'loop' | 'takes';
 
 interface Hit {
   trackIndex: number;
@@ -48,7 +50,8 @@ function hitTest(doc: Project, x: number, y: number, scrollX: number, scrollY: n
     const edge = Math.min(8, rw / 4);
     const lower = y > top + height / 2;
     let zone: Zone = y < top + REGION_TITLE && height >= 40 ? 'title' : 'body';
-    if (x > rx + rw - edge) zone = lower ? 'end' : 'loop';
+    if (zone === 'title' && r.kind === 'midi' && r.takes && x < rx + 20) zone = 'takes';
+    else if (x > rx + rw - edge) zone = lower ? 'end' : 'loop';
     else if (x < rx + edge && lower) zone = 'start';
     return { trackIndex, region: r, zone };
   }
@@ -136,13 +139,15 @@ export function Lanes() {
       const tick = useTransport.getState().tick;
       const { scrollX: sx, viewWidth: w, viewHeight: hh } = useView.getState();
       const ppt = pxPerTick(useProject.getState().doc.ui.zoom);
-      const key = `${tick}|${sx}|${w}|${hh}|${ppt}|${guide}|${rubber ? Object.values(rubber).join(',') : ''}`;
+      const rec = useRecorder.getState();
+      const key = `${tick}|${sx}|${w}|${hh}|${ppt}|${guide}|${rubber ? Object.values(rubber).join(',') : ''}|${rec.active}|${rec.end}|${rec.liveNotes.length}|${useView.getState().scrollY}`;
       if (key === last) return;
       last = key;
       const ctx = prepareCanvas(canvas, w, hh);
       if (!ctx) return;
       ctx.clearRect(0, 0, w, hh);
       const c = colors.current;
+      if (rec.active) drawRecording(ctx, rec, ppt, sx, useView.getState().scrollY, c.record!);
       if (guide !== null) {
         ctx.fillStyle = c['alignment-guide']!;
         ctx.fillRect(Math.round(guide * ppt - sx), 0, 1, hh);
@@ -232,6 +237,10 @@ export function Lanes() {
       if (e.shiftKey) sel.toggle(hit.region.id);
       else if (!sel.regions.includes(hit.region.id)) sel.set([hit.region.id]);
       const zone = hit.zone!;
+      if (zone === 'takes') {
+        showTakesMenu(e, hit.region);
+        return;
+      }
       if (zone === 'start' || zone === 'end' || zone === 'loop') drag.current = { kind: zone, region: hit.region };
       else drag.current = { kind: 'move', ids: [...useSelection.getState().regions], primary: hit.region, x0: x, y0: y, started: false, delta: 0, trackDelta: 0, copy: false };
       return;
@@ -412,6 +421,54 @@ export function Lanes() {
       </div>
     </div>
   );
+}
+
+/** The growing red region (with the notes played so far) on every track being recorded. */
+function drawRecording(ctx: CanvasRenderingContext2D, rec: ReturnType<typeof useRecorder.getState>, ppt: number, scrollX: number, scrollY: number, red: string): void {
+  const doc = useProject.getState().doc;
+  const h = trackHeight(doc);
+  const x = rec.start * ppt - scrollX;
+  const w = Math.max(2, (rec.end - rec.start) * ppt);
+  let lo = 127;
+  let hi = 0;
+  for (const n of rec.liveNotes) {
+    lo = Math.min(lo, n.pitch);
+    hi = Math.max(hi, n.pitch);
+  }
+  const span = Math.max(12, hi - lo + 1);
+  for (const id of rec.trackIds) {
+    const index = doc.tracks.findIndex((tr) => tr.id === id);
+    if (index < 0) continue;
+    const y = index * h - scrollY + 1;
+    ctx.fillStyle = red;
+    ctx.globalAlpha = 0.85;
+    ctx.fillRect(x, y, w, h - 3);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(60,0,0,0.85)';
+    const top = y + REGION_TITLE + 3;
+    const bottom = y + h - 6;
+    for (const n of rec.liveNotes) {
+      const ny = (top + bottom) / 2 - (n.pitch - (lo + hi) / 2) * ((bottom - top - 3) / span) - 1.5;
+      ctx.fillRect(n.tick * ppt - scrollX, ny, Math.max(1.5, n.length * ppt), 3);
+    }
+  }
+}
+
+function showTakesMenu(e: { clientX: number; clientY: number }, region: Region): void {
+  if (region.kind !== 'midi' || !region.takes) return;
+  const takes = region.takes;
+  const active = region.activeTake ?? 0;
+  showContextMenu(e, [
+    ...takes.map((_, i) => ({
+      kind: 'action' as const,
+      label: t('record.take', { n: i + 1 }),
+      checked: i === active,
+      run: () => edit(t('undo.selectTake'), (d) => selectTake(d, region.id, i)),
+    })),
+    { kind: 'separator' as const },
+    { kind: 'action' as const, label: t('record.deleteTakeN', { n: active + 1 }), run: () => edit(t('undo.deleteTake'), (d) => deleteTake(d, region.id, active)) },
+    { kind: 'action' as const, label: t('cmd.record.deleteUnusedTakes'), run: () => edit(t('undo.deleteUnusedTakes'), (d) => deleteUnusedTakes(d, [region.id])) },
+  ]);
 }
 
 /** Moves the playhead from a click in the ruler. */

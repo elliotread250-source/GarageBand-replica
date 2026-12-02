@@ -266,6 +266,36 @@ describe('Engine', () => {
     expect(peak(out.left)).toBe(0);
   });
 
+  it('publishes live events with the playhead tick for recording', () => {
+    const seen: [number, boolean, number, number][] = [];
+    let recording = 0;
+    renderOffline({
+      seconds: 1.5,
+      setup: (e) => {
+        sineTrack(e);
+        e.queue.push(CMD.play);
+      },
+      onBlock: (e, time) => {
+        // One beat (0.5 s at 120 BPM) after starting, punch in and play a note.
+        if (Math.abs(time - 0.5) < 0.0015) {
+          e.queue.push(CMD.setRecording, 0, 1);
+          e.queue.push(CMD.noteOn, -1, 64, 0.5);
+        }
+        if (Math.abs(time - 1) < 0.0015) e.queue.push(CMD.noteOff, -1, 64);
+        if (time > 0.75 && time < 0.8) recording = e.shared.transport[TRANSPORT.recording]!;
+        e.shared.drainLive((tick, _s, playing, kind, d1) => seen.push([Math.round(tick), playing, kind, d1]));
+      },
+    });
+    expect(recording).toBe(1);
+    expect(seen).toHaveLength(2);
+    expect(seen[0]![2]).toBe(0);
+    expect(seen[1]![2]).toBe(1);
+    // Within one 128-frame block (about 6 ticks at 120 BPM) of beat 2 and beat 3.
+    expect(Math.abs(seen[0]![0] - PPQ)).toBeLessThan(8);
+    expect(Math.abs(seen[1]![0] - PPQ * 2)).toBeLessThan(8);
+    expect(seen.every((s) => s[1])).toBe(true);
+  });
+
   it('renders identically twice (deterministic)', () => {
     const run = () =>
       renderOffline({

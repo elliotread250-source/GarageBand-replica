@@ -1,6 +1,7 @@
 import { PPQ, ticksPerBar } from '@gbr/shared';
 import { create } from 'zustand';
 import { audio } from '../audio/engine-client';
+import { pollRecorder } from '../audio/recorder';
 import { useProject } from './project';
 import { useUi } from './ui';
 
@@ -86,6 +87,7 @@ export function startTransportPolling(): void {
   if (polling) return;
   polling = true;
   const frame = () => {
+    pollRecorder();
     const now = performance.now();
     const tick = Math.round(audio.transport('positionTicks'));
     const seconds = Math.max(0, audio.transport('positionSamples')) / 44100;

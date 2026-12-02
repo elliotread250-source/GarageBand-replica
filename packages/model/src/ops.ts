@@ -390,9 +390,12 @@ export function setRegions(p: Project, ids: readonly string[], fields: Partial<R
 export function setNotes(p: Project, regionId: string, notes: readonly Note[]): void {
   const ref = findRegion(p, regionId);
   if (!ref || ref.track.locked || ref.region.kind !== 'midi') return;
-  ref.region.notes = notes
+  const r = ref.region;
+  r.notes = notes
     .map((n) => ({ id: n.id || newId('n'), tick: Math.max(0, Math.round(n.tick)), length: Math.max(1, Math.round(n.length)), pitch: Math.max(0, Math.min(127, Math.round(n.pitch))), velocity: Math.max(1, Math.min(127, Math.round(n.velocity))) }))
     .sort((a, b) => a.tick - b.tick || a.pitch - b.pitch);
+  // Edits apply to the active take.
+  if (r.takes && r.activeTake !== undefined && r.takes[r.activeTake]) r.takes[r.activeTake]!.notes = clone(r.notes);
 }
 
 // ------------------------------------------------------------------ project

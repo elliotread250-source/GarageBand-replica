@@ -317,6 +317,12 @@ export class Engine {
         case CMD.play: if (!this.playing) this.startPlayback(0, a > 0.5); break;
         case CMD.playWithCountIn: if (!this.playing) this.startPlayback(a, b > 0.5); break;
         case CMD.stop: if (this.playing) this.stopPlayback(); break;
+        case CMD.setRecording:
+          if (a > 0.5 && this.playing && !this.recording) {
+            this.recording = true;
+            this.recordStartTick = this.currentTick();
+          } else if (a <= 0.5) this.recording = false;
+          break;
         case CMD.locate: this.locate(a); break;
         case CMD.setTempo: {
           const tick = this.currentTick();
@@ -348,6 +354,8 @@ export class Engine {
   /** Live MIDI: slot >= 0 addresses one track; -1 goes to every track with live input on. */
   private liveEvent(slot: number, kind: number, d1: number, d2: number): void {
     this.midiActivity++;
+    // Stamp what is played with the playhead position, for recording and Capture Last Performance.
+    this.shared.pushLive(this.currentTick(), this.engineSamples, this.playing, kind, d1, d2);
     if (slot >= 0) {
       this.tracks[slot]?.pushEvent(0, kind, d1, d2);
       return;
@@ -525,6 +533,9 @@ export class Engine {
     tr[TRANSPORT.engineSamples] = this.engineSamples;
     tr[TRANSPORT.midiActivity] = this.midiActivity;
     tr[TRANSPORT.recordStartTick] = this.recordStartTick;
+    tr[TRANSPORT.cycleStartTick] = this.cycleStartTick;
+    tr[TRANSPORT.cycleEndTick] = this.cycleEndTick;
+    tr[TRANSPORT.cycleOn] = this.cycleOn ? 1 : 0;
   }
 
   /** Moves the playhead through one block, scheduling track events and clicks, wrapping at the cycle end. */

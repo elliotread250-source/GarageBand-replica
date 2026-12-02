@@ -18,8 +18,10 @@ interface MenuListProps {
   items: MenuEntry[];
   x: number;
   y: number;
-  /** Called after an item runs or the menu is dismissed. */
+  /** Called when this menu level is dismissed (Escape, Left arrow in a submenu, click outside). */
   onClose: () => void;
+  /** Called after an item runs: closes every level. Defaults to onClose. */
+  onDone?: () => void;
   /** Arrow left/right at the top level (used by the menu bar to switch menus). */
   onNavigate?: (dir: -1 | 1) => void;
   depth?: number;
@@ -43,7 +45,8 @@ function rowState(item: MenuEntry, overrides: Record<string, string>) {
   return { label: item.kind === 'label' ? item.label : '', enabled: false, checked: false, shortcut: undefined, title: undefined };
 }
 
-export function MenuList({ items, x, y, onClose, onNavigate, depth = 0 }: MenuListProps) {
+export function MenuList({ items, x, y, onClose, onDone, onNavigate, depth = 0 }: MenuListProps) {
+  const done = onDone ?? onClose;
   const ref = useRef<HTMLDivElement>(null);
   const overrides = useUi((s) => s.settings?.shortcuts) ?? {};
   const [active, setActive] = useState(-1);
@@ -87,7 +90,7 @@ export function MenuList({ items, x, y, onClose, onNavigate, depth = 0 }: MenuLi
       setOpenSub(i);
       return;
     }
-    onClose();
+    done();
     if (it.kind === 'command') runCommand(it.id);
     else if (it.kind === 'action') it.run();
   };
@@ -168,6 +171,7 @@ export function MenuList({ items, x, y, onClose, onNavigate, depth = 0 }: MenuLi
             setOpenSub(-1);
             ref.current?.focus();
           }}
+          onDone={done}
           onNavigate={undefined}
           key={`sub-${openSub}`}
         />

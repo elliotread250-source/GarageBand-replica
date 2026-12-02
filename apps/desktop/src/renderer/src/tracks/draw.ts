@@ -102,8 +102,19 @@ function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: numb
     ctx.fillStyle = header;
     ctx.fillRect(x, y, w, titleH);
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    let textX = x + 5;
+    if (r.kind === 'midi' && r.takes && w > 26) {
+      // Take badge: the active take number; click it for the Takes menu.
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      roundRect(ctx, x + 2, y + 2, 15, titleH - 4, 3);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(String((r.activeTake ?? 0) + 1), x + 6, y + titleH / 2 + 0.5);
+      textX = x + 21;
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    }
     const label = `${r.mute ? '◌ ' : ''}${r.name || ' '}`;
-    if (w > 24) ctx.fillText(label, x + 5, y + titleH / 2 + 0.5, Math.max(0, w - 10));
+    if (w > 24) ctx.fillText(label, textX, y + titleH / 2 + 0.5, Math.max(0, w - (textX - x) - 5));
   }
   // Loop repetitions: a notch at each pass and slightly dimmer content after the first.
   if (r.loopLength > r.length) {

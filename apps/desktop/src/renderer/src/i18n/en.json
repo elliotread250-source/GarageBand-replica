@@ -551,7 +551,12 @@
     "unmuteRegion": "Unmute Region",
     "tempo": "Tempo Change",
     "key": "Key Change",
-    "timeSignature": "Time Signature Change"
+    "timeSignature": "Time Signature Change",
+    "record": "Record",
+    "captureLast": "Capture Last Performance",
+    "selectTake": "Select Take",
+    "deleteTake": "Delete Take",
+    "deleteUnusedTakes": "Delete Unused Takes"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -621,5 +626,12 @@
     "monitor": "I want to hear my instrument as I play and record",
     "count": "Number of tracks",
     "audioPending": "Audio recording, amps and pedals arrive in later phases of the build. The track is created now so you can arrange around it."
+  },
+  "record": {
+    "audioLater": "Recording audio arrives in a later phase of the build. Select a software instrument track to record MIDI.",
+    "noTrack": "Select or record-enable a software instrument track to record.",
+    "nothingToCapture": "There is no recent performance to capture.",
+    "take": "Take {n}",
+    "deleteTakeN": "Delete Take {n}"
   }
 }

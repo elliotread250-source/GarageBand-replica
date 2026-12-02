@@ -177,6 +177,9 @@ export class AudioEngineClient {
   playWithCountIn(bars: number, record: boolean): void {
     this.queue.push(CMD.playWithCountIn, 0, bars, record ? 1 : 0);
   }
+  setRecording(on: boolean): void {
+    this.queue.push(CMD.setRecording, 0, on ? 1 : 0);
+  }
   stopTransport(): void {
     this.queue.push(CMD.stop);
   }
