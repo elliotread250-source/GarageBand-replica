@@ -209,3 +209,39 @@ export class Glide {
     return this.current;
   }
 }
+
+/** Runs a built-in effect inside an instrument on its 64-bit mix buffers (EP phaser, organ rotary...). */
+export class InsertFx {
+  private readonly l = new Float32Array(128);
+  private readonly r = new Float32Array(128);
+  constructor(readonly effect: import('../types').Effect) {}
+  set(values: Record<string, number>): void {
+    for (const [id, v] of Object.entries(values)) {
+      const i = this.effect.params.findIndex((p) => p.id === id);
+      if (i >= 0) this.effect.setParam(i, v);
+    }
+  }
+  run(mixL: Float64Array, mixR: Float64Array, n: number, ctx: ProcessContext, mix = 1): void {
+    const l = this.l;
+    const r = this.r;
+    for (let i = 0; i < n; i++) {
+      l[i] = mixL[i]!;
+      r[i] = mixR[i]!;
+    }
+    this.effect.process(l, r, n, ctx);
+    if (mix >= 1) {
+      for (let i = 0; i < n; i++) {
+        mixL[i] = l[i]!;
+        mixR[i] = r[i]!;
+      }
+    } else {
+      for (let i = 0; i < n; i++) {
+        mixL[i] = mixL[i]! + (l[i]! - mixL[i]!) * mix;
+        mixR[i] = mixR[i]! + (r[i]! - mixR[i]!) * mix;
+      }
+    }
+  }
+  reset(): void {
+    this.effect.reset();
+  }
+}
