@@ -19,6 +19,7 @@ const api: GbrApi = {
   app: {
     getInfo: invoke('app.getInfo'),
     openExternal: invoke('app.openExternal'),
+    checkUpdates: invoke('app.checkUpdates'),
     quit: invoke('app.quit'),
     log: invoke('app.log'),
   },

@@ -29,7 +29,7 @@ export function DrummerEditor({ regionId }: { regionId: string }) {
   const percussionist = drummer.style.kit === 'percussion';
 
   return (
-    <div className={styles.editor} data-testid="drummer-editor">
+    <div className={styles.editor} data-testid="drummer-editor" data-qh="drummerEditor">
       <section className={styles.who}>
         <div className={styles.card} data-testid="drummer-card">
           <span className={styles.avatar} aria-hidden>{drummer.name.slice(0, 1)}</span>

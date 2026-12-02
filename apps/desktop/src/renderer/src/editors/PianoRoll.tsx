@@ -421,7 +421,9 @@ export function PianoRoll({ region, trackId }: Props) {
         <div
           ref={scroller}
           className={styles.scroller}
+          tabIndex={-1}
           data-testid="piano-roll"
+          data-qh="pianoRoll"
           onScroll={(e) => setScroll({ x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop })}
           onWheel={(e) => {
             if (!e.ctrlKey) return;

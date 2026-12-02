@@ -41,7 +41,7 @@ function AudioInspector({ region, track }: { region: AudioRegion; track: Track }
   const pc = track.pitchCorrection ?? { amount: 0, limitToKey: false };
   const q = region.quantize ?? { grid: 'off' as QuantizeValue, strength: 100 };
   return (
-    <aside className={styles.inspector} aria-label={t('editor.inspector')}>
+    <aside className={styles.inspector} aria-label={t('editor.inspector')} data-qh="audioEditor">
       <div className={styles.inspectorTabs} role="group">
         <button aria-pressed={tab === 'track'} onClick={() => useAudioEditor.setState({ tab: 'track' })}>{t('audioEditor.track')}</button>
         <button aria-pressed={tab === 'region'} onClick={() => useAudioEditor.setState({ tab: 'region' })}>{t('audioEditor.region')}</button>

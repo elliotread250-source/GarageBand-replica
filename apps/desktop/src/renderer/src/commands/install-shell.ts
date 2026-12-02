@@ -66,6 +66,9 @@ export function installShellCommands(): void {
     },
     'help.shortcuts': { run: () => ui().openDialog('shortcuts') },
     'help.reportIssue': { run: () => void window.gbr.app.openExternal('issues') },
+    'help.userGuide': { run: () => ui().openDialog('userGuide') },
+    'help.checkUpdates': { run: () => void import('../help/updates').then((m) => m.checkForUpdates()) },
+    'help.tour': { run: () => void import('../help/Tour').then((m) => m.startTour()) },
 
     'view.library': { run: () => ui().toggleLibrary(), enabled: inStudio, checked: () => ui().library },
     'view.quickHelp': { run: () => ui().toggleQuickHelp(), checked: () => ui().quickHelp },

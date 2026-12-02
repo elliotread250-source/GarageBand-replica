@@ -6,3 +6,4 @@ export * from './settings';
 export * from './ipc';
 export * from './events';
 export * from './zip';
+export * from './updates';

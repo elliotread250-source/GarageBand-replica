@@ -20,7 +20,8 @@ import { hardestBars, startScoring, stopScoring } from './scoring';
 import { type MixerChannel, useLesson } from './store';
 import styles from './Lesson.module.css';
 
-const SECTION_COLOURS = ['#5e5ce6', '#30b0c7', '#ff9f0a', '#bf5af2', '#34c759', '#ff375f', '#64d2ff', '#ffd60a'];
+// Dark enough for white labels (4.5:1 or better).
+const SECTION_COLOURS = ['#4a48c4', '#17748a', '#9a5c00', '#7d36a6', '#24753a', '#b0203f', '#1d6f99', '#806a00'];
 
 async function setLessonSettings(patch: Partial<NonNullable<ReturnType<typeof useUi.getState>['settings']>['lessons']>): Promise<void> {
   const settings = useUi.getState().settings;
@@ -68,7 +69,7 @@ export function LessonView() {
         <div className={styles.main}>
           <Instructor lesson={lesson} />
           <SectionBars lesson={lesson} />
-          <div className={styles.bottomHalf}>
+          <div className={styles.bottomHalf} data-qh="lessonNotation">
             <div className={styles.notationBar}>
               <select value={view} onChange={(e) => useLesson.setState({ view: e.target.value as NotationView })} aria-label={t('lesson.notationView')} data-testid="lesson-view-select">
                 {(lesson.instrument === 'piano' ? PIANO_VIEWS : GUITAR_VIEWS).map((v) => <option key={v} value={v}>{t(`lesson.views.${v}`)}</option>)}
@@ -92,7 +93,7 @@ function Sidebar({ lesson }: { lesson: Lesson }) {
   const chapter = useLesson((s) => s.chapter);
   const step = useLesson((s) => s.step);
   return (
-    <nav className={styles.sidebar} aria-label={t('lesson.chapters')}>
+    <nav className={styles.sidebar} aria-label={t('lesson.chapters')} data-qh="lessonChapters">
       <div className={styles.modeButtons} role="tablist">
         <button role="tab" aria-selected={mode === 'learn'} onClick={() => selectStep(chapter, step)} data-testid="lesson-learn">{t('lesson.learn')}</button>
         <button role="tab" aria-selected={mode === 'play'} onClick={enterPlay} data-testid="lesson-play">{t('lesson.play')}</button>
@@ -140,7 +141,7 @@ function Instructor({ lesson }: { lesson: Lesson }) {
   } else if (lesson.instrument === 'guitar' && chordNow && CHORD_SHAPES[chordNow]) picture = <ChordGrid symbol={chordNow} scale={1.5} active leftHanded={setup.leftHanded} />;
 
   return (
-    <section className={styles.instructor} data-testid="lesson-instructor">
+    <section className={styles.instructor} data-testid="lesson-instructor" data-qh="lessonInstructor">
       <div className={styles.instructorText}>
         {mode === 'learn' && step ? (
           <>
@@ -207,7 +208,7 @@ function SectionBars({ lesson }: { lesson: Lesson }) {
   const tick = useTransport((s) => s.tick);
   const total = lesson.bars * ticksPerBar(lesson.timeSignature);
   return (
-    <div className={styles.sections}>
+    <div className={styles.sections} data-qh="lessonSections">
       <div className={styles.sectionRow} role="group" aria-label={t('lesson.sections')}>
         {lesson.sections.map((s, i) => (
           <button

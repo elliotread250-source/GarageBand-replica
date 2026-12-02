@@ -84,7 +84,7 @@
   background: #343437;
 }
 .row[aria-selected='true'] {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
 }
 .row[data-open='true'] {

@@ -1,3 +1,4 @@
+import type { UpdateCheck } from './updates';
 import { z } from 'zod';
 import type { Settings, SettingsPatch } from './settings';
 
@@ -48,6 +49,8 @@ export interface GbrApi {
   app: {
     getInfo(): Promise<AppInfo>;
     openExternal(target: ExternalTarget): Promise<void>;
+    /** Help > Check for Updates: the newest published release on GitHub. */
+    checkUpdates(): Promise<UpdateCheck>;
     quit(): Promise<void>;
     log(level: 'info' | 'warn' | 'error', message: string): Promise<void>;
   };
@@ -167,6 +170,7 @@ const patchFile = z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/);
 export const ipcArgSchemas = {
   'app.getInfo': z.tuple([]),
   'app.openExternal': z.tuple([z.enum(externalTargets)]),
+  'app.checkUpdates': z.tuple([]),
   'app.quit': z.tuple([]),
   'app.log': z.tuple([z.enum(['info', 'warn', 'error']), z.string().max(4000)]),
   'settings.get': z.tuple([]),

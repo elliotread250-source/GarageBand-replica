@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Settings, SettingsPatch } from '@gbr/shared';
-import { useEffect, useState } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useState } from 'react';
 import { audio } from '../audio/engine-client';
 import { resetMidi, useMidi } from '../audio/midi';
 import { t } from '../i18n';
@@ -13,10 +13,14 @@ type Tab = 'general' | 'audio' | 'metronome' | 'loops' | 'myInfo' | 'advanced';
 const TABS: Tab[] = ['general', 'audio', 'metronome', 'loops', 'myInfo', 'advanced'];
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  // The row's label names its select or field for screen readers.
+  const named = Children.map(children, (child) =>
+    isValidElement<{ 'aria-label'?: string }>(child) && (child.type === 'select' || child.type === 'input') && !child.props['aria-label'] ? cloneElement(child, { 'aria-label': label }) : child,
+  );
   return (
     <>
       <label className={styles.formLabel}>{label}</label>
-      <div className={styles.formControl}>{children}</div>
+      <div className={styles.formControl}>{named}</div>
     </>
   );
 }

@@ -29,7 +29,7 @@
   gap: 4px;
   border: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font: inherit;
   cursor: pointer;
   padding: 4px 6px;
@@ -68,8 +68,8 @@
   cursor: pointer;
 }
 .modeButtons button[aria-selected='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-text);
   color: #fff;
 }
 .chapter {
@@ -162,8 +162,8 @@
   cursor: default;
 }
 .primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-text);
   color: #fff;
 }
 .picture {
@@ -214,11 +214,9 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  opacity: 0.7;
   cursor: pointer;
 }
 .section[aria-pressed='true'] {
-  opacity: 1;
   outline: 2px solid var(--cycle);
   outline-offset: 1px;
 }
@@ -391,8 +389,8 @@
   cursor: pointer;
 }
 .iconButton[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-text);
 }
 .record {
   color: var(--record);
@@ -413,8 +411,8 @@
   cursor: pointer;
 }
 .textToggle[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-text);
   color: #fff;
 }
 .speed {

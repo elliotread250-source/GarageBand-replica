@@ -67,7 +67,6 @@ export function ExportDialog() {
               type="button"
               role="radio"
               aria-checked={format === f.id}
-              aria-pressed={format === f.id}
               disabled={!f.available}
               title={f.available ? undefined : t('common.notAvailable')}
               data-format={f.id}

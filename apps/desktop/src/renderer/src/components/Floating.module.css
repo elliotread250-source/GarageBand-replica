@@ -101,7 +101,7 @@
   margin-left: 4px;
 }
 .statusOn {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .keyRows {
   display: flex;
@@ -147,7 +147,7 @@
   font-size: 11px;
 }
 .keyDown {
-  background: var(--accent) !important;
+  background: var(--accent-fill) !important;
   color: #fff !important;
   transform: translateY(1px);
 }

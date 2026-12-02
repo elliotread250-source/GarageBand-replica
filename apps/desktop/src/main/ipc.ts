@@ -2,9 +2,9 @@ import { extractArchive } from './archive';
 import { access, mkdir, readFile, readdir, unlink } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
 import { writeFileAtomic } from './atomic';
-import { BrowserWindow, type IpcMainInvokeEvent, app, dialog, ipcMain, shell } from 'electron';
+import { BrowserWindow, type IpcMainInvokeEvent, app, dialog, ipcMain, net, shell } from 'electron';
 import {
-  APP_NAME, IPC_EVENTS, IPC_PREFIX, ISSUES_URL, RELEASES_URL, REPO_URL,
+  APP_NAME, IPC_EVENTS, IPC_PREFIX, ISSUES_URL, RELEASES_URL, REPO_NAME, REPO_OWNER, REPO_URL, updateFromRelease,
   type AppInfo, type ExternalTarget, type IpcChannel, type WindowState, ipcArgSchemas,
 } from '@gbr/shared';
 import type { z } from 'zod';
@@ -76,6 +76,18 @@ export function registerIpc(ctx: IpcContext): void {
       }
       if (resolved.kind === 'path') await shell.openPath(resolved.value);
       else await shell.openExternal(resolved.value);
+    },
+    'app.checkUpdates': async () => {
+      // Tests never reach the network; GBR_TEST_LATEST stands in for the newest release.
+      if (ctx.testMode) return process.env.GBR_TEST_LATEST ? updateFromRelease(app.getVersion(), { tag_name: process.env.GBR_TEST_LATEST }) : { status: 'none' as const };
+      try {
+        const res = await net.fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'GarageBand-Replica-update-check' } });
+        if (res.status === 404) return { status: 'none' as const };
+        if (!res.ok) return { status: 'error' as const, message: `GitHub answered ${res.status}` };
+        return updateFromRelease(app.getVersion(), await res.json());
+      } catch (err) {
+        return { status: 'error' as const, message: err instanceof Error ? err.message : String(err) };
+      }
     },
     'app.quit': () => {
       app.quit();

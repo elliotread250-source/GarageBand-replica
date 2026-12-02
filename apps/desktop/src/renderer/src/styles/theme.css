@@ -19,6 +19,10 @@
   --text-disabled: #636366;
   --separator: #111113;
   --accent: #0a84ff;
+  /* Filled accent behind white text: 5.7:1 contrast (the bright accent is 3.7:1). */
+  --accent-fill: #0063d1;
+  /* Accent text and links on dark panes: 5.4:1 contrast. */
+  --accent-text: #4aa3ff;
   --cycle: #f2c230;
   --record: #ff3b30;
   --play: #30d158;

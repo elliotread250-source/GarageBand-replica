@@ -432,6 +432,8 @@ export function Lanes() {
     <div
       ref={scroller}
       className={styles.scroller}
+      tabIndex={0}
+      aria-label={t('tracks.lanes')}
       onScroll={onScroll}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('Files') || e.dataTransfer.types.includes('application/x-gbr-loop')) {

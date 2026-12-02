@@ -81,7 +81,7 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
       <div className={styles.icon} style={{ background: `color-mix(in srgb, ${track.color !== null ? paletteCss(track.color) : TYPE_COLORS[track.type]} 35%, #2a2a2c)` }} data-icon={iconOf(track)} data-frozen={track.locked && track.freeze ? '' : undefined}>
         <Icon name={iconOf(track)} size={size === 'small' ? 16 : 22} />
       </div>
-      <div className={styles.main}>
+      <div className={styles.main} role="gridcell">
         <div className={styles.topRow}>
           {renaming ? (
             <input

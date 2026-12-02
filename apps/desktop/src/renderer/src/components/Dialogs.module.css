@@ -79,7 +79,7 @@
   background: #47474a;
 }
 .primary {
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 .primary:hover:not(:disabled) {
   background: #3b9bff;
@@ -138,7 +138,7 @@
   color: var(--text-primary);
 }
 .tab[aria-selected='true'] {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
 }
 .form {
@@ -261,7 +261,7 @@
   background: #343436;
 }
 .sideItem[aria-selected='true'] {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
 }
 .sideSpacer {
@@ -292,7 +292,7 @@
   background: #3a3a3d;
 }
 .tile[aria-selected='true'] {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: #2b3a4e;
 }
 .tile:disabled {
@@ -375,8 +375,10 @@
   background: transparent;
   color: var(--text-secondary);
 }
-.segment button[aria-pressed='true'] {
-  background: var(--accent);
+.segment button[aria-pressed='true'],
+.segment button[aria-selected='true'],
+.segment button[aria-checked='true'] {
+  background: var(--accent-fill);
   color: #fff;
 }
 .recentList {
@@ -404,7 +406,7 @@
   background: #343436;
 }
 .recentRow:focus-visible {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
 }
 .recentName {
@@ -490,7 +492,7 @@
 }
 .lessonTile:focus-visible,
 .lessonTile:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 .lessonArt {
   width: 56px;
@@ -512,7 +514,7 @@
   transform: translateX(-50%);
   padding: 2px 10px;
   border-radius: 10px;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
   font-size: 11px;
   font-weight: 600;
@@ -521,4 +523,27 @@
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.shortcutKeys {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.linkButton {
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.capturing {
+  color: var(--cycle);
+  font-weight: 600;
+}
+.shortcutNotice {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
 }

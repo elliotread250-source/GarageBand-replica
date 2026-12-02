@@ -10,11 +10,11 @@ export interface LaunchedApp {
 }
 
 /** Starts the built app against a throwaway profile so tests never touch real settings. */
-export async function launchApp(userData = mkdtempSync(join(tmpdir(), 'gbr-e2e-'))): Promise<LaunchedApp> {
+export async function launchApp(userData = mkdtempSync(join(tmpdir(), 'gbr-e2e-')), extraEnv: Record<string, string> = {}): Promise<LaunchedApp> {
   const appDir = join(import.meta.dirname, '..');
   const args = ['.'];
   if (process.platform === 'linux') args.push('--no-sandbox', '--disable-gpu');
-  const env: Record<string, string> = { GBR_TEST: '1', GBR_USER_DATA: userData };
+  const env: Record<string, string> = { GBR_TEST: '1', GBR_USER_DATA: userData, ...extraEnv };
   for (const [k, v] of Object.entries(process.env)) {
     if (v !== undefined && k !== 'ELECTRON_RENDERER_URL' && k !== 'NODE_OPTIONS') env[k] ??= v;
   }

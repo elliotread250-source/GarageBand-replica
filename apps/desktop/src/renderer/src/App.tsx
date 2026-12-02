@@ -9,6 +9,9 @@ import { bootAudio } from './audio/boot';
 import { audio } from './audio/engine-client';
 import { liveNoteOff, liveNoteOn, useLiveNotes } from './audio/live-notes';
 import { LessonView } from './lessons/LessonView';
+import { UserGuide } from './help/UserGuide';
+import { Tour, useFirstRunTour } from './help/Tour';
+import { checkForUpdatesQuietly } from './help/updates';
 import { frozenView } from './audio/freeze';
 import { eventsFor } from './audio/engine-sync';
 import { EV } from '@gbr/shared';
@@ -26,7 +29,7 @@ import { AboutDialog } from './components/AboutDialog';
 import { ControlBar } from './components/ControlBar';
 import { ContextMenuHost } from './components/Menu';
 import { MenuBar } from './components/MenuBar';
-import { QuickHelp, Toasts } from './components/Overlays';
+import { QuickHelp, Toasts, TransportAnnouncer } from './components/Overlays';
 import { MusicalTypingWindow } from './components/MusicalTyping';
 import { PluginEditorWindow } from './smart/SmartControls';
 import { TunerWindow } from './components/Tuner';
@@ -63,6 +66,7 @@ export function App() {
   const dialog = useUi((s) => s.dialog);
   const closeDialog = useUi((s) => s.closeDialog);
   useShortcuts();
+  useFirstRunTour(info?.testMode);
 
   useEffect(() => {
     void window.gbr.app.getInfo().then((appInfo) => {
@@ -76,6 +80,7 @@ export function App() {
     void window.gbr.settings.get().then((s) => {
       useUi.getState().setSettings(s);
       if (s.general.showQuickHelpOnLaunch && !useUi.getState().quickHelp) useUi.getState().toggleQuickHelp();
+      setTimeout(checkForUpdatesQuietly, 8000);
       void bootAudio(s);
       startAutosave(s.advanced.autosaveSeconds);
       void loadUserPatches();
@@ -127,6 +132,7 @@ export function App() {
       {dialog === 'soundPacks' ? <SoundPacksDialog /> : null}
       <MovieWindow />
       {dialog === 'addLoop' ? <AddLoopDialog /> : null}
+      {dialog === 'userGuide' ? <UserGuide /> : null}
       <ExportProgress />
       <AskDialogHost />
       {view === 'studio' || view === 'lesson' ? <MusicalTypingWindow /> : null}
@@ -134,6 +140,8 @@ export function App() {
       {view === 'studio' || view === 'lesson' ? <TunerWindow /> : null}
       <QuickHelp />
       <Toasts />
+      <TransportAnnouncer />
+      <Tour />
       <ContextMenuHost />
     </div>
   );

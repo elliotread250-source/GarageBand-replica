@@ -37,7 +37,7 @@ export function LessonTiles() {
     <div className={styles.lessonPane} data-testid="lesson-tiles">
       <div className={styles.segment} role="tablist">
         {(['guitar', 'piano', 'mine'] as const).map((id) => (
-          <button key={id} role="tab" aria-pressed={tab === id} aria-selected={tab === id} onClick={() => setTab(id)} data-lesson-tab={id}>
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-lesson-tab={id}>
             {t(`lesson.tabs.${id}`)}
           </button>
         ))}

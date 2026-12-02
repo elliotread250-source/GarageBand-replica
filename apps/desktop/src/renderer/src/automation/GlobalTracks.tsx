@@ -26,7 +26,7 @@ export function GlobalTracks() {
   const g = useProject((s) => s.doc.globals);
   if (!g.showArrangement && !g.showTempo && !g.showTransposition && !g.showMovie && !g.showMaster) return null;
   return (
-    <div className={styles.global} data-testid="global-tracks">
+    <div className={styles.global} data-testid="global-tracks" data-qh="globalTracks">
       {g.showArrangement ? <ArrangementRow /> : null}
       {g.showTempo ? <TempoRow /> : null}
       {g.showTransposition ? <TranspositionRow /> : null}

@@ -203,12 +203,12 @@ function ResultList(props: {
   const first = Math.max(0, Math.floor(scroll / ROW) - 5);
   const last = Math.min(props.loops.length, Math.ceil((scroll + height) / ROW) + 5);
   return (
-    <div className={styles.results} ref={box} onScroll={(e) => setScroll(e.currentTarget.scrollTop)} role="listbox" aria-label={t('loops.results')} data-testid="loops-results">
+    <div className={styles.results} ref={box} onScroll={(e) => setScroll(e.currentTarget.scrollTop)} role="grid" aria-label={t('loops.results')} data-testid="loops-results">
       <div style={{ height: props.loops.length * ROW, position: 'relative' }}>
         {props.loops.slice(first, last).map((l, i) => (
           <div
             key={l.id}
-            role="option"
+            role="row"
             aria-selected={props.selected === l.id}
             className={styles.row}
             style={{ top: (first + i) * ROW }}
@@ -224,24 +224,26 @@ function ResultList(props: {
             onDoubleClick={() => props.onDouble(l)}
             title={`${l.name}: ${l.instrument}, ${l.genre}. ${t(KIND_LABEL[l.kind])}`}
           >
-            <button
-              className={styles.star}
-              aria-pressed={props.favorites.has(l.id)}
-              aria-label={t('loops.favorite')}
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleFavorite(l.id);
-              }}
-            >
-              {props.favorites.has(l.id) ? '★' : '☆'}
-            </button>
-            <span className={`${styles.kind} ${styles[l.kind]}`} aria-label={t(KIND_LABEL[l.kind])} />
-            <span className={styles.name}>{props.adding === l.id ? `${l.name} …` : l.name}</span>
-            <span className={styles.beats}>{l.beats}</span>
+            <span role="gridcell" className={styles.cell}>
+              <button
+                className={styles.star}
+                aria-pressed={props.favorites.has(l.id)}
+                aria-label={t('loops.favorite')}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleFavorite(l.id);
+                }}
+              >
+                {props.favorites.has(l.id) ? '★' : '☆'}
+              </button>
+            </span>
+            <span role="gridcell" className={`${styles.kind} ${styles[l.kind]}`} aria-label={t(KIND_LABEL[l.kind])} />
+            <span role="gridcell" className={styles.name}>{props.adding === l.id ? `${l.name} …` : l.name}</span>
+            <span role="gridcell" className={styles.beats}>{l.beats}</span>
             {props.showOriginal ? (
               <>
-                <span className={styles.tempo}>{l.tempo}</span>
-                <span className={styles.key}>{l.key === null ? '-' : `${KEYS[l.key]}${l.scale === 'minor' ? 'm' : ''}`}</span>
+                <span role="gridcell" className={styles.tempo}>{l.tempo}</span>
+                <span role="gridcell" className={styles.key}>{l.key === null ? '-' : `${KEYS[l.key]}${l.scale === 'minor' ? 'm' : ''}`}</span>
               </>
             ) : null}
           </div>

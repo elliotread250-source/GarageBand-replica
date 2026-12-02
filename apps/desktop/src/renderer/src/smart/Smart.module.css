@@ -27,7 +27,7 @@
   gap: 4px;
 }
 .btn[aria-pressed='true'] {
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 .btn:disabled {
   color: var(--text-disabled);
@@ -47,7 +47,7 @@
   color: var(--text-secondary);
 }
 .seg button[aria-pressed='true'] {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
 }
 .seg button:disabled {
@@ -129,7 +129,7 @@
   padding: 0;
 }
 .power[aria-pressed='true'] {
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 .tiny {
   width: 18px;
@@ -240,7 +240,7 @@
   transition: left var(--dur);
 }
 .switch[aria-pressed='true'] {
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 .switch[aria-pressed='true']::after {
   left: 23px;

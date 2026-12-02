@@ -197,7 +197,8 @@
     "nav.nextRegion": "Select Next Region",
     "edit.renderArpeggio": "Render Arpeggio to Region",
     "edit.convertToMidi": "Convert to MIDI Region",
-    "mix.recordAutomation": "Record Automation"
+    "mix.recordAutomation": "Record Automation",
+    "help.tour": "Getting Started Tour"
   },
   "group": {
     "projects": "Projects",
@@ -326,6 +327,50 @@
     "trackHeader": {
       "title": "Track Header",
       "body": "Click to select the track. Double-click the name to rename it. Mute, solo, volume and pan are here; drag the header to reorder tracks."
+    },
+    "control": {
+      "title": "Control",
+      "body": "Hover over a control to see its name and shortcut here."
+    },
+    "pianoRoll": {
+      "title": "Piano Roll",
+      "body": "Edit the notes of the selected green region. Double-click to add a note, drag to move or resize, use the inspector on the left to quantize, transpose and change velocity. Controller lanes below show modulation, pitch bend and sustain."
+    },
+    "score": {
+      "title": "Score",
+      "body": "The selected region as music notation. Click the staff to add a note of the chosen value, drag a note up or down to change its pitch, press Delete to remove it. Print to PDF makes a printable copy."
+    },
+    "drummerEditor": {
+      "title": "Drummer Editor",
+      "body": "Shape what the drummer plays: pick a preset, move the puck between simple and complex, loud and soft, choose kit pieces, set fills and swing, and let the kick and snare follow another track."
+    },
+    "audioEditor": {
+      "title": "Audio Editor",
+      "body": "Edit the selected audio region: trim, reverse, change gain, correct pitch, enable Flex to move transients, quantize timing and transpose."
+    },
+    "globalTracks": {
+      "title": "Global Tracks",
+      "body": "Arrangement markers, tempo, transposition, movie and master tracks. Drag arrangement markers to move whole sections; double-click the tempo or transposition track to add a point."
+    },
+    "lesson": {
+      "title": "Lesson",
+      "body": "Learn step by step on the left, then switch to Play to play along with the whole song."
+    },
+    "lessonInstructor": {
+      "title": "Instructor",
+      "body": "What the teacher explains for this step, with a picture of the chord or fingering. Read Aloud speaks it with your computer's voice."
+    },
+    "lessonSections": {
+      "title": "Song sections",
+      "body": "Click a coloured section to loop it; click it again to stop looping. While you are scored, the bar below fills green, yellow or red for each bar."
+    },
+    "lessonNotation": {
+      "title": "Notation and instrument",
+      "body": "The music in the view you choose (standard notation, tab, chords, grids or note names) and an animated keyboard or fretboard that shows what to play and how you played."
+    },
+    "lessonChapters": {
+      "title": "Chapters",
+      "body": "Learn walks through the lesson step by step; Play plays the whole song. Click any step to jump to it."
     }
   },
   "chooser": {
@@ -454,7 +499,12 @@
   "shortcuts": {
     "title": "Keyboard Shortcuts",
     "search": "Search shortcuts",
-    "none": "No shortcuts match."
+    "none": "No shortcuts match.",
+    "change": "Change",
+    "reset": "Reset",
+    "resetAll": "Reset All Shortcuts",
+    "press": "Press the new keys (Esc cancels, Backspace removes)",
+    "moved": "{keys} was taken from: {commands}"
   },
   "panes": {
     "libraryEmpty": "Select a track to choose its sound.",
@@ -631,7 +681,8 @@
   },
   "tracks": {
     "headers": "Track headers",
-    "limit": "Maximum number of tracks reached"
+    "limit": "Maximum number of tracks reached",
+    "lanes": "Track lanes"
   },
   "track": {
     "mute": "Mute",
@@ -1233,5 +1284,59 @@
   },
   "freeze": {
     "failed": "Could not freeze {track}: {detail}"
+  },
+  "announce": {
+    "playing": "Playing",
+    "recording": "Recording",
+    "stopped": "Stopped"
+  },
+  "guide": {
+    "title": "GarageBand Replica User Guide",
+    "contents": "Contents",
+    "search": "Search the guide",
+    "none": "Nothing matches. Try another word."
+  },
+  "updates": {
+    "title": "Check for Updates",
+    "availableTitle": "Update available",
+    "available": "GarageBand Replica {version} is available.",
+    "current": "You have the latest version ({version}).",
+    "none": "No release has been published yet. Builds are on the GitHub page.",
+    "failed": "Could not check for updates: {detail}",
+    "download": "Download",
+    "later": "Later"
+  },
+  "tour": {
+    "skip": "Skip Tour",
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "step": "Step {n} of {total}",
+    "steps": {
+      "0": {
+        "title": "Create a track",
+        "body": "Press the plus button above the track headers (or Track > New Track) and choose Software Instrument. Pick a sound in the Library on the left."
+      },
+      "1": {
+        "title": "Play with Musical Typing",
+        "body": "Press Ctrl+K. Your computer keyboard is now a piano: A to L play white keys, W to O black keys, Z and X change octave."
+      },
+      "2": {
+        "title": "Add a loop",
+        "body": "Press O to open the Loop Browser, click a loop to hear it in your song's tempo and key, then drag it into the tracks."
+      },
+      "3": {
+        "title": "Record",
+        "body": "Select your instrument track and press R. After a one-bar count-in, play; press Space to stop. Your performance becomes a green region."
+      },
+      "4": {
+        "title": "Mix",
+        "body": "Balance tracks with their volume sliders and pan knobs, add effects in Smart Controls (B), and press A to automate anything."
+      },
+      "5": {
+        "title": "Export",
+        "body": "Share > Export Song to Disk saves your song as WAV, MP3, AAC, FLAC or Ogg. Help > User Guide (F1) explains everything else."
+      }
+    }
   }
 }

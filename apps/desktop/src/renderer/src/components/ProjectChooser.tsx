@@ -82,9 +82,9 @@ export function ProjectChooser() {
         }}
       >
         <div className={styles.chooserMain}>
-          <nav className={styles.sidebar} aria-label="Project chooser sections">
+          <nav className={styles.sidebar} aria-label="Project chooser sections" role="tablist" aria-orientation="vertical">
             {(['new', 'learn', 'recent'] as const).map((id) => (
-              <button key={id} className={styles.sideItem} aria-selected={section === id} onClick={() => setSection(id)} data-section={id}>
+              <button key={id} role="tab" className={styles.sideItem} aria-selected={section === id} onClick={() => setSection(id)} data-section={id}>
                 <Icon name={id === 'new' ? 'plus' : id === 'learn' ? 'note' : 'clock'} size={14} />
                 {t(id === 'new' ? 'chooser.newProject' : id === 'learn' ? 'chooser.learn' : 'chooser.recent')}
               </button>

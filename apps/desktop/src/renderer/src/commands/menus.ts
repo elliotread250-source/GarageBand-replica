@@ -93,7 +93,7 @@ export const MENUS: MenuDef[] = [
   {
     id: 'help', label: 'menu.help',
     items: [
-      c('view.quickHelp'), c('help.userGuide'), c('help.shortcuts'), sep, c('help.checkUpdates'),
+      c('view.quickHelp'), c('help.userGuide'), c('help.shortcuts'), c('help.tour'), sep, c('help.checkUpdates'),
       c('help.reportIssue'), sep, c('help.about'),
     ],
   },

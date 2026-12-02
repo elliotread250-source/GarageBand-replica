@@ -132,7 +132,7 @@ export function ScoreView({ region, trackId }: { region: MidiRegion; trackId: st
   };
 
   return (
-    <div className={styles.score} data-testid="score-view">
+    <div className={styles.score} data-testid="score-view" data-qh="score">
       <div className={styles.toolbar}>
         <select value={clefChoice} onChange={(e) => useScore.setState({ clef: e.target.value as ClefMode | 'auto' })} aria-label={t('score.clef')} data-testid="score-clef">
           {(['auto', 'grand', 'treble', 'bass'] as const).map((c) => <option key={c} value={c}>{t(`score.clefs.${c}`)}</option>)}

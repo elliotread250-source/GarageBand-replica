@@ -31,7 +31,7 @@
   font-family: 'Segoe UI Symbol', 'Noto Music', serif;
 }
 .values button[aria-checked='true'] {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
 }
 .spacer {
