@@ -4,6 +4,7 @@ import { Sampler } from './instruments/sampler/sampler';
 import { FmSynth } from './instruments/fm/fm-synth';
 import { EPiano } from './instruments/epiano/epiano';
 import { Organ } from './instruments/organ/organ';
+import { Clav, PluckedString } from './instruments/string/pluck';
 import type { Effect, Instrument, ParamSpec } from './types';
 
 type InstrumentFactory = (sampleRate: number) => Instrument;
@@ -15,6 +16,8 @@ const instruments = new Map<string, InstrumentFactory>([
   ['fm', (sr) => new FmSynth(sr)],
   ['epiano', (sr) => new EPiano(sr)],
   ['organ', (sr) => new Organ(sr)],
+  ['pluck', (sr) => new PluckedString(sr)],
+  ['clav', (sr) => new Clav(sr)],
 ]);
 const effects = new Map<string, EffectFactory>();
 for (const info of allEffectInfo()) effects.set(info.typeId, info.create);
