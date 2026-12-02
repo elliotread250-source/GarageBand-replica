@@ -28,7 +28,7 @@ export function commonParams(polyphony = 16): ParamSpec[] {
  * processing in `post()`.
  */
 export abstract class PolyInstrument<V extends PolyVoice> extends ParamStore implements Instrument {
-  abstract readonly typeId: string;
+  abstract override readonly typeId: string;
   protected readonly voices: V[] = [];
   protected readonly allocator: VoiceAllocator<V>;
   protected dirty = true;

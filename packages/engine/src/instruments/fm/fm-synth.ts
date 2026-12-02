@@ -1,5 +1,5 @@
 import { Biquad } from '../../dsp/biquad';
-import type { ParamSpec, ProcessContext } from '../../types';
+import type { ParamSpec } from '../../types';
 import { midiToHz } from '../../util/math';
 import { ENV_IDLE, Envelope, EnvelopeShape } from '../envelope';
 import { Glide, PolyInstrument, type PolyVoice, commonParams, sine } from '../poly';
