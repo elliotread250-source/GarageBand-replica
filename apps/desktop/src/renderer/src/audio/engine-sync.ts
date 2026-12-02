@@ -54,7 +54,8 @@ export function inputFor(doc: Project, track: Track): InputConfig | null {
     alc: rec.alc,
     gate: rec.gate,
     gateDb: rec.gateDb,
-    monitor: track.monitor,
+    // Several tracks may monitor the same input (Amp Collection): only the selected or record-enabled ones sound.
+    monitor: track.monitor && (selected || track.armed),
     feedbackProtection: rec.feedbackProtection,
     // Armed tracks record when any track is armed; otherwise the selected one does.
     record: !track.locked && (doc.tracks.some((tr) => tr.armed) ? track.armed : selected),

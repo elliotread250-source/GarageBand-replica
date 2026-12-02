@@ -192,6 +192,18 @@ test('save a user patch, find it in User Patches, Compare against the saved soun
   await expect(page.locator('[data-patch="Dark Keys"]')).toHaveAttribute('aria-selected', 'true');
 });
 
+test('the Amp Collection template creates 14 monitored guitar and bass tracks, each with its own amp', async () => {
+  const { page } = ctx;
+  await page.click('[data-template="amp"]');
+  await page.click('[data-testid="chooser-choose"]');
+  await expect(page.locator('[data-track]')).toHaveCount(14);
+  const doc = (await docOf(page)) as unknown as { tracks: { type: string; name: string; monitor: boolean; patch: { effects: { typeId: string; state: Record<string, number> }[] } }[] };
+  expect(doc.tracks.every((tr) => tr.type === 'audio' && tr.monitor)).toBe(true);
+  expect(doc.tracks.map((tr) => tr.name).slice(0, 3)).toEqual(['Clean Combo', 'Jazz Club Clean', 'Surf Reverb Clean']);
+  const amps = doc.tracks.map((tr) => tr.patch.effects.find((e) => e.typeId === 'amp-designer')?.state.amp).filter((a) => a !== undefined);
+  expect(new Set(amps).size).toBeGreaterThanOrEqual(8);
+});
+
 test('the Keyboard Collection template creates its instrument tracks', async () => {
   const { page } = ctx;
   await page.click('[data-template="keyboard"]');

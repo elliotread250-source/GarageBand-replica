@@ -1,5 +1,5 @@
 import { DEFAULT_INSTRUMENT_PATCH, TEMPLATE_PATCHES, applySmart, findPatch } from '@gbr/content';
-import { InvalidProjectError, NewerVersionError, type Project, addTrack, createProject, parseProject, serializeProject } from '@gbr/model';
+import { InvalidProjectError, NewerVersionError, type Project, addTrack, createProject, parseProject, recordingSettings, serializeProject } from '@gbr/model';
 import { keyLabel } from '@gbr/shared';
 import { liveAllNotesOff } from '../audio/live-notes';
 import { t } from '../i18n';
@@ -84,9 +84,15 @@ export async function newProject(req: NewProjectRequest): Promise<boolean> {
     const def = findPatch(id);
     if (!def) continue;
     const applied = applySmart(def);
-    const track = addTrack(doc, 'instrument', { patch: applied.patch, name: def.name });
+    const audio = def.trackType === 'audio';
+    const track = addTrack(doc, audio ? 'audio' : 'instrument', { patch: applied.patch, name: def.name });
     if (applied.reverbSend !== undefined) track.reverbSend = applied.reverbSend;
     if (applied.echoSend !== undefined) track.echoSend = applied.echoSend;
+    if (audio) {
+      // Ready to play through: monitoring on, and the guitar patches' input gate.
+      track.monitor = true;
+      if (def.inputGate !== undefined) track.recording = { ...recordingSettings(track), gate: true, gateDb: def.inputGate };
+    }
   }
   if (doc.tracks[0]) doc.ui.selectedTrackId = doc.tracks[0].id;
   adopt(doc, null);

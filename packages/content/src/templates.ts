@@ -15,4 +15,21 @@ export const TEMPLATE_PATCHES: Partial<Record<'keyboard' | 'amp' | 'voice' | 'hi
     'orchestral/harp',
     'electronic-drum-kit/eighties-drum-computer',
   ],
+  // Amp Collection: guitar and bass tracks, each with a different amp, monitoring ready.
+  amp: [
+    'audio/electric-guitar-and-bass/clean-guitar/clean-combo',
+    'audio/electric-guitar-and-bass/clean-guitar/jazz-club-clean',
+    'audio/electric-guitar-and-bass/clean-guitar/surf-reverb-clean',
+    'audio/electric-guitar-and-bass/crunch-guitar/blues-breakup',
+    'audio/electric-guitar-and-bass/crunch-guitar/british-crunch',
+    'audio/electric-guitar-and-bass/crunch-guitar/indie-jangle-crunch',
+    'audio/electric-guitar-and-bass/distorted-guitar/arena-lead',
+    'audio/electric-guitar-and-bass/distorted-guitar/modern-metal-rhythm',
+    'audio/electric-guitar-and-bass/distorted-guitar/fuzz-monster',
+    'audio/electric-guitar-and-bass/distorted-guitar/shoegaze-wash',
+    'audio/acoustic-guitar/natural-acoustic',
+    'audio/electric-guitar-and-bass/clean-bass/round-vintage-bass',
+    'audio/electric-guitar-and-bass/clean-bass/modern-hi-fi-bass',
+    'audio/electric-guitar-and-bass/crunch-bass/rock-grit-bass',
+  ],
 };
