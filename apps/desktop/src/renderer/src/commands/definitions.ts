@@ -174,6 +174,7 @@ export const COMMAND_DEFS: CommandDef[] = [
   def('help', 'help.userGuide', 'F1'),
   def('help', 'help.shortcuts'),
   def('help', 'help.tour'),
+  def('help', 'help.tutorials'),
   def('help', 'help.checkUpdates'),
   def('help', 'help.reportIssue'),
   def('help', 'help.about'),

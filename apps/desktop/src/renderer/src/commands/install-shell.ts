@@ -71,6 +71,12 @@ export function installShellCommands(): void {
     'file.transcribe': { run: () => ui().openDialog('transcribe') },
     'file.compose': { run: () => (ui().hasProject ? ui().openDialog('compose') : (useChooser.setState({ section: 'compose' }), ui().showChooser())) },
     'help.checkUpdates': { run: () => void import('../help/updates').then((m) => m.checkForUpdates()) },
+    'help.tutorials': {
+      run: () => {
+        if (ui().view === 'chooser') useChooser.setState({ section: 'tutorials' });
+        else ui().openDialog('tutorials');
+      },
+    },
     'help.tour': { run: () => void import('../help/Tour').then((m) => m.startTour()) },
 
     'view.library': { run: () => ui().toggleLibrary(), enabled: inStudio, checked: () => ui().library },

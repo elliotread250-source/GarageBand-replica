@@ -200,7 +200,8 @@
     "mix.recordAutomation": "Record Automation",
     "help.tour": "Getting Started Tour",
     "file.compose": "Compose a Song…",
-    "file.transcribe": "Turn a Recording into Instruments…"
+    "file.transcribe": "Turn a Recording into Instruments…",
+    "help.tutorials": "Tutorials…"
   },
   "group": {
     "projects": "Projects",
@@ -426,7 +427,8 @@
     "open": "Open",
     "showInExplorer": "Show in Explorer",
     "removeFromList": "Remove from List",
-    "compose": "Compose a Song"
+    "compose": "Compose a Song",
+    "tutorials": "Tutorials"
   },
   "about": {
     "version": "Version {version}",
@@ -1338,7 +1340,7 @@
       },
       "5": {
         "title": "Export",
-        "body": "Share > Export Song to Disk saves your song as WAV, MP3, AAC, FLAC or Ogg. Help > User Guide (F1) explains everything else."
+        "body": "Share > Export Song to Disk saves your song as WAV, MP3, AAC, FLAC or Ogg. Help > Tutorials teaches each part hands-on, and Help > User Guide (F1) explains everything else."
       }
     }
   },
@@ -1406,6 +1408,295 @@
       "melody": "Tune",
       "piano": "Piano",
       "original": "Original Recording"
+    }
+  },
+  "tutorials": {
+    "title": "Tutorials",
+    "intro": "Hands-on lessons for the studio itself. Each one shows you a step, lights up the button or window to use, and moves on by itself when you have done it. If you get stuck, Show Me does the step for you.",
+    "meta": "{minutes} min · {steps} steps",
+    "done": "Done",
+    "coachLabel": "Tutorial: {name}",
+    "stepOf": "{n} of {total}",
+    "close": "Close tutorial",
+    "minimise": "Make the tutorial smaller",
+    "expand": "Show the whole step",
+    "keys": "Keys to press",
+    "heard": "You played:",
+    "nice": "Nice, that's it!",
+    "showMe": "Show Me",
+    "skip": "Skip Step",
+    "finish": "Finish",
+    "projectName": "Tutorial",
+    "addPiano": "Add Piano Track",
+    "addMelody": "Add Tutorial Melody",
+    "melodyName": "Twinkle Twinkle",
+    "mixSong": "a happy pop song with piano, bass, strings and drums, 40 seconds",
+    "composeSong": "a happy pop song with piano and strings, 1 minute",
+    "piano": {
+      "title": "Play the Piano",
+      "summary": "Turn your computer keyboard into a piano: notes, black keys, chords, octaves and your first tune.",
+      "steps": {
+        "welcome": {
+          "title": "Your keyboard is a piano",
+          "body": "You don't need a real keyboard to play. The middle row of letters on your computer keyboard plays the white piano keys, and the row above plays the black ones. We've set up a grand piano track for you. Click Next when you're ready."
+        },
+        "open": {
+          "title": "Open Musical Typing",
+          "body": "Press Ctrl+K, or choose Window > Show Musical Typing. A window appears showing which letter plays which note."
+        },
+        "middleC": {
+          "title": "Play middle C",
+          "body": "Press A. That's C, the note every piano lesson starts from. On a real piano it sits just left of the group of two black keys."
+        },
+        "scale": {
+          "title": "Play a scale",
+          "body": "Press A S D F G H J K, one after the other. That's C D E F G A B C, the C major scale: every white key from one C to the next. It's the do re mi you already know."
+        },
+        "black": {
+          "title": "Find the black keys",
+          "body": "The black keys sit on the row above: W E T Y U. They're the sharps and flats, the notes between the white keys. Press one."
+        },
+        "chordC": {
+          "title": "Your first chord",
+          "body": "Hold A, D and G down together. That's C, E and G at once: a C major chord. Chords are what you play under a tune. Keep all three held for a moment."
+        },
+        "chordsFG": {
+          "title": "Two more chords",
+          "body": "Now F major (hold F, H and K) and G major (hold G, J and L). With C, F and G you can play the chords to hundreds of songs. Play each one."
+        },
+        "octave": {
+          "title": "Higher and lower",
+          "body": "Press X to move every key up an octave, then Z to move back down. The window shows which octave you're in. Do both."
+        },
+        "velocity": {
+          "title": "Louder and softer",
+          "body": "On a real piano, hitting harder plays louder. Here, V makes the next notes louder and C makes them softer. Press each one, then play a note to hear the difference."
+        },
+        "tune": {
+          "title": "Play a tune",
+          "body": "Twinkle, Twinkle, Little Star: A A G G H H G, then F F D D S S A. Take your time; it listens for the right notes in the right order and lets one slip go."
+        },
+        "onscreen": {
+          "title": "Or use the mouse",
+          "body": "Click the keyboard button at the top of the Musical Typing window to swap it for an on-screen piano, then click a few keys. Drag across them to glide up and down."
+        },
+        "midi": {
+          "title": "Got a real keyboard?",
+          "body": "Plug a USB or MIDI keyboard in and just play: no setup needed. The dot in the display at the top flashes when notes arrive. Everything you learned here works the same way on it."
+        },
+        "finish": {
+          "title": "You can play!",
+          "body": "Next, try the Record Your Playing tutorial to capture what you play, or open Learn to Play from the Project Chooser for full piano lessons with a teacher."
+        }
+      }
+    },
+    "sounds": {
+      "title": "Choose Your Sound",
+      "summary": "Swap the piano for strings, synths, organs or anything else in the Library, then shape it with Smart Controls.",
+      "steps": {
+        "library": {
+          "title": "Open the Library",
+          "body": "Press Y, or click the Library button at the top left. The Library lists every sound the selected track can play."
+        },
+        "pick": {
+          "title": "Pick a new sound",
+          "body": "Click a category on the left, like Synthesizer or Strings, then click a sound in it. The track switches straight away. The ] key steps to the next sound in the same list."
+        },
+        "play": {
+          "title": "Hear it",
+          "body": "Play a few notes with Musical Typing (A S D F). Try a couple more sounds the same way until you find one you like."
+        },
+        "smart": {
+          "title": "Open Smart Controls",
+          "body": "Press B, or click the knob button at the top. Smart Controls are the handful of knobs that matter most for the sound you picked."
+        },
+        "knob": {
+          "title": "Turn a knob",
+          "body": "Drag a knob up or down and play while you do it. Brighter, warmer, more reverb: every sound has its own set. Ctrl+Z puts it back."
+        },
+        "finish": {
+          "title": "Sounds sorted",
+          "body": "Any track can play any sound, and you can change it at any time, even after you've recorded. The notes stay; only the sound changes."
+        }
+      }
+    },
+    "record": {
+      "title": "Record Your Playing",
+      "summary": "Count in, record what you play, listen back, try again and tidy the timing.",
+      "steps": {
+        "welcome": {
+          "title": "Capture what you play",
+          "body": "Recording keeps every note you play as a green region on the track. You can edit, move and copy it afterwards. Musical Typing is open and ready."
+        },
+        "countIn": {
+          "title": "Turn on the count-in",
+          "body": "Click the 1234 button at the top. Before recording starts you'll hear one bar of clicks, so you're ready on the first beat."
+        },
+        "start": {
+          "title": "Go to the start",
+          "body": "Press Enter to move the playhead back to bar 1. Recording always starts from the playhead."
+        },
+        "record": {
+          "title": "Record something",
+          "body": "Press R. Wait for the four clicks, play a few notes (Twinkle Twinkle is fine), then press Space to stop. The metronome keeps time while you play."
+        },
+        "listen": {
+          "title": "Listen back",
+          "body": "Press Enter to go back to the start, then Space to play. That's you."
+        },
+        "undo": {
+          "title": "Not happy? Try again",
+          "body": "Press Ctrl+Z to remove the take and record it again. Nobody gets it in one go. Click Next when you've got one you like."
+        },
+        "quantize": {
+          "title": "Fix the timing",
+          "body": "Click your recording to select it, then press Q. Quantize nudges every note onto the nearest sixteenth note, so it sounds tight. Listen again to hear the difference."
+        },
+        "finish": {
+          "title": "Recorded!",
+          "body": "Hold R down for longer takes, turn on Cycle (C) to loop a section while you try ideas, and see the Edit Notes tutorial to fix single notes."
+        }
+      }
+    },
+    "pianoRoll": {
+      "title": "Edit Notes in the Piano Roll",
+      "summary": "Open a recording as notes on a grid and fix wrong notes, lengths and timing by hand.",
+      "steps": {
+        "open": {
+          "title": "Open the Piano Roll",
+          "body": "Double-click the green region in the tracks, or press E. Each note is a bar on a grid: higher up is higher pitch, longer bars are longer notes. We've put a melody there if you didn't have one."
+        },
+        "select": {
+          "title": "Select a note",
+          "body": "Click a note. It lights up, and the inspector on the left shows its details."
+        },
+        "pitch": {
+          "title": "Change the pitch",
+          "body": "Drag the note up or down, or press the Up and Down arrow keys. You'll hear it as it moves."
+        },
+        "length": {
+          "title": "Change the length",
+          "body": "Point at the right end of a note until the cursor changes, then drag it longer or shorter."
+        },
+        "add": {
+          "title": "Draw a note",
+          "body": "Hold Ctrl and click an empty spot on the grid to add a new note there."
+        },
+        "delete": {
+          "title": "Delete a note",
+          "body": "Click a note and press Delete. Ctrl+Z brings it back if you change your mind."
+        },
+        "quantize": {
+          "title": "Fix the timing",
+          "body": "The notes in this melody are a little loose. In the inspector on the left, set Time Quantize to 1/16 (or select notes and click Q). Everything snaps to the beat."
+        },
+        "score": {
+          "title": "See it as sheet music",
+          "body": "Click Score at the top of the editor to see the same notes written out. Click Piano Roll to go back."
+        },
+        "finish": {
+          "title": "Editing done",
+          "body": "Select several notes by dragging a box around them, copy with Ctrl+C and paste at the playhead with Ctrl+V. Ctrl+A selects every note."
+        }
+      }
+    },
+    "compose": {
+      "title": "Make a Song with the Composer",
+      "summary": "Describe a song in your own words and get a full arrangement to play with.",
+      "steps": {
+        "open": {
+          "title": "Open the composer",
+          "body": "Press Ctrl+Shift+N, or choose File > Compose a Song."
+        },
+        "describe": {
+          "title": "Describe your song",
+          "body": "Type what you want, like \"a chill lofi beat with piano at 80 bpm\" or \"an epic film score in D minor\", or click an example. Then click Compose."
+        },
+        "listen": {
+          "title": "Listen",
+          "body": "Press Space. Every part, from the drums to the melody, is on its own track."
+        },
+        "change": {
+          "title": "Make it yours",
+          "body": "Click a track's name on the left to select it, then pick a different sound in the Library (Y). Swap the melody to a synth, the chords to an organ, anything."
+        },
+        "another": {
+          "title": "Not quite right?",
+          "body": "Open the composer again and click Try Another for a new song from the same words. Every part is ordinary notes, so you can edit them in the Piano Roll too."
+        },
+        "finish": {
+          "title": "Song made",
+          "body": "Record your own part on top, mix it and export it. The Mix and Share tutorial shows how."
+        }
+      }
+    },
+    "beats": {
+      "title": "Drums and Loops",
+      "summary": "Add a drummer who follows your song, change how they play, and drop in ready-made loops.",
+      "steps": {
+        "drummer": {
+          "title": "Add a drummer",
+          "body": "Choose Track > New Drummer Track, or press Ctrl+Alt+U. A drummer joins the band and plays a yellow region."
+        },
+        "editor": {
+          "title": "Open the Drummer Editor",
+          "body": "With the drummer track selected, press E (or double-click the yellow region). You'll see the drummer, their presets and a pad."
+        },
+        "style": {
+          "title": "Change how they play",
+          "body": "Click a preset, or drag the dot on the pad: left to right is softer to louder, bottom to top is simpler to busier. Play while you change it."
+        },
+        "listen": {
+          "title": "Listen",
+          "body": "Press Space to hear the new beat."
+        },
+        "loops": {
+          "title": "Open the Loop Browser",
+          "body": "Press O, or click the loop button at the top right. Loops are short recorded patterns that fit any song's tempo and key."
+        },
+        "addLoop": {
+          "title": "Add a loop",
+          "body": "Click a loop to hear it, then drag it into the empty space under your tracks. It gets its own track and matches your song."
+        },
+        "finish": {
+          "title": "Beat ready",
+          "body": "Drag a region's top right corner to loop it for as long as you like. Drummers follow sections: give your song a Verse and a Chorus on the arrangement track and they change with it."
+        }
+      }
+    },
+    "mix": {
+      "title": "Mix and Share",
+      "summary": "Balance the levels, place parts left and right, and export your song as an MP3.",
+      "steps": {
+        "welcome": {
+          "title": "Time to mix",
+          "body": "Mixing is setting how loud each part is and where it sits. We've opened a short song if you didn't have one. Press Space to play it and keep it playing while you work."
+        },
+        "volume": {
+          "title": "Set a volume",
+          "body": "Drag a track's volume slider in its header. Turn down anything that's too loud; the melody should be easy to hear. Double-click a slider to reset it."
+        },
+        "pan": {
+          "title": "Pan a part",
+          "body": "Drag a track's small pan knob left or right to place it in the stereo picture. Spreading parts out makes room for each one."
+        },
+        "muteSolo": {
+          "title": "Mute and solo",
+          "body": "Click M on a track to silence it, or S to hear it on its own. Handy for checking one part. Click again to switch it off."
+        },
+        "export": {
+          "title": "Export your song",
+          "body": "Choose Share > Export Song to Disk."
+        },
+        "save": {
+          "title": "Save it",
+          "body": "Pick MP3 for phones and the web, or WAV for the best quality. Click Export and choose where to save it."
+        },
+        "finish": {
+          "title": "Shared!",
+          "body": "Your song is a normal audio file now: send it, upload it, play it anywhere. Save the project too (Ctrl+S) so you can keep working on it."
+        }
+      }
     }
   }
 }

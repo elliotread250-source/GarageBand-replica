@@ -30,19 +30,28 @@ test('the main views pass the accessibility checks', async () => {
   expect(await problems(page), 'chooser').toEqual([]);
   await page.click('[data-section="compose"]');
   expect(await problems(page), 'composer').toEqual([]);
+  await page.click('[data-section="tutorials"]');
+  expect(await problems(page), 'tutorials in the chooser').toEqual([]);
   await page.click('[data-section="new"]');
   await openEmptyProject(page);
   await page.keyboard.press('b');
   await page.keyboard.press('e');
   await page.keyboard.press('o');
   expect(await problems(page), 'studio with Smart Controls, Editor and Loop Browser').toEqual([]);
-  for (const [menu, id] of [['help', 'help.userGuide'], ['help', 'help.shortcuts'], ['share', 'share.exportSong'], ['file', 'file.compose'], ['file', 'file.transcribe']] as const) {
+  for (const [menu, id] of [['help', 'help.userGuide'], ['help', 'help.shortcuts'], ['share', 'share.exportSong'], ['file', 'file.compose'], ['file', 'file.transcribe'], ['help', 'help.tutorials']] as const) {
     await command(page, menu, id);
     expect(await problems(page), id).toEqual([]);
     await page.keyboard.press('Escape');
   }
   await page.keyboard.press('Control+Comma');
   expect(await problems(page), 'settings').toEqual([]);
+  await page.keyboard.press('Escape');
+  await command(page, 'help', 'help.tutorials');
+  await page.getByTestId('tutorial-piano').click();
+  await expect(page.getByTestId('coach')).toBeVisible();
+  expect(await problems(page), 'tutorial coach').toEqual([]);
+  await page.getByTestId('coach-minimise').click();
+  expect(await problems(page), 'tutorial coach, small').toEqual([]);
 });
 
 test('the lesson window passes the accessibility checks', async () => {

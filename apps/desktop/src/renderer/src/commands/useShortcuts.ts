@@ -4,7 +4,7 @@ import { useUi } from '../state/ui';
 import { lastArea } from '../state/focus-area';
 import { usePianoRoll } from '../editors/piano-roll-state';
 import { runCommand } from './registry';
-import { buildKeymap, chordAllowedInTarget, chordFromEvent, isTextTarget } from './shortcuts';
+import { buildKeymap, chordAllowedInTarget, chordFromEvent, isSliderKey, isTextTarget } from './shortcuts';
 
 /** Routes key presses to commands for the whole window. */
 export function useShortcuts(): void {
@@ -21,6 +21,7 @@ export function useShortcuts(): void {
       const modal = ui.dialog !== null || ui.view === 'chooser' || useDialogQueue.getState().current !== null || document.querySelector('[role="menu"]') !== null;
       if (modal && !chord.startsWith('Ctrl+') && !/^F\d{1,2}$/.test(chord)) return;
       if (!chordAllowedInTarget(chord, isTextTarget(e.target))) return;
+      if (isSliderKey(chord, e.target)) return;
       // Keys go to the Piano Roll when it was the last thing clicked, even if a button took focus since.
       const pianoRoll = usePianoRoll.getState().keyHandler;
       const inEditor = e.target instanceof HTMLElement && e.target.closest('[data-testid="pane-editor"]') !== null;

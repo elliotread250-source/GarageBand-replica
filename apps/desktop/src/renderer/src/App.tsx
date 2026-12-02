@@ -13,6 +13,8 @@ import { LessonView } from './lessons/LessonView';
 import { ComposeDialog } from './compose/ComposeDialog';
 import { TranscribeDialog } from './transcribe/TranscribeDialog';
 import { UserGuide } from './help/UserGuide';
+import { Coach } from './tutorials/Coach';
+import { TutorialsDialog } from './tutorials/TutorialList';
 import { Tour, useFirstRunTour } from './help/Tour';
 import { checkForUpdatesQuietly } from './help/updates';
 import { frozenView } from './audio/freeze';
@@ -139,6 +141,7 @@ export function App() {
       {dialog === 'userGuide' ? <UserGuide /> : null}
       {dialog === 'compose' ? <ComposeDialog /> : null}
       {dialog === 'transcribe' ? <TranscribeDialog /> : null}
+      {dialog === 'tutorials' ? <TutorialsDialog /> : null}
       <ExportProgress />
       <AskDialogHost />
       {view === 'studio' || view === 'lesson' ? <MusicalTypingWindow /> : null}
@@ -148,6 +151,7 @@ export function App() {
       <Toasts />
       <TransportAnnouncer />
       <Tour />
+      <Coach />
       <ContextMenuHost />
     </div>
   );

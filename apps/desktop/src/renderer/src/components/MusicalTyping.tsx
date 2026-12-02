@@ -49,7 +49,7 @@ export function MusicalTypingWindow() {
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
-      const inside = (e.target as HTMLElement | null)?.closest?.('[data-testid="musical-typing"]');
+      const inside = (e.target as HTMLElement | null)?.closest?.('[data-testid="musical-typing"], [data-keep-typing]');
       if (!inside && useMusicalTyping.getState().focused) useMusicalTyping.setState({ focused: false });
     };
     window.addEventListener('pointerdown', onDown, true);

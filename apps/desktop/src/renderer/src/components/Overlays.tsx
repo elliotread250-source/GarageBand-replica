@@ -61,7 +61,7 @@ export function Toasts() {
   const dismiss = useUi((s) => s.dismissToast);
   if (toasts.length === 0) return null;
   return (
-    <div className={styles.toasts} role="region" aria-label="Notifications">
+    <div className={styles.toasts} role="region" aria-label="Notifications" data-testid="toasts">
       {toasts.map((toast) => (
         <div
           key={toast.id}

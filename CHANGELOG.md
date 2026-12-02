@@ -10,9 +10,29 @@ All notable changes to GarageBand Replica are recorded here. Versions follow sem
   as note names) and the composer writes it as a full arrangement with a drummer, chords, bass, melody, pads
   and sections. Try Another, add to the open project, or build it around a melody you played. Runs on the
   computer, free and offline.
+- Tutorials (Help > Tutorials, and in the Project Chooser): seven hands-on lessons for the studio (Play the
+  Piano, Choose Your Sound, Record Your Playing, Edit Notes in the Piano Roll, Make a Song with the Composer,
+  Drums and Loops, Mix and Share). A coach rings the control to use and moves on when you have done each step;
+  Show Me does a step for you.
 - Turn a Recording into Instruments: choose an MP3 (or WAV, M4A, FLAC, OGG) and the app finds its tempo, key,
   chords, bass, tune and drum pattern, then rebuilds the song with its own instruments as a band, electronic
   set, orchestra or solo piano, with the original kept on a muted track for comparison.
+- Movies: import or drop an MP4 (or MOV, M4V, WebM) and its frames run along the movie track at the top,
+  with a movie window you can drag and resize.
+
+### Changed
+
+- The Piano Roll's keyboard looks and plays like a real piano: click or drag across it to play, and the keys
+  light up while you play from anywhere (Musical Typing, the on-screen piano or a MIDI keyboard).
+- Dragging the playhead along the ruler moves it smoothly to exactly where you point instead of jumping to
+  the grid.
+- The recording colour is a softer, see-through red.
+
+### Fixed
+
+- Keys and Space keep working after clicking a button.
+- Track volume sliders now move with the arrow keys (1 dB a press, 6 dB with Page Up and Page Down) instead of
+  the arrows selecting tracks and regions.
 
 ## 1.0.0 (2026-12-02)
 

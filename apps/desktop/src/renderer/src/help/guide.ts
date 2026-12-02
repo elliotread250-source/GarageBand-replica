@@ -31,6 +31,16 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: 'tutorials',
+    title: 'Tutorials',
+    paragraphs: [
+      'Help > Tutorials (also in the Project Chooser) teaches the studio hands-on. Pick one and a small coach appears in a corner: it explains one step, rings the button, window or key you need in yellow, and moves on by itself as soon as you have done it. Back goes to the previous step, Skip Step moves on without doing it, Show Me does the step for you, and the minus button makes the coach smaller.',
+      'Play the Piano turns your computer keyboard into a piano: middle C, the scale, black keys, the C, F and G chords, octaves, loudness, Twinkle, Twinkle, Little Star and the on-screen piano. It listens to what you actually play (and shows the notes it heard), so it works the same with a USB or MIDI keyboard.',
+      'Choose Your Sound covers the Library and Smart Controls. Record Your Playing covers the count-in, recording, listening back, Undo and Quantize. Edit Notes in the Piano Roll covers selecting, moving, lengthening, drawing and deleting notes, Time Quantize and the Score. Make a Song with the Composer, Drums and Loops, and Mix and Share (volume, pan, mute and solo, exporting an MP3) cover the rest.',
+      'A tutorial uses the project you have open. If none is open it makes an unsaved one with a grand piano (or a short composed song for Mix and Share). Finished tutorials get a Done tick in the list. For full piano and guitar lessons with a teacher, see Learn to Play in the Project Chooser.',
+    ],
+  },
+  {
     id: 'compose',
     title: 'Compose a Song',
     paragraphs: [

@@ -308,3 +308,16 @@ Every question therefore takes its default, applied with judgment as recorded he
   It runs in a Web Worker so the window stays responsive, a three-minute song takes a few seconds, and it is
   free, offline and private. The result is honest about its limits: one tune line, main triads, no source
   separation. The original file is kept on a muted track lined up to bar 1 so the user can compare.
+- Interactive tutorials (after 1.0.0). Seven hands-on tutorials run inside the studio instead of as videos or a
+  separate mode: a coach panel explains one step at a time, rings the control in question, and advances only
+  when the app sees the step done (notes and chords from any live source, store changes, undo labels, an
+  export finishing). That teaches the real controls, works with a MIDI keyboard as well as Musical Typing, and
+  needs no extra assets. Show Me performs a step for anyone stuck; Skip Step never blocks. The coach sits
+  above dialogs (so Show Me works while one is open) and picks the screen corner that covers least of the
+  ringed control, toasts and the open dialog's controls. Completion ticks are kept in browser storage, not in
+  settings, because losing them costs nothing. Tutorials that point at editors close Musical Typing first, and
+  steps that ask for single-letter shortcuts (E, Y, O) hand the keyboard back from Musical Typing, which
+  otherwise plays those letters as notes.
+- Track volume sliders take arrow keys in decibels (1 dB, Shift 0.1 dB, Page keys 6 dB) and keep them from
+  the app's arrow-key shortcuts. Found by the Mix tutorial's test: arrow keys used to select tracks and
+  regions instead, and the slider's 0.001 step was too fine to change the level anyway.

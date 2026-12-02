@@ -83,6 +83,13 @@ export function isTextTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLSelectElement;
 }
 
+const SLIDER_KEYS = new Set(['Left', 'Right', 'Up', 'Down', 'Home', 'End', 'PageUp', 'PageDown']);
+
+/** Arrow, Home, End and Page keys move a focused slider (track volume, Smart Controls) instead of running commands. */
+export function isSliderKey(chord: string, target: EventTarget | null): boolean {
+  return SLIDER_KEYS.has(chord) && target instanceof HTMLElement && target.matches('input[type="range"], [role="slider"]');
+}
+
 /** Chords that must keep their native meaning inside text fields. */
 const TEXT_EDITING = new Set(['Ctrl+A', 'Ctrl+C', 'Ctrl+V', 'Ctrl+X', 'Ctrl+Z', 'Ctrl+Y', 'Ctrl+Shift+Z', 'Ctrl+Left', 'Ctrl+Right', 'Ctrl+Backspace']);
 

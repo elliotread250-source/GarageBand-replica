@@ -2,6 +2,19 @@
 
 ## Hand-off note (read this first when resuming)
 
+- After 1.0.0 (unreleased, on the working branch): Compose a Song (a rule-based composer in
+  `packages/content/src/compose`, UI in `apps/desktop/src/renderer/src/compose`), Turn a Recording into
+  Instruments (transcription in `packages/engine/src/transcribe.ts`, run in a worker from
+  `renderer/src/transcribe`), seven hands-on Tutorials with a coach that advances when each step is done
+  (`renderer/src/tutorials`: `content.ts` holds the steps and their checks, `engine.ts` watches notes, stores
+  and edits), MP4 movies with a filmstrip and movie window, a Piano Roll keyboard that plays like a piano, a
+  softer recording red and free playhead dragging. All of it runs offline and is covered by unit and UI tests.
+- CI is blocked by the owner's GitHub account, not the code: since 2026-12-02 every Actions job ends at once
+  with "The job was not started because your account is locked due to a billing issue". This repository is
+  public, so its minutes cost nothing; the lock comes from other usage on the account and is cleared at
+  github.com/settings/billing. Until then no new installer is built, and the README's nightly.link download
+  serves the last green build (892e419, before Compose a Song). Test locally instead: `pnpm test`, then
+  `pnpm -s build` and `xvfb-run -a npx playwright test --trace off` in `apps/desktop`.
 - Finished: Phases 0 to 11 and version 1.0.0. Phases 4 to 10 brought audio tracks, effects and amps, every
   instrument engine and the 591-patch library, the Drummer, 3,359 loops, automation and global tracks,
   sharing in every format, the Score editor and Learn to Play (27 lessons with scoring). Phase 11 added Track

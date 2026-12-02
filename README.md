@@ -2,7 +2,10 @@
 
 A desktop music-production studio for Windows 11 that follows the workflow and feature set of GarageBand for
 Mac: tracks, regions, software instruments, audio recording, a virtual drummer, loops, Smart Controls, amps
-and pedals, automation, a score editor and lessons.
+and pedals, automation, a score editor and lessons. Beyond GarageBand it can compose a whole song from a
+sentence ("a sad piano ballad in A minor with strings"), rebuild an MP3 with its own instruments, and walk you
+through the studio in hands-on tutorials (Help > Tutorials). All of that runs on your computer, offline and
+free.
 
 > GarageBand Replica is an independent, unofficial project. It is not affiliated with, endorsed by or
 > sponsored by Apple Inc. GarageBand is a trademark of Apple Inc.

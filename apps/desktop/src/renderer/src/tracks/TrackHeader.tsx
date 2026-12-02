@@ -124,6 +124,19 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
                 set(t('undo.volume'), { volumeDb: db }, `vol:${track.id}`);
                 touchWrite(track.id, 'volume', db);
               }}
+              onKeyDown={(e) => {
+                // Keyboard steps in decibels: the 0.001 slider step is far finer than an ear can tell.
+                const now = track.volumeDb <= -95.9 ? -60 : track.volumeDb;
+                const steps: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 6, PageDown: -6 };
+                let db: number | null = null;
+                if (e.key in steps) db = Math.max(-96, Math.min(6, Math.round((now + steps[e.key]! * (e.shiftKey ? 0.1 : 1)) * 10) / 10));
+                else if (e.key === 'Home') db = -96;
+                else if (e.key === 'End') db = 6;
+                if (db === null) return;
+                e.preventDefault();
+                set(t('undo.volume'), { volumeDb: db }, `vol:${track.id}`);
+                touchWrite(track.id, 'volume', db);
+              }}
               onPointerUp={endGesture}
               onKeyUp={endGesture}
               onDoubleClick={() => set(t('undo.volume'), { volumeDb: 0 })}

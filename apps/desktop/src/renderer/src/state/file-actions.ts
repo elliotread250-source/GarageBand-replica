@@ -1,7 +1,8 @@
 import { setUpDrummerTrack } from '../drummer/actions';
 import { DEFAULT_INSTRUMENT_PATCH, TEMPLATE_PATCHES, applySmart, findPatch } from '@gbr/content';
-import { InvalidProjectError, NewerVersionError, type Project, addTrack, createProject, parseProject, recordingSettings, serializeProject } from '@gbr/model';
+import { InvalidProjectError, NewerVersionError, type Project, type Track, addTrack, createProject, parseProject, recordingSettings, serializeProject } from '@gbr/model';
 import { keyLabel } from '@gbr/shared';
+import type { Draft } from 'immer';
 import { liveAllNotesOff } from '../audio/live-notes';
 import { t } from '../i18n';
 import { ask } from './dialogs';
@@ -82,6 +83,23 @@ export interface NewProjectRequest {
   timeSignature: { numerator: number; denominator: number };
 }
 
+/** Adds a track that plays a Library patch, as the templates do. Null if the patch does not exist. */
+export function addPatchTrack(doc: Project | Draft<Project>, id: string, index?: number): Track | null {
+  const def = findPatch(id);
+  if (!def) return null;
+  const applied = applySmart(def);
+  const audio = def.trackType === 'audio';
+  const track = addTrack(doc as Project, audio ? 'audio' : 'instrument', { patch: applied.patch, name: def.name, index });
+  if (applied.reverbSend !== undefined) track.reverbSend = applied.reverbSend;
+  if (applied.echoSend !== undefined) track.echoSend = applied.echoSend;
+  if (audio) {
+    // Ready to play through: monitoring on, and the guitar patches' input gate.
+    track.monitor = true;
+    if (def.inputGate !== undefined) track.recording = { ...recordingSettings(track), gate: true, gateDb: def.inputGate };
+  }
+  return track;
+}
+
 export async function newProject(req: NewProjectRequest): Promise<boolean> {
   if (!(await confirmDiscard())) return false;
   const doc = createProject({ tempo: req.tempo, key: req.key, timeSignature: req.timeSignature, appVersion });
@@ -93,18 +111,7 @@ export async function newProject(req: NewProjectRequest): Promise<boolean> {
       setUpDrummerTrack(doc, track, id.slice('drummer:'.length));
       continue;
     }
-    const def = findPatch(id);
-    if (!def) continue;
-    const applied = applySmart(def);
-    const audio = def.trackType === 'audio';
-    const track = addTrack(doc, audio ? 'audio' : 'instrument', { patch: applied.patch, name: def.name });
-    if (applied.reverbSend !== undefined) track.reverbSend = applied.reverbSend;
-    if (applied.echoSend !== undefined) track.echoSend = applied.echoSend;
-    if (audio) {
-      // Ready to play through: monitoring on, and the guitar patches' input gate.
-      track.monitor = true;
-      if (def.inputGate !== undefined) track.recording = { ...recordingSettings(track), gate: true, gateDb: def.inputGate };
-    }
+    addPatchTrack(doc, id);
   }
   if (doc.tracks[0]) doc.ui.selectedTrackId = doc.tracks[0].id;
   adopt(doc, null);
