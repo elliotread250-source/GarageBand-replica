@@ -10,6 +10,36 @@
       "path": "apps/desktop/build/icon.png",
       "licence": "Original",
       "description": "App icon, rendered by tools/make-icon.mjs"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/chooser.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/editor.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/export.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/lesson.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/loops.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/main.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
     }
   ],
   "downloaded": [
