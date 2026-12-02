@@ -118,5 +118,33 @@ Every question therefore takes its default, applied with judgment as recorded he
 - Audio Join. Contiguous, unprocessed pieces of one file merge into one region; any other combination is
   rendered (gain, fades, reverse, stretch and pitch included, effects not) into a new file after the
   confirmation "A new audio file will be created."
-- Voice, guitar and bass patches for audio tracks need the effects, amps and pedals of Phase 5, so the Library
-  shows a note for audio tracks until then; recording and editing audio do not depend on them.
+- Voice, guitar and bass patches for audio tracks arrived with the effects of Phase 5 (see below).
+- Pedalboard. Each pedal runs one of the built-in effects (with fixed settings for its character) inside a
+  single Pedalboard effect that stores up to 20 slots as plain parameters, so presets, undo, automation and
+  Compare need nothing special. A Splitter starts Bus B (copy, or split by frequency at the crossover) and a
+  Mixer ends it; without a Mixer the buses are summed at the end. The spec's headline says 36 pedals but its
+  list names 39 (Mixer and Splitter included); all 39 are built.
+- Pedalboard macros. Eight macros map a MIDI controller number to one pedal control; Macro 1 listens to CC 11
+  (expression pedal), the others to CC 21 to 27. A mapped control shows and sets the macro's value. Live MIDI
+  reaches the selected audio track only when its patch has a Pedalboard, so playing a keyboard never sends
+  notes to an audio track.
+- Audio-track patches are chains of built-in effects. Their Smart Controls are generated from the chain (amp
+  knobs, pedal stomp switches, EQ, compression, drive and so on, at most ten, then the Echo and Reverb sends), so
+  every knob drives a parameter that really exists. Default knob positions are worked out from the designed
+  settings, which keeps a freshly loaded patch exactly as designed (this also corrected the master patches,
+  whose knobs used to reset their EQ to flat). Guitar and bass patches turn the track's input noise gate on at
+  -60 dB. Imported files and old projects keep the dry "No Effects" patch.
+- Amp patch levels. A DI guitar varies a lot in level, so amp patches are trimmed with the amp's Output to about
+  -18 dB RMS (peaks under -6 dBFS) on a fixed DI-like test signal; the trims live in `audio-levels.json`,
+  recalibrated by the content test with CALIBRATE=1, like the instrument patch levels.
+- Input monitoring is heard only on the selected or record-enabled track. Several tracks may monitor the same
+  input (the Amp Collection template has 14), and hearing all of them at once would make the template useless.
+- Performance budget. The engine renders every track on one audio thread (AudioWorklet nodes of one context
+  share a thread), so the 4-core budget of spec 1.2 really means one core. The benchmark renders the spec's
+  32-track case; typical mixes must fit in one core and are gated in the test, while 16 guitar rigs and a
+  convolution-heavy stress case are reported. On this sandbox's slow vCPU guitar rigs need about 1.1 cores, so
+  Phase 11 will move the hottest loops (cabinet convolution, oversampling) to WebAssembly SIMD or block-wise
+  processing; CI publishes the numbers from the Windows runner on every push.
+- Amp cabinets use a zero-latency convolver: the first 64 taps run directly, the remaining 448 as partitioned
+  FFT convolution once per 64 samples. It equals the direct FIR sample for sample at a third of the cost, so
+  monitoring through an amp adds no latency.

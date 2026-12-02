@@ -2,16 +2,18 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 to 3 (version 0.1.0, built, tested and install-smoke-tested on Windows by CI). Phase 3 added MIDI recording (count-in, punch-in, cycle takes or
-  merge, Capture Last Performance), the Piano Roll with region inspector and controller lanes, the SF2 sampler
-  (E1) with the MIT-licensed FluidR3 General MIDI SoundFont, the Library pane (109 curated patches plus the
-  General MIDI bank, user patches, Compare), Smart Controls with plug-in slots, the Keyboard Collection template
-  and Share > Export Song to Disk (WAV, AIFF, MP3).
+- Finished: Phases 0 to 5. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
+  Windows by CI. Phase 4 added audio tracks, recording, the Audio Editor, Tuner and time-stretch. Phase 5 added
+  51 effects with editors and presets, plug-in delay compensation, the EQ view and Master tab, Amp Designer,
+  Bass Amp Designer, the Pedalboard (39 pedals, A/B router, macros), 113 audio-track patches, 16 master
+  patches, the Amp Collection template and a 32-track performance benchmark.
 - Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items, the
-  four other non-empty templates and Drummer follow their phases.
-- Next three steps: (1) Phase 5: every effect of section 16.2 with editors and presets, the master track's
-  inserts, EQ view, plug-in delay compensation. (2) Amp Designer and Bass Amp Designer. (3) Pedalboard, then
-  the audio-track patch categories of section 16.4 (Voice, guitar and bass patches) in the Library.
+  Voice, Hip Hop, Electronic and Songwriter templates and Drummer follow their phases. Performance: typical
+  32-track sessions fit in one core even on this sandbox's slow vCPU; 16 guitar rigs need about 1.1 cores here
+  (see "What Phase 5 verified"), so more engine speed work is planned for Phase 11.
+- Next three steps: (1) Phase 6: the dedicated instrument engines of section 12 (E2..E14), starting with the
+  electric piano, organ and drum-machine engines. (2) The full instrument patch library of section 13 on those
+  engines, with audition gates. (3) The arpeggiator and remaining Smart Controls faces.
 - Release v0.1.0 is blocked on one owner action. The Release workflow (run 46787026992, commit e15df72)
   passed every step on Windows, but GitHub refused the final "create release" call with
   "HTTP 403: Resource not accessible by integration", although the job token had `contents: write` and the
@@ -20,6 +22,10 @@
   save, then re-run that failed Release run (Actions > Release > Re-run failed jobs). It tags v0.1.0 on
   e15df72 and publishes the installer. Until then the 0.1.0 installer is the `installer` artifact of CI run
   46785626285 (commit 22e1636, kept until 2026-12-09); README > Install has a command for it.
+- Phase 5 notes: pedals reuse the effects' own DSP inside one Pedalboard effect; live MIDI reaches the
+  selected audio track when it has a Pedalboard, so an expression pedal (CC 11) drives Macro 1. Monitoring
+  sounds only on the selected or record-enabled track. Amp patch levels come from `audio-levels.json`
+  (regenerate with `CALIBRATE=1 npx vitest run packages/content/src/patches/audio.test.ts -t calibrates`).
 - Phase 4 done: audio regions, project media folders, audio and MIDI import, live input (record level, ALC,
   gate, monitoring, feedback protection), audio recording with takes and latency compensation, latency
   calibration, Audio Editor, Tuner, time-stretch and pitch (Follow Tempo, flex, audio quantize, Transpose,
@@ -39,7 +45,7 @@
 | 2 | Document model and tracks area | Done (global tracks deferred to Phase 9 as the spec's phase list places them) |
 | 3 | MIDI recording, Piano Roll, Library, Smart Controls, sampler, first 80 patches, export (v0.1.0) | Done (v0.1.0) |
 | 4 | Audio tracks, recording, Audio Editor, tuner, time-stretch and pitch | Done |
-| 5 | Effects, Amp Designer, Bass Amp Designer, Pedalboard | Not started |
+| 5 | Effects, Amp Designer, Bass Amp Designer, Pedalboard | Done |
 | 6 | All instrument engines and the full patch library | Not started |
 | 7 | Drummer | Not started |
 | 8 | Loops and the Loop Factory | Not started |
@@ -47,6 +53,44 @@
 | 10 | Score, Learn to Play, sharing | Not started |
 | 11 | Polish, acceptance checklist, v1.0.0 | Not started |
 | 12 | VST3 hosting (optional) | Skipped by decision |
+
+## What Phase 5 verified
+
+- Every effect (engine tests, 51 of them from Channel EQ to Pedalboard): silence in gives silence out; four
+  random settings with loud noise stay finite and bounded; reset clears all state; every factory preset names
+  real parameters; latency is a whole number of samples. Behaviour: a Channel EQ bell lifts its band by the set
+  amount and its drawn curve matches the measured response; the compressor's gain reduction matches threshold
+  and ratio; the limiter never passes its ceiling and reports its look-ahead; the gate mutes below threshold;
+  tremolo depth and rate; stereo delay times; distortion adds odd harmonics; a 1-bit crusher leaves two levels;
+  the pitch shifter raises a voice an octave after its reported latency; Direction Mixer and Gain; plate and
+  convolution reverbs ring out (partitioned convolution equals direct convolution); a zero-latency cabinet
+  convolver equals a direct FIR sample for sample and switches responses while running.
+- Plug-in delay compensation (engine test): tracks without latency are delayed to line up with a track that
+  has it, the click too, and exports drop the delay.
+- Amp Designer: more gain means more harmonics, the cabinet rolls off the top, idle is silent.
+  Pedalboard: pedals run in order, the footswitch bypasses, a Splitter/Mixer pair mixes a parallel bus, and a
+  MIDI controller moves a pedal control through a macro.
+- Audio-track patches (content tests): every category of section 16.4 is present (Voice 24 with No Effects, Acoustic Guitar 8,
+  Clean 12, Crunch 12, Distorted 14, Experimental 8 guitar, Clean 6, Crunch 5, Experimental 4 bass, Drums and
+  Percussion 10, Studio Instruments 10); each chain uses only real effects and parameters; every Smart Control
+  drives a real parameter; default knob positions reproduce the designed settings exactly; one second of a
+  DI-like test signal through every chain stays finite and audible, and amp patches sit at about -18 dB RMS.
+  Pedal and impulse-response names in the content match the engine's.
+- UI tests: the Master tab loads master patches and edits master plug-ins, volume and the shared Echo; the EQ
+  view adds a Channel EQ, drags a band, toggles bands and loads presets; Amp Designer rig presets, gear menus
+  and mic placement; the Pedalboard browser filter, double-click add, footswitch, router bus switching,
+  drag-to-reorder, Delete and macro mapping; Window > Show Pedalboard; every plug-in category in the menu with
+  presets, Save, Compare and typed values; new microphone tracks load Natural Vocal and guitar tracks Clean
+  Combo with the input gate on at -60 dB; the Library browses and searches audio patches and loading Arena Lead
+  shows amp knobs and a stomp switch in Smart Controls; the Amp Collection template makes 14 monitored guitar
+  and bass tracks with different amps.
+- Performance (`BENCH=1 npx vitest run packages/engine/src/bench.test.ts`; 16 instrument tracks with 4-note
+  chords, half sampled, plus 16 audio tracks, every track with 4 effects, master chain on; one core of this
+  sandbox's 2.3 GHz Xeon vCPU, roughly half a current desktop core): dry audio tracks 44 %, vocal chains 62 %,
+  guitar rigs (Pedalboard, Amp Designer, compressor, EQ) 111 %, a stress case with 16 convolution reverbs,
+  high-gain amps and pitch correction as inserts 613 %. CI prints the same report from the Windows runner in
+  the job summary. Fixes found by the bench: amp cabinets moved from a 512-tap direct FIR to a zero-latency
+  partitioned convolver; the bass amp no longer looks up parameters by name per sample.
 
 ## What Phase 4 verified
 
@@ -180,13 +224,13 @@
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Everything after Phase 4. In the current build that means: the dedicated instrument engines (patches use the
-General MIDI SoundFont or the analog synth until Phase 6), effects other than echo and reverb (the plug-in slots
-list them disabled), Amp and Bass Amp Designer, Pedalboard and the audio-track patches in the Library (Phase 5),
-Drummer, loops and the Loop Browser content, automation and global tracks, Score, lessons, and the Share items
-other than Export Song to Disk. In the Export dialog AAC, FLAC and Ogg are disabled until Phase 10. Five template
-tiles (Amp Collection, Voice, Hip Hop, Electronic, Songwriter) stay disabled until their content exists. Track
-Colour, Change Icon, Freeze and the Groove column show "Not available yet".
+Everything after Phase 5. In the current build that means: the dedicated instrument engines (patches use the
+General MIDI SoundFont or the analog synth until Phase 6), the arpeggiator, Drummer, loops and the Loop Browser
+content, automation and global tracks, Score, lessons, and the Share items other than Export Song to Disk. In
+the Export dialog AAC, FLAC and Ogg are disabled until Phase 10. Four template tiles (Voice, Hip Hop,
+Electronic, Songwriter) stay disabled until Drummer and their content exist. Track Colour, Change Icon, Freeze
+and the Groove column show "Not available yet". Vocoder Vocal uses the Vocal Transformer's robot voice with an
+ensemble rather than a carrier-driven vocoder (no vocoder effect is listed in section 16.2).
 
 ## Needs checking on a real Windows 11 PC
 
@@ -208,7 +252,13 @@ no Windows desktop.
 - [ ] USB and Bluetooth MIDI keyboards: notes, velocity, sustain pedal, pitch bend, modulation, hot-plug, and
       the MIDI activity dot in the LCD.
 - [ ] Output device switching, unplugging the active output (fallback toast) and plugging in a new one.
-- [ ] Engine CPU on a 4-core machine with 32 tracks (budget check comes with Phase 5 effects).
+- [ ] Engine CPU on a 4-core machine with 32 tracks: the CI job summary shows the benchmark on the Windows
+      runner; still to check by ear with a real 256-frame device buffer (no dropouts, CPU meter in the LCD).
+- [ ] A guitar through a Hi-Z interface into Clean Combo and Arena Lead: monitoring latency feels playable,
+      the -60 dB input gate removes hum between notes, Tuner and amp together.
+- [ ] An expression pedal (CC 11) on a USB MIDI controller moves the Classic Wah treadle in "Wah Clean" and
+      the Whammer in "Pitch Whammy Dive".
+- [ ] Amp Collection: switching tracks switches the amp heard, with no doubling.
 - [ ] Recording from a USB MIDI keyboard lands notes where they were played (latency offset) and the sustain
       pedal is captured.
 - [ ] Export: the Windows save dialog opens in the project's Bounces folder (or Music), the taskbar button shows
@@ -271,12 +321,12 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [ ] Every patch in section 13 loads, sounds, passes audition gates
 - [x] GM bank
 - [ ] Arpeggiator
-- [ ] Every effect in 16.2 with editor and presets
-- [ ] 25 amps, 25 cabinets, 7 mics, placement grid, 5 EQ types, 10 reverbs, tremolo / vibrato
-- [ ] Bass Amp Designer complete
-- [ ] 36 pedals + router
-- [ ] All audio-track and master patches
-- [~] Master Echo / Reverb sends (engine sends and per-track Smart Controls work; the master patch editor is Phase 5)
+- [x] Every effect in 16.2 with editor and presets
+- [x] 25 amps, 25 cabinets, 7 mics, placement grid, 5 EQ types, 10 reverbs, tremolo / vibrato
+- [x] Bass Amp Designer complete
+- [x] 36 pedals + router (39, as the spec's own list has)
+- [x] All audio-track and master patches
+- [x] Master Echo / Reverb sends
 
 ### Drummer and loops
 - [ ] 31 drummers × 8 presets, deterministic generation, section-aware fills

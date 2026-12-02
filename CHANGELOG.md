@@ -19,6 +19,26 @@ All notable changes to GarageBand Replica are recorded here. Versions follow sem
   Quantize, Follow Tempo & Pitch; Pitch Correction, Limit to Key and Flex (markers on transients).
 - Tuner window (±1 cent, A4 415-466 Hz, optional output mute).
 - Join for audio regions (contiguous pieces merge; anything else is bounced to a new file).
+- Effects: 51 plug-ins in twelve categories (EQ, dynamics, modulation, delay, distortion, filter, pitch,
+  reverb, imaging, specialized, utility, amps and pedals), each with an editor window, factory presets, user
+  presets, Compare and typed values; plug-in delay compensation for every track and the click.
+- Smart Controls Track and Master tabs, EQ view with a live analyzer, master inserts, 16 master patches, Master
+  Echo and Master Reverb editors.
+- Amp Designer (25 amps, 25 cabinets, 7 microphones with a placement grid, 5 EQ types, 10 reverbs, tremolo and
+  vibrato, 43 rig presets) and Bass Amp Designer (4 models, 8 cabinets, compressor, graphic or parametric EQ,
+  amp/DI/blend, 21 presets).
+- Pedalboard: 39 pedals with a browser, a Bus A/B router with Splitter and Mixer, treadles with mouse-wheel
+  control, footswitches, 8 macros for MIDI controllers (expression pedal on Macro 1), 42 presets.
+- Library for audio tracks: 113 patches (Voice, Acoustic Guitar, electric guitar and bass categories, Drums and
+  Percussion, Studio Instruments) with Smart Controls built from each chain. New microphone tracks start with
+  Natural Vocal; guitar or bass tracks with Clean Combo and the input gate on.
+- Window > Show Amp Designer and Show Pedalboard.
+- Amp Collection template.
+
+### Changed
+
+- Input monitoring sounds only on the selected or record-enabled track, so several tracks can share an input.
+- Faster amp cabinets (zero-latency partitioned convolution) and bass amp.
 
 ## 0.1.0 (2026-12-02)
 
