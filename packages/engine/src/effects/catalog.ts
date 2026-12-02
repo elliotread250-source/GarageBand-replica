@@ -16,8 +16,10 @@ import { CorrelationMeter, Gain, LevelMeter, TestOscillator } from './utility';
 import { EFFECT_PRESETS } from './presets';
 import { AmpDesigner, BassAmpDesigner } from './amp';
 import { AMP_PRESETS, BASS_AMP_PRESETS } from './amp-presets';
+import { PEDALBOARD_PRESETS, pedalboardInfo } from './pedalboard';
 
 EFFECT_PRESETS['amp-designer'] = AMP_PRESETS;
+EFFECT_PRESETS.pedalboard = PEDALBOARD_PRESETS;
 EFFECT_PRESETS['bass-amp-designer'] = BASS_AMP_PRESETS;
 
 export const EFFECT_CATEGORIES = ['Amps and Pedals', 'Delay', 'Distortion', 'Dynamics', 'EQ', 'Filter', 'Imaging', 'Modulation', 'Pitch', 'Reverb', 'Specialized', 'Utility'] as const;
@@ -93,6 +95,10 @@ export const EFFECT_CATALOG: EffectInfo[] = [
   e('level-meter', 'Level Meter', 'Utility', () => new LevelMeter()),
   e('correlation-meter', 'Correlation Meter', 'Utility', () => new CorrelationMeter()),
 ];
+
+// The Pedalboard builds its pedals from the other effects.
+const byType = (typeId: string, sr: number): Effect | null => EFFECT_CATALOG.find((x) => x.typeId === typeId)?.create(sr) ?? null;
+EFFECT_CATALOG.splice(2, 0, pedalboardInfo(byType));
 
 export function effectInfo(typeId: string): EffectInfo | undefined {
   return EFFECT_CATALOG.find((x) => x.typeId === typeId) ?? extraInfo.get(typeId);

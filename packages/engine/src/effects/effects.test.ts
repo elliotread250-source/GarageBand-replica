@@ -244,3 +244,18 @@ describe('Amp Designer', () => {
     expect(hf(edge)).toBeLessThan(hf(ir));
   });
 });
+
+describe('Pedalboard', () => {
+  it('runs its pedals in order, bypasses with the footswitch, and mixes a parallel bus', async () => {
+    const { pedalboardState } = await import('./pedalboard');
+    const fx = make('pedalboard', pedalboardState([['Clean Boost', [0.5]]]));
+    // Clean Boost at half is +12 dB.
+    expect(db(peak(run(fx, sine(440, 0.2, 0.1)).l, SR / 10) / 0.1)).toBeCloseTo(12, 0);
+    const off = make('pedalboard', pedalboardState([['Clean Boost', [0.5], false]]));
+    expect(db(peak(run(off, sine(440, 0.2, 0.1)).l, SR / 10) / 0.1)).toBeCloseTo(0, 1);
+    // Splitter, a boost on bus B, mixer at A 1, B 1: dry plus boosted.
+    const par = make('pedalboard', pedalboardState([['Splitter', [0, 0.4]], ['Clean Boost', [0.25], true, 1], ['Mixer', [1, 1, 0.5, 0]]]));
+    const level = peak(run(par, sine(440, 0.2, 0.1)).l, SR / 10);
+    expect(db(level / 0.1)).toBeCloseTo(db(1 + 2), 0);
+  });
+});
