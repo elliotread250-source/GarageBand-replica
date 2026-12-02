@@ -124,7 +124,7 @@ class Env {
   }
 }
 
-class SamplerVoice {
+export class SamplerVoice {
   active = false;
   note = -1;
   held = false;
@@ -172,8 +172,8 @@ class SamplerVoice {
 }
 
 export class Sampler extends ParamStore implements Instrument {
-  readonly typeId = 'sampler';
-  private readonly voices: SamplerVoice[] = [];
+  readonly typeId: string = 'sampler';
+  protected readonly voices: SamplerVoice[] = [];
   private readonly matches: SfRegion[] = [];
   private stamp = 1;
   private bend = 0;
@@ -186,8 +186,8 @@ export class Sampler extends ParamStore implements Instrument {
   private readonly sostenutoNotes = new Uint8Array(128);
   private counter = 0;
 
-  constructor(private readonly sampleRate = 44100) {
-    super(SAMPLER_PARAMS);
+  constructor(protected readonly sampleRate = 44100, extraParams: readonly ParamSpec[] = []) {
+    super([...SAMPLER_PARAMS, ...extraParams]);
     for (let i = 0; i < MAX_VOICES; i++) this.voices.push(new SamplerVoice());
   }
 
@@ -196,13 +196,27 @@ export class Sampler extends ParamStore implements Instrument {
     return getSoundFont(SOUNDFONT_IDS[this.values[P.font]! | 0] ?? 'gm') !== undefined;
   }
 
+  /** Which preset a note plays (the drum kit picks a kit per piece). */
+  protected presetFor(_note: number): [bank: number, program: number] {
+    return [this.values[P.bank]! | 0, this.values[P.program]! | 0];
+  }
+
+  /** The key a note plays (the drum kit turns a closed hi-hat into a half-open one by CC 4). */
+  protected mapNote(note: number): number {
+    return note;
+  }
+
+  /** Last word on a voice before it starts (per-piece level, tuning, decay and pan in the drum kit). */
+  protected adjustVoice(_voice: SamplerVoice, _note: number, _velocity: number): void {}
+
   noteOn(note: number, velocity: number): void {
     const font = getSoundFont(SOUNDFONT_IDS[this.values[P.font]! | 0] ?? 'gm');
     if (!font) return;
-    const preset = findPreset(font, this.values[P.bank]! | 0, this.values[P.program]! | 0);
+    const [bank, program] = this.presetFor(note);
+    const preset = findPreset(font, bank, program) ?? findPreset(font, this.values[P.bank]! | 0, this.values[P.program]! | 0);
     if (!preset) return;
     const vel = Math.max(1, Math.min(127, Math.round(velocity * 127)));
-    const key = note + (this.values[P.transpose]! | 0);
+    const key = this.mapNote(note) + (this.values[P.transpose]! | 0);
     if (key < 0 || key > 127) return;
     this.keyDown[note] = 1;
     const n = matchRegions(preset, key, vel, this.matches);
@@ -309,6 +323,7 @@ export class Sampler extends ParamStore implements Instrument {
     mod.start();
     v.z1 = v.z2 = 0;
     v.amp = 0;
+    this.adjustVoice(v, note, vel / 127);
     this.control(v);
   }
 
