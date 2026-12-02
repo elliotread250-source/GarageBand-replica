@@ -1,3 +1,4 @@
+import type { Arpeggiator } from './arp';
 import { BLOCK_SIZE, EV } from '@gbr/shared';
 import type { AudioPlayer } from './audio-player';
 import { DelayLine } from './dsp/delay-line';
@@ -57,6 +58,9 @@ export class TrackStrip {
   private first = true;
   /** Events for the current block. */
   private readonly blockEvents = new Int32Array(MAX_BLOCK_EVENTS * FIELDS);
+  /** The arpeggiator in front of the instrument (E14), and the events it plays. */
+  arp: Arpeggiator | null = null;
+  private readonly arpEvents = new Int32Array(MAX_BLOCK_EVENTS * FIELDS);
   private blockEventCount = 0;
   /** Scheduled notes currently held, so stop/locate/cycle can release them. */
   private readonly sounding = new Uint8Array(128);
@@ -180,7 +184,12 @@ export class TrackStrip {
    */
   render(frames: number, ctx: ProcessContext): boolean {
     const inst = this.instrument;
-    const count = this.blockEventCount;
+    let count = this.blockEventCount;
+    let events = this.blockEvents;
+    if (inst && this.arp && this.arp.enabled) {
+      count = this.arp.process(this.blockEvents, count, this.arpEvents, frames, ctx);
+      events = this.arpEvents;
+    }
     const audio = this.audio;
     const input = this.input;
     const monitoring = input !== null && input.hasSignal && input.config.monitor;
@@ -191,7 +200,8 @@ export class TrackStrip {
     for (const slot of this.effects) if (!slot.bypass) tail = Math.max(tail, slot.effect.tailSeconds());
     // Audio tracks: controllers still reach the effects (Pedalboard macros), even while silent.
     if (!inst) for (let i = 0; i < count; i++) this.dispatch(this.blockEvents[i * FIELDS + 1]!, this.blockEvents[i * FIELDS + 2]!, this.blockEvents[i * FIELDS + 3]!);
-    const sourceIdle = (!inst || (count === 0 && inst.isIdle())) && !hasAudio;
+    const arpBusy = this.arp !== null && this.arp.enabled && this.arp.busy;
+    const sourceIdle = (!inst || (count === 0 && inst.isIdle() && !arpBusy)) && !hasAudio;
     if (sourceIdle) {
       // Keep rendering until the insert effects have rung out; strips that never sounded skip at once.
       if (this.silentSamples > tail * ctx.sampleRate + 2048 + this.compDelay || (!inst && !this.active)) {
@@ -205,7 +215,7 @@ export class TrackStrip {
     }
 
     if (inst) {
-      const e = this.blockEvents;
+      const e = events;
       let pos = 0;
       for (let i = 0; i < count; i++) {
         const o = i * FIELDS;

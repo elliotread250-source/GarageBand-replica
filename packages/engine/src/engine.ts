@@ -4,6 +4,7 @@ import { Reverb } from './effects/reverb';
 import { SafetyLimiter } from './effects/safety-limiter';
 import { Metronome } from './metronome';
 import { type ClipData, AudioPlayer } from './audio-player';
+import { Arpeggiator } from './arp';
 import { DelayLine } from './dsp/delay-line';
 import type { CaptureRing } from './capture';
 import { type InputConfig, InputStage } from './input';
@@ -40,6 +41,8 @@ export interface TrackConfig {
   audio?: AudioSegment[];
   /** Live audio input, or null for none. */
   input?: InputConfig | null;
+  /** Arpeggiator settings (E14), or null for none. */
+  arp?: ProcessorConfig | null;
 }
 
 /** Structural changes. These allocate, so they are applied between blocks, never inside the render loop. */
@@ -48,6 +51,7 @@ export type EngineMessage =
   | { type: 'setInstrument'; slot: number; instrument: ProcessorConfig | null }
   | { type: 'setEffects'; slot: number; effects: ProcessorConfig[] }
   | { type: 'setEvents'; slot: number; events: Int32Array }
+  | { type: 'setArp'; slot: number; arp: ProcessorConfig | null }
   | { type: 'setTempoMap'; points: TempoPoint[] }
   | { type: 'setTimeSignature'; numerator: number; denominator: number }
   | { type: 'setMasterEffects'; effects: ProcessorConfig[] }
@@ -215,6 +219,7 @@ export class Engine {
           if (c.events) this.assignEvents(strip, c.events);
           if (c.audio) this.assignAudio(strip, c.audio);
           if (c.input !== undefined) this.assignInput(strip, c.input);
+          if (c.arp !== undefined) this.assignArp(strip, c.arp);
           this.tracks[msg.slot] = strip;
         }
         this.rebuildSlots();
@@ -233,6 +238,11 @@ export class Engine {
       case 'setEvents': {
         const strip = this.tracks[msg.slot];
         if (strip) this.assignEvents(strip, msg.events);
+        break;
+      }
+      case 'setArp': {
+        const strip = this.tracks[msg.slot];
+        if (strip) this.assignArp(strip, msg.arp);
         break;
       }
       case 'setTempoMap': {
@@ -472,6 +482,15 @@ export class Engine {
       const strip = this.tracks[s]!;
       if (strip.liveInput) strip.pushEvent(0, kind, d1, d2);
     }
+  }
+
+  private assignArp(strip: TrackStrip, config: ProcessorConfig | null): void {
+    if (!config) {
+      strip.arp = null;
+      return;
+    }
+    strip.arp ??= new Arpeggiator();
+    setState(strip.arp, config.state);
   }
 
   private setParam(slot: number, target: number, index: number, value: number): void {
