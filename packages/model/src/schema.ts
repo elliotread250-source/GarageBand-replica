@@ -156,6 +156,11 @@ export const trackSchema = z.object({
   pitchCorrection: z.object({ amount: z.number().min(0).max(100), limitToKey: z.boolean() }).optional(),
   /** Audio Editor > Track: Enable Flex. */
   flex: z.boolean().optional(),
+  /** Freeze: the track's render in the project's Freeze folder, and a key of what it was rendered from. */
+  freeze: z.object({ fileId: z.string().max(200), key: z.string().max(64) }).optional(),
+  /** Groove Track (spec 6.3): this track sets the groove, or follows the groove track's timing. */
+  grooveMaster: z.boolean().optional(),
+  grooveFollow: z.boolean().optional(),
   /** Drummer tracks: who plays (a drummer id from the content package). */
   drummer: z.string().max(100).optional(),
   /** Smart Controls > Recording Settings (audio tracks). Missing means the defaults. */

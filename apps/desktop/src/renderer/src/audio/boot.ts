@@ -1,3 +1,4 @@
+import { startFreezeWatcher } from './freeze';
 import type { Settings } from '@gbr/shared';
 import { startInputManager } from './inputs';
 import { startMissingMediaWatch } from './relink';
@@ -99,6 +100,7 @@ export async function bootAudio(settings: Settings): Promise<void> {
       ]);
     });
     startEngineSync();
+    startFreezeWatcher();
     startInputManager();
     startMissingMediaWatch();
     navigator.mediaDevices?.addEventListener?.('devicechange', () => void onDeviceChange());

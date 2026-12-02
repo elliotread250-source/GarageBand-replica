@@ -45,6 +45,8 @@ export function referencedMedia(doc: Project): string[] {
     }
   }
   const out = [...files].map((f) => `Audio Files/${f}`);
+  // Freeze renders travel too, so frozen tracks stay frozen after Save As.
+  for (const track of doc.tracks) if (track.freeze) out.push(track.freeze.fileId);
   // The movie travels with the project too.
   if (doc.globals.movie) out.push(`Movie/${doc.globals.movie.fileId}`);
   return out;

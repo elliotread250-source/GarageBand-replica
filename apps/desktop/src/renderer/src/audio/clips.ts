@@ -53,7 +53,7 @@ export function ensureClip(fileId: string): Promise<ClipData | null> {
       const root = mediaRoot();
       try {
         if (!root) throw new Error('The project has no media folder');
-        const wav = decodeWav(await window.gbr.media.read(root, `Audio Files/${fileId}`));
+        const wav = decodeWav(await window.gbr.media.read(root, fileId.startsWith('Freeze/') ? fileId : `Audio Files/${fileId}`));
         const clip: ClipData = { id: fileId, sampleRate: wav.sampleRate, channels: sharedChannels(wav.channels) };
         registerClip(clip);
         return clip;

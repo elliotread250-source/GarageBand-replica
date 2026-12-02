@@ -12,6 +12,8 @@ import { trackContextMenu } from '../commands/install-edit';
 import { t } from '../i18n';
 import { edit, endGesture, useProject, view } from '../state/project';
 import styles from './Tracks.module.css';
+import { TRACK_ICON_CHOICES, paletteCss } from './palette';
+import { setLocked } from '../audio/freeze';
 
 /** Fader position (0..1) <-> dB. 0.8 is 0 dB, the top is +6 dB, the bottom is silence. */
 export { faderToDb, dbToFader };
@@ -74,9 +76,10 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
         showContextMenu(e, trackContextMenu());
       }}
     >
-      <div className={styles.typeStripe} style={{ background: TYPE_COLORS[track.type] }} />
-      <div className={styles.icon} style={{ background: `color-mix(in srgb, ${TYPE_COLORS[track.type]} 35%, #2a2a2c)` }}>
-        <Icon name={TYPE_ICONS[track.type]} size={size === 'small' ? 16 : 22} />
+      {header.groove ? <GrooveCell track={track} /> : null}
+      <div className={styles.typeStripe} style={{ background: track.color !== null ? paletteCss(track.color) : TYPE_COLORS[track.type] }} />
+      <div className={styles.icon} style={{ background: `color-mix(in srgb, ${track.color !== null ? paletteCss(track.color) : TYPE_COLORS[track.type]} 35%, #2a2a2c)` }} data-icon={iconOf(track)} data-frozen={track.locked && track.freeze ? '' : undefined}>
+        <Icon name={iconOf(track)} size={size === 'small' ? 16 : 22} />
       </div>
       <div className={styles.main}>
         <div className={styles.topRow}>
@@ -100,7 +103,7 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
           <HeaderButton label={t('track.solo')} pressed={track.solo} lit="var(--solo)" litFg="#1c1c1e" onClick={() => set(t('undo.solo'), { solo: !track.solo })} icon="headphones" testId="solo" />
           {header.recordEnable ? <HeaderButton label={t('track.recordEnable')} pressed={track.armed} lit="var(--record)" onClick={() => set(t('undo.recordEnable'), { armed: !track.armed })} icon="record" testId="arm" /> : null}
           {header.monitoring && track.type === 'audio' ? <HeaderButton label={t('track.monitoring')} pressed={track.monitor} lit="var(--monitor)" onClick={() => set(t('undo.monitoring'), { monitor: !track.monitor })} icon="monitor" testId="monitor" /> : null}
-          {header.lock ? <HeaderButton label={t('track.lock')} pressed={track.locked} lit="#8e8e93" onClick={() => set(t('undo.lock'), { locked: !track.locked })} icon="lock" testId="lock" /> : null}
+          {header.lock ? <HeaderButton label={t('track.lock')} pressed={track.locked} lit="#8e8e93" onClick={() => setLocked(track.id, !track.locked)} icon="lock" testId="lock" /> : null}
         </div>
         {automationShown ? <AutomationRow track={track} /> : null}
         <div className={styles.mixRow} hidden={automationShown}>
@@ -146,6 +149,53 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
           />
         </div>
       </div>
+    </div>
+  );
+}
+
+const iconOf = (track: Track): IconName => ((TRACK_ICON_CHOICES as readonly string[]).includes(track.icon) ? (track.icon as IconName) : TYPE_ICONS[track.type]);
+
+/** Groove Track column (spec 6.3): a star makes this the groove track; other tracks can follow it. */
+function GrooveCell({ track }: { track: Track }) {
+  const master = useProject((s) => s.doc.tracks.find((tr) => tr.grooveMaster));
+  const canFollow = track.type !== 'audio';
+  return (
+    <div className={styles.groove}>
+      {track.type === 'audio' ? null : <button
+        className={styles.grooveStar}
+        aria-pressed={Boolean(track.grooveMaster)}
+        aria-label={t('track.grooveMaster')}
+        title={t('track.grooveMaster')}
+        data-testid="groove-star"
+        onClick={(e) => {
+          e.stopPropagation();
+          edit(t('undo.groove'), (d) => {
+            const on = !track.grooveMaster;
+            for (const tr of d.tracks) tr.grooveMaster = on && tr.id === track.id ? true : undefined;
+            const me = d.tracks.find((tr) => tr.id === track.id);
+            if (me && on) me.grooveFollow = undefined;
+          });
+        }}
+      >
+        <Icon name="star" size={11} />
+      </button>}
+      {master && !track.grooveMaster && canFollow ? (
+        <input
+          type="checkbox"
+          checked={Boolean(track.grooveFollow)}
+          aria-label={t('track.grooveFollow')}
+          title={t('track.grooveFollow')}
+          data-testid="groove-follow"
+          onPointerDown={(e) => e.stopPropagation()}
+          onChange={(e) => {
+            const on = e.target.checked;
+            edit(t('undo.groove'), (d) => {
+              const me = d.tracks.find((tr) => tr.id === track.id);
+              if (me) me.grooveFollow = on ? true : undefined;
+            });
+          }}
+        />
+      ) : null}
     </div>
   );
 }

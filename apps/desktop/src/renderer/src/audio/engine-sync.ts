@@ -1,4 +1,4 @@
-import { MAX_TRACKS, dbToGain } from '@gbr/shared';
+import { EV, EVENT_FIELDS, MAX_TRACKS, dbToGain } from '@gbr/shared';
 import { type Project, type Track, audioSegments, inputChannels, recordingSettings, trackEvents } from '@gbr/model';
 import { isDrumPatch } from './drums';
 import { type InputConfig, MASTER_SLOT } from '@gbr/engine';
@@ -7,6 +7,7 @@ import type { Patch } from '@gbr/model';
 import { defForPatch } from '../state/patches';
 import { useCompare } from '../state/compare';
 import { useProject } from '../state/project';
+import { frozenView } from './freeze';
 import { audio } from './engine-client';
 import { loadGeneralMidi, useSoundLibrary } from './soundfonts';
 import { drummerRegionNotes } from '@gbr/content';
@@ -117,8 +118,19 @@ export function usesSampleLibrary(patch: Patch): boolean {
 
 /** A track's notes for the engine; drummer regions are played by their drummer, and drums never transpose. */
 export function eventsFor(doc: Project, track: Track): Int32Array {
-  return trackEvents(doc, track, track.type === 'drummer' || isDrumPatch(track.patch), (r) => drummerRegionNotes(doc, r));
+  const master = track.grooveFollow ? doc.tracks.find((tr) => tr.grooveMaster && tr.id !== track.id && tr.type !== 'audio') : undefined;
+  return trackEvents(doc, track, track.type === 'drummer' || isDrumPatch(track.patch), (r) => drummerRegionNotes(doc, r), master ? grooveOnsets(doc, master) : undefined);
 }
+
+/** The groove track's note starts (spec 6.3), which following tracks are pulled to. */
+function grooveOnsets(doc: Project, master: Track): number[] {
+  const events = eventsFor(doc, master);
+  const out: number[] = [];
+  for (let o = 0; o < events.length; o += EVENT_FIELDS) if (events[o + 1] === EV.noteOn && out[out.length - 1] !== events[o]) out.push(events[o]!);
+  return out;
+}
+
+const grooveMasterOf = (doc: Project | null) => doc?.tracks.find((tr) => tr.grooveMaster && tr.type !== 'audio');
 
 /** A drummer part also changes with the time signature and with the track its kick follows. */
 function drummerInputsChanged(prevDoc: Project | null, doc: Project, track: Track): boolean {
@@ -203,7 +215,8 @@ function sync(doc: Project): void {
       if (prev.patch.layer !== track.patch.layer) audio.post({ type: 'setLayer', slot: mirror.slot, layer: playableLayer(track.patch) });
       sendStrip(mirror.slot, track, prev);
     }
-    if (prev.regions !== track.regions || transpositionChanged || drummerInputsChanged(prevDoc, doc, track)) audio.post({ type: 'setEvents', slot: mirror.slot, events: eventsFor(doc, track) });
+    const grooveChanged = (track.grooveFollow || prev.grooveFollow) && (prev.grooveFollow !== track.grooveFollow || grooveMasterOf(prevDoc)?.regions !== grooveMasterOf(doc)?.regions);
+    if (prev.regions !== track.regions || transpositionChanged || grooveChanged || drummerInputsChanged(prevDoc, doc, track)) audio.post({ type: 'setEvents', slot: mirror.slot, events: eventsFor(doc, track) });
     if (track.type === 'audio' || prev.type === 'audio') {
       // Regions, tempo, key and the track's pitch settings all shape what plays.
       const segments = segmentsFor(doc, track);
@@ -262,7 +275,7 @@ export function resyncEngine(): void {
   freeSlots.length = 0;
   for (let i = MAX_TRACKS - 1; i >= 0; i--) freeSlots.push(i);
   lastDoc = null;
-  sync(useProject.getState().doc);
+  sync(frozenView(useProject.getState().doc));
 }
 
 export function startEngineSync(): void {
@@ -306,9 +319,9 @@ export function startEngineSync(): void {
   useClips.subscribe((s, prev) => {
     if (s.version !== prev.version) refreshAudio();
   });
-  sync(useProject.getState().doc);
+  sync(frozenView(useProject.getState().doc));
   useProject.subscribe((state, prev) => {
-    if (state.doc !== prev.doc) sync(state.doc);
+    if (state.doc !== prev.doc) sync(frozenView(state.doc));
   });
 }
 

@@ -9,6 +9,7 @@ import type { TempoMap } from '@gbr/engine';
 import { clipData, useClips } from '../audio/clips';
 import { clipForRegion } from '../audio/variants';
 import { docTempoMap, drawWaveform } from './waveform';
+import { paletteRegion } from './palette';
 
 export interface LaneView {
   doc: Project;
@@ -31,7 +32,8 @@ function drummerPreview(doc: Project, r: DrummerRegion): readonly DrummerNote[] 
   return notes;
 }
 
-function regionColors(r: Region, c: Colors): [string, string] {
+function regionColors(r: Region, c: Colors, colour: number | null = null): [string, string] {
+  if (colour !== null) return paletteRegion(colour);
   if (r.kind === 'midi') return [c['region-midi']!, c['region-midi-header']!];
   if (r.kind === 'drummer') return [c['region-drummer']!, c['region-drummer-header']!];
   if (r.imported && !r.followTempo) return [c['region-imported']!, c['region-imported-header']!];
@@ -99,7 +101,7 @@ export function drawLanes(ctx: CanvasRenderingContext2D, v: LaneView): void {
       const w = visibleLength(r) * ppt;
       if (x > width || x + w < 0) continue;
       const clipId = r.kind === 'audio' ? clipForRegion(doc, track, r) : '';
-      drawRegion(ctx, doc, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors, tempo, width, clipId);
+      drawRegion(ctx, doc, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors, tempo, width, clipId, track.color);
     }
     if (useView.getState().automation) drawAutomation(ctx, track, y, h, width, scrollX, ppt);
   });
@@ -163,8 +165,8 @@ function drawAutomation(ctx: CanvasRenderingContext2D, track: Track, y: number, 
   ctx.restore();
 }
 
-function drawRegion(ctx: CanvasRenderingContext2D, doc: Project, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors, tempo: TempoMap, viewWidth: number, clipId: string): void {
-  const [body, header] = regionColors(r, c);
+function drawRegion(ctx: CanvasRenderingContext2D, doc: Project, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors, tempo: TempoMap, viewWidth: number, clipId: string, colour: number | null = null): void {
+  const [body, header] = regionColors(r, c, colour);
   const ppt = w / visibleLength(r);
   ctx.save();
   ctx.globalAlpha = r.mute ? 0.45 : 1;

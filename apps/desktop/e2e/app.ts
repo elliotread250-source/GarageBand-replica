@@ -111,6 +111,7 @@ export interface TestHandle {
     };
   };
   liveNoteOn(note: number, velocity: number): void;
+  noteOns(trackIndex: number): number[];
   liveNoteOff(note: number): void;
   useUi: { getState(): { settings: { lessons: { history: Record<string, unknown[]>; mySongs: { id: string; title: string }[] } } | null } };
 }

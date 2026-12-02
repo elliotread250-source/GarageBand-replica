@@ -1,4 +1,4 @@
-import { type AudioSegment, EV, EVENT_FIELDS } from '@gbr/shared';
+import { type AudioSegment, EV, EVENT_FIELDS, PPQ } from '@gbr/shared';
 import { quantizeTick } from './quantize';
 import { playedNotes, visibleLength } from './regions';
 import type { AudioRegion, DrummerRegion, MidiRegion, Project, Track } from './schema';
@@ -55,7 +55,7 @@ export function transpositionAt(project: Project, tick: number): number {
  * unrolled, transposition and velocity offsets applied, quantize applied
  * non-destructively. Drum tracks never follow the transposition track.
  */
-export function trackEvents(project: Project, track: Track, isDrumKit = false, drummer?: DrummerPlayer): Int32Array {
+export function trackEvents(project: Project, track: Track, isDrumKit = false, drummer?: DrummerPlayer, groove?: readonly number[]): Int32Array {
   const events: RawEvent[] = [];
   for (const r of track.regions) {
     if (r.mute) continue;
@@ -73,6 +73,10 @@ export function trackEvents(project: Project, track: Track, isDrumKit = false, d
   // Same tick: note-offs first (so repeated notes retrigger), then controllers, then note-ons.
   const order = (k: number) => (k === EV.noteOff ? 0 : k === EV.noteOn ? 2 : 1);
   events.sort((a, b) => a.tick - b.tick || order(a.kind) - order(b.kind));
+  if (groove && groove.length > 0) {
+    matchGroove(events, groove);
+    events.sort((a, b) => a.tick - b.tick || order(a.kind) - order(b.kind));
+  }
   const packed = new Int32Array(events.length * EVENT_FIELDS);
   events.forEach((e, i) => {
     const o = i * EVENT_FIELDS;
@@ -82,6 +86,45 @@ export function trackEvents(project: Project, track: Track, isDrumKit = false, d
     packed[o + 3] = e.d2;
   });
   return packed;
+}
+
+/** Groove matching reaches a sixteenth either side. */
+export const GROOVE_WINDOW = PPQ / 4;
+
+/**
+ * Moves each note start to the nearest groove hit within a sixteenth, and its end by the same amount, so a
+ * track plays with the groove track's timing. Events must be sorted by tick.
+ */
+export function matchGroove(events: { tick: number; kind: number; d1: number }[], groove: readonly number[]): void {
+  // Per pitch, the shifted start and the shift of each sounding note, oldest first.
+  const open = new Map<number, { start: number; delta: number }[]>();
+  for (const e of events) {
+    if (e.kind === EV.noteOn) {
+      const hit = nearest(groove, e.tick);
+      const delta = hit !== null && Math.abs(hit - e.tick) <= GROOVE_WINDOW ? hit - e.tick : 0;
+      e.tick += delta;
+      const q = open.get(e.d1);
+      if (q) q.push({ start: e.tick, delta });
+      else open.set(e.d1, [{ start: e.tick, delta }]);
+    } else if (e.kind === EV.noteOff) {
+      const on = open.get(e.d1)?.shift();
+      if (on) e.tick = Math.max(on.start + 1, e.tick + on.delta);
+    }
+  }
+}
+
+function nearest(sorted: readonly number[], tick: number): number | null {
+  let lo = 0;
+  let hi = sorted.length - 1;
+  if (hi < 0) return null;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid]! < tick) lo = mid + 1;
+    else hi = mid;
+  }
+  const a = sorted[lo]!;
+  const b = lo > 0 ? sorted[lo - 1]! : a;
+  return Math.abs(b - tick) <= Math.abs(a - tick) ? b : a;
 }
 
 /**

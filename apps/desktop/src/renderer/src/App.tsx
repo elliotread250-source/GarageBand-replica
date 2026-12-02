@@ -9,6 +9,9 @@ import { bootAudio } from './audio/boot';
 import { audio } from './audio/engine-client';
 import { liveNoteOff, liveNoteOn, useLiveNotes } from './audio/live-notes';
 import { LessonView } from './lessons/LessonView';
+import { frozenView } from './audio/freeze';
+import { eventsFor } from './audio/engine-sync';
+import { EV } from '@gbr/shared';
 import { useLesson } from './lessons/store';
 import { useSoundLibrary } from './audio/soundfonts';
 import { useClips } from './audio/clips';
@@ -67,7 +70,7 @@ export function App() {
       setAppVersion(appInfo.version);
       // The automated UI tests read engine state through this handle. It does not exist in normal runs.
       if (appInfo.testMode) {
-        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary, useClips, useLesson, liveNoteOn, liveNoteOff, useUi, addNotes: addTestNotes }, __gbrAutosave: autosave });
+        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary, useClips, useLesson, liveNoteOn, liveNoteOff, useUi, addNotes: addTestNotes, noteOns: testNoteOns }, __gbrAutosave: autosave });
       }
     });
     void window.gbr.settings.get().then((s) => {
@@ -174,6 +177,17 @@ function Studio() {
 }
 
 /** Test hook: adds a MIDI region with notes to a track in one undoable step. */
+/** Note-on ticks the engine is given for a track (after groove matching and freezing). */
+function testNoteOns(trackIndex: number): number[] {
+  const doc = frozenView(useProject.getState().doc);
+  const track = doc.tracks[trackIndex];
+  if (!track) return [];
+  const ev = eventsFor(doc, track);
+  const out: number[] = [];
+  for (let o = 0; o < ev.length; o += 4) if (ev[o + 1] === EV.noteOn) out.push(ev[o]!);
+  return out;
+}
+
 function addTestNotes(trackIndex: number, start: number, length: number, notes: { tick: number; length: number; pitch: number; velocity: number }[]): string | null {
   return edit('Add Notes', (doc) => {
     const track = doc.tracks[trackIndex];

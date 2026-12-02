@@ -10,6 +10,8 @@ import {
 import { PPQ, ticksPerBar } from '@gbr/shared';
 import { renderArpeggio } from '@gbr/engine';
 import type { MenuEntry } from '../components/Menu';
+import { setLocked } from '../audio/freeze';
+import { TRACK_COLOURS, TRACK_ICON_CHOICES } from '../tracks/palette';
 import { t } from '../i18n';
 import { clipboardAt, copyRegions, hasClipboard } from '../state/clipboard';
 import { ask, prompt } from '../state/dialogs';
@@ -363,6 +365,19 @@ export function installEditCommands(): void {
     'header.recordEnable': toggleHeader('recordEnable'),
     'header.monitoring': toggleHeader('monitoring'),
     'header.lock': toggleHeader('lock'),
+    'header.groove': toggleHeader('groove'),
+    'track.color': {
+      run: () => void import('../components/Menu').then((m) => m.showContextMenu({ clientX: window.innerWidth / 2 - 100, clientY: 160 }, [{ kind: 'label', label: t('cmd.track.color') }, ...colourMenu()])),
+      enabled: hasTrack,
+    },
+    'track.freeze': {
+      run: () => {
+        const track = selectedTrack();
+        if (track) setLocked(track.id, !track.locked);
+      },
+      enabled: () => hasTrack() && (selectedTrack()?.regions.length ?? 0) > 0,
+      checked: () => Boolean(selectedTrack()?.locked),
+    },
     'track.solo': trackToggle('solo', t('undo.solo')),
     'track.mute': trackToggle('mute', t('undo.mute')),
     'record.enableSelected': trackToggle('armed', t('undo.recordEnable')),
@@ -418,6 +433,34 @@ export function regionContextMenu(): MenuEntry[] {
   ];
 }
 
+/** Change Icon: the icon choices for the selected track. */
+function iconMenu(): MenuEntry[] {
+  const track = selectedTrack();
+  return [
+    { kind: 'action', label: t('track.iconDefault'), checked: !track || !(TRACK_ICON_CHOICES as readonly string[]).includes(track.icon), run: () => setIcon(null) },
+    ...TRACK_ICON_CHOICES.map((name) => ({ kind: 'action' as const, label: t(`track.icons.${name}`), checked: track?.icon === name, run: () => setIcon(name) })),
+  ];
+}
+function setIcon(name: string | null): void {
+  const track = selectedTrack();
+  if (!track) return;
+  const fallback = { instrument: 'keyboard', audio: 'microphone', drummer: 'drum-kit' }[track.type];
+  edit(t('undo.changeIcon'), (d) => setTrack(d, track.id, { icon: name ?? fallback }));
+}
+
+/** Assign Track Colour: twelve colours and the track type's own. */
+export function colourMenu(): MenuEntry[] {
+  const track = selectedTrack();
+  return [
+    { kind: 'action', label: t('track.colourDefault'), checked: track?.color === null, run: () => setColour(null) },
+    ...TRACK_COLOURS.map((c, i) => ({ kind: 'action' as const, label: t(`track.colours.${c.name}`), checked: track?.color === i, run: () => setColour(i) })),
+  ];
+}
+function setColour(index: number | null): void {
+  const track = selectedTrack();
+  if (track) edit(t('undo.trackColour'), (d) => setTrack(d, track.id, { color: index }));
+}
+
 /** Right-click menu for track headers. */
 export function trackContextMenu(): MenuEntry[] {
   return [
@@ -428,8 +471,8 @@ export function trackContextMenu(): MenuEntry[] {
     { kind: 'command', id: 'track.duplicate' },
     { kind: 'command', id: 'track.delete' },
     { kind: 'command', id: 'track.rename' },
-    { kind: 'action', label: t('track.changeIcon'), enabled: false, run: () => undefined },
-    { kind: 'command', id: 'track.color' },
+    { kind: 'submenu', label: t('track.changeIcon'), items: iconMenu() },
+    { kind: 'submenu', label: t('cmd.track.color'), items: colourMenu() },
     { kind: 'separator' },
     { kind: 'command', id: 'track.configureHeader' },
     { kind: 'command', id: 'mix.showAutomation' },

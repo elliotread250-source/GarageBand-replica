@@ -617,7 +617,12 @@
     "transposition": "Transposition",
     "openMovie": "Open Movie",
     "removeMovie": "Remove Movie",
-    "cutSection": "Cut Section"
+    "cutSection": "Cut Section",
+    "freeze": "Freeze Track",
+    "unfreeze": "Unfreeze Track",
+    "changeIcon": "Change Icon",
+    "trackColour": "Assign Track Colour",
+    "groove": "Groove Track"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -636,7 +641,39 @@
     "lock": "Track Lock",
     "volume": "Volume",
     "pan": "Pan",
-    "changeIcon": "Change Icon…"
+    "changeIcon": "Change Icon…",
+    "iconDefault": "Default",
+    "icons": {
+      "keys": "Keyboard",
+      "guitar": "Guitar",
+      "drum": "Drums",
+      "mic": "Microphone",
+      "wave": "Waveform",
+      "note": "Note",
+      "loop": "Loop",
+      "headphones": "Headphones",
+      "metronome": "Metronome",
+      "knob": "Knob",
+      "star": "Star",
+      "heart": "Heart"
+    },
+    "colourDefault": "Default (track type)",
+    "colours": {
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "teal": "Teal",
+      "cyan": "Cyan",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "purple": "Purple",
+      "pink": "Pink",
+      "brown": "Brown",
+      "grey": "Grey"
+    },
+    "grooveMaster": "Groove track: the other tracks can follow its timing",
+    "grooveFollow": "Match the groove track"
   },
   "split": {
     "title": "Split Regions",
@@ -1193,5 +1230,8 @@
       "pad": "Pad",
       "band": "Band"
     }
+  },
+  "freeze": {
+    "failed": "Could not freeze {track}: {detail}"
   }
 }
