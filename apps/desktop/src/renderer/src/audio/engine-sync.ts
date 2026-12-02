@@ -9,6 +9,7 @@ import { useCompare } from '../state/compare';
 import { useProject } from '../state/project';
 import { audio } from './engine-client';
 import { loadGeneralMidi, useSoundLibrary } from './soundfonts';
+import { drummerRegionNotes } from '@gbr/content';
 import { ensureClip, useClips } from './clips';
 import { clipForRegion, useVariants } from './variants';
 
@@ -92,7 +93,8 @@ export function panToEngine(pan: number): number {
 function isLive(doc: Project, track: Track): boolean {
   // An expression pedal or controller can play the Pedalboard macros of the selected audio track.
   if (track.type === 'audio') return track.id === doc.ui.selectedTrackId && track.patch.effects.some((e) => e.typeId === 'pedalboard');
-  if (track.type !== 'instrument') return false;
+  // Instrument and drummer tracks play what the keyboard sends while selected (drummers play their kit).
+  if (track.type !== 'instrument' && track.type !== 'drummer') return false;
   return track.id === doc.ui.selectedTrackId || track.armed;
 }
 
@@ -103,6 +105,23 @@ function sendStrip(slot: number, track: Track, prev: Track | null): void {
   if (!prev || prev.solo !== track.solo) audio.setStrip(slot, 'solo', track.solo ? 1 : 0);
   if (!prev || prev.echoSend !== track.echoSend) audio.setStrip(slot, 'echoSend', track.echoSend);
   if (!prev || prev.reverbSend !== track.reverbSend) audio.setStrip(slot, 'reverbSend', track.reverbSend);
+}
+
+/** A track's notes for the engine; drummer regions are played by their drummer, and drums never transpose. */
+export function eventsFor(doc: Project, track: Track): Int32Array {
+  return trackEvents(doc, track, track.type === 'drummer' || isDrumPatch(track.patch), (r) => drummerRegionNotes(doc, r));
+}
+
+/** A drummer part also changes with the time signature and with the track its kick follows. */
+function drummerInputsChanged(prevDoc: Project | null, doc: Project, track: Track): boolean {
+  if (track.type !== 'drummer' || !prevDoc) return false;
+  if (prevDoc.timeSignature !== doc.timeSignature) return true;
+  for (const r of track.regions) {
+    const follow = r.kind === 'drummer' ? r.settings.follow : undefined;
+    if (typeof follow !== 'string' || !follow) continue;
+    if (prevDoc.tracks.find((tr) => tr.id === follow)?.regions !== doc.tracks.find((tr) => tr.id === follow)?.regions) return true;
+  }
+  return false;
 }
 
 /** Starts loading every audio file the track's regions play. */
@@ -137,7 +156,7 @@ function sync(doc: Project): void {
           arp: arpFor(track.patch),
           layer: playableLayer(track.patch),
           liveInput: live,
-          events: trackEvents(doc, track, isDrumPatch(track.patch)),
+          events: eventsFor(doc, track),
           audio: segments,
           input,
           gain: dbToGain(track.volumeDb),
@@ -160,7 +179,7 @@ function sync(doc: Project): void {
       if (prev.patch.layer !== track.patch.layer) audio.post({ type: 'setLayer', slot: mirror.slot, layer: playableLayer(track.patch) });
       sendStrip(mirror.slot, track, prev);
     }
-    if (prev.regions !== track.regions || transpositionChanged) audio.post({ type: 'setEvents', slot: mirror.slot, events: trackEvents(doc, track, isDrumPatch(track.patch)) });
+    if (prev.regions !== track.regions || transpositionChanged || drummerInputsChanged(prevDoc, doc, track)) audio.post({ type: 'setEvents', slot: mirror.slot, events: eventsFor(doc, track) });
     if (track.type === 'audio' || prev.type === 'audio') {
       // Regions, tempo, key and the track's pitch settings all shape what plays.
       const segments = segmentsFor(doc, track);

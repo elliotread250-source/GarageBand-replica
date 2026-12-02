@@ -1,7 +1,7 @@
 import { clone } from './clone';
 import { DEFAULT_TEMPO, type KeySignature, PPQ, type TimeSignature, ticksPerBar } from '@gbr/shared';
 import { newId } from './ids';
-import { type AudioRegion, type MidiRegion, type Patch, type Project, SCHEMA_VERSION, type Track, type TrackType } from './schema';
+import { type AudioRegion, type DrummerRegion, type MidiRegion, type Patch, type Project, SCHEMA_VERSION, type Track, type TrackType } from './schema';
 
 export const EMPTY_PATCH: Patch = { patchId: '', name: '', category: '', instrument: null, effects: [], smart: {} };
 
@@ -108,6 +108,22 @@ export function createMidiRegion(start: number, length: number, name = ''): Midi
     transpose: 0,
     velocityOffset: 0,
     quantize: { grid: 'off', strength: 100 },
+  };
+}
+
+/** A drummer region: the drummer plays it from `settings` (see the content package) and `seed`. */
+export function createDrummerRegion(start: number, length: number, settings: Record<string, number | string | boolean>, seed: number, name = 'Drummer'): DrummerRegion {
+  return {
+    id: newId('r'),
+    kind: 'drummer',
+    name,
+    start: Math.max(0, Math.round(start)),
+    length: Math.max(1, Math.round(length)),
+    offset: 0,
+    loopLength: 0,
+    mute: false,
+    settings: { ...settings },
+    seed: Math.round(seed) | 0,
   };
 }
 

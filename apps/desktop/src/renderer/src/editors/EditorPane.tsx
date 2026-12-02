@@ -10,6 +10,7 @@ import { AudioEditor } from './AudioEditor';
 import { useVariants } from '../audio/variants';
 import { usePianoRoll } from './piano-roll-state';
 import { RegionInspector } from './RegionInspector';
+import { DrummerEditor } from '../drummer/DrummerEditor';
 
 /** The bottom-pane editor. Which editor shows depends on the selected region or track. */
 export function EditorPane() {
@@ -37,9 +38,29 @@ export function EditorPane() {
   const track = target ? doc.tracks.find((tr) => tr.id === target.trackId) : null;
   const otherKind = selection.map((id) => findRegion(doc, id)?.region.kind).find((k) => k && k !== 'midi');
 
+  // Drummer: the selected drummer region, else the first on the selected drummer track.
+  const selectedTrack = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId);
+  const midiSelected = selection.some((id) => findRegion(doc, id)?.region.kind === 'midi');
+  const selectedDrummer = midiSelected ? undefined : selection.map((id) => findRegion(doc, id)).find((ref) => ref?.region.kind === 'drummer');
+  let drummerRegion: { track: { name: string }; region: { id: string } } | undefined = selectedDrummer ?? undefined;
+  if (!drummerRegion && !midiSelected && !target && selectedTrack?.type === 'drummer') {
+    const first = selectedTrack.regions.find((r) => r.kind === 'drummer');
+    if (first) drummerRegion = { track: selectedTrack, region: first };
+  }
+  if (drummerRegion || (!target && !midiSelected && selectedTrack?.type === 'drummer' && otherKind !== 'audio')) {
+    return (
+      <div className={styles.pane} data-testid="pane-editor">
+        <div className={styles.bar}>
+          <span className={styles.title}>{drummerRegion ? `${t('drummer.editor')}: ${drummerRegion.track.name}` : t('drummer.editor')}</span>
+          <span className={styles.spacer} />
+        </div>
+        {drummerRegion ? <DrummerEditor regionId={drummerRegion.region.id} /> : <div className={styles.empty}>{t('drummer.empty')}</div>}
+      </div>
+    );
+  }
+
   // Audio: the selected audio region, else the first on the selected audio track.
   let audioTarget: { id: string; name: string; trackName: string } | null = null;
-  const selectedTrack = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId);
   for (const id of selection) {
     const ref = findRegion(doc, id);
     if (ref?.region.kind === 'audio') {

@@ -3,7 +3,7 @@ import { MAX_TRACKS } from '@gbr/shared';
 import { createMidiRegion, createTrack } from './create';
 import { newId } from './ids';
 import { clearRange, findRegion, findTrack, isLooped, playedNotes, regionEnd, sortRegions, trackAccepts, trimLeft, trimRight, visibleLength } from './regions';
-import type { ControllerEvent, MidiRegion, Note, Patch, Project, Region, Track, TrackType } from './schema';
+import type { ControllerEvent, DrummerRegion, MidiRegion, Note, Patch, Project, Region, Track, TrackType } from './schema';
 
 /**
  * Editing operations. Each mutates a draft project (an Immer draft inside the
@@ -202,8 +202,9 @@ export function resizeRegion(p: Project, id: string, edge: 'start' | 'end', tick
         r.offset += extra;
       }
     } else {
-      // Audio and drummer regions can only reveal material that was trimmed away.
-      reveal = Math.min(reveal, r.offset);
+      // Audio regions can only reveal material that was trimmed away; drummers play any span.
+      if (r.kind === 'drummer') r.offset += reveal;
+      else reveal = Math.min(reveal, r.offset);
     }
     r.start -= reveal;
     r.offset -= reveal;
@@ -466,4 +467,37 @@ export function setFlexMarkers(p: Project, regionId: string, markers: readonly {
   const sorted = [...markers].sort((a, b) => a.src - b.src);
   if (sorted.length) ref.region.flex = sorted.map((m) => ({ src: Math.max(0, m.src), dst: Math.max(0, Math.round(m.dst)) }));
   else delete ref.region.flex;
+}
+
+/** Merges drummer settings into drummer regions (and optionally gives them a new seed). */
+export function setDrummerSettings(p: Project, ids: readonly string[], settings: Record<string, number | string | boolean>, seed?: number): void {
+  for (const id of ids) {
+    const ref = findRegion(p, id);
+    if (!ref || ref.track.locked || ref.region.kind !== 'drummer') continue;
+    Object.assign(ref.region.settings, settings);
+    if (seed !== undefined) ref.region.seed = Math.round(seed) | 0;
+  }
+}
+
+/**
+ * Convert to MIDI Region: the drummer region's notes go into a MIDI region on a new instrument track right below
+ * the drummer track, playing the same kit; the drummer region is removed. Returns the new region.
+ */
+export function convertDrummerRegion(p: Project, regionId: string, notes: readonly { tick: number; length: number; pitch: number; velocity: number }[], patch: Patch): MidiRegion | null {
+  const ref = findRegion(p, regionId);
+  if (!ref || ref.track.locked || ref.region.kind !== 'drummer') return null;
+  const drummer: DrummerRegion = ref.region;
+  const index = p.tracks.indexOf(ref.track) + 1;
+  const track = addTrack(p, 'instrument', { patch: clone(patch), index, name: `${ref.track.name} MIDI` });
+  track.volumeDb = ref.track.volumeDb;
+  track.pan = ref.track.pan;
+  track.reverbSend = ref.track.reverbSend;
+  track.echoSend = ref.track.echoSend;
+  const region = createMidiRegion(drummer.start, visibleLength(drummer), drummer.name);
+  region.notes = notes
+    .filter((n) => n.tick >= drummer.start && n.tick < drummer.start + visibleLength(drummer))
+    .map((n) => ({ id: newId('n'), tick: n.tick - drummer.start, length: Math.max(1, Math.round(n.length)), pitch: n.pitch, velocity: Math.max(1, Math.min(127, Math.round(n.velocity))) }));
+  ref.track.regions = ref.track.regions.filter((r) => r.id !== regionId);
+  track.regions.push(region);
+  return region;
 }

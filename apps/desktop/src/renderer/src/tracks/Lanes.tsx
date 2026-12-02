@@ -1,3 +1,4 @@
+import { createDrummerRegionAt } from '../drummer/actions';
 import { useClips } from '../audio/clips';
 import { importFiles } from '../audio/import';
 import {
@@ -354,6 +355,10 @@ export function Lanes() {
       return;
     }
     const track = d.tracks[hit.trackIndex];
+    if (track && track.type === 'drummer') {
+      createDrummerRegionAt(track.id, (x + v.scrollX) / pxPerTick(d.ui.zoom));
+      return;
+    }
     if (track && track.type === 'instrument' && (e.ctrlKey || e.metaKey)) {
       const bar = ticksPerBar(d.timeSignature);
       const start = Math.floor((x + v.scrollX) / pxPerTick(d.ui.zoom) / bar) * bar;
@@ -392,7 +397,7 @@ export function Lanes() {
         },
       },
       { kind: 'action', label: t('lanes.addAudioFile'), enabled: false, run: () => undefined },
-      { kind: 'action', label: t('lanes.createDrummerRegion'), enabled: false, run: () => undefined },
+      { kind: 'action', label: t('lanes.createDrummerRegion'), enabled: track?.type === 'drummer' && !track.locked, run: () => track && createDrummerRegionAt(track.id, tick) },
     ]);
   };
 

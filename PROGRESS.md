@@ -2,21 +2,22 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 to 6. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
+- Finished: Phases 0 to 7. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
   Windows by CI. Phase 4 added audio tracks, recording, the Audio Editor, Tuner and time-stretch. Phase 5 added
   51 effects with editors and presets, plug-in delay compensation, the EQ view and Master tab, Amp Designer,
   Bass Amp Designer, the Pedalboard (39 pedals, A/B router, macros), 113 audio-track patches, 16 master
   patches, the Amp Collection template and a 32-track performance benchmark. Phase 6 added the instrument
   engines E2 to E14 (FM, wavetable, organ, electric piano, clav, tape keys, acoustic kit, drum machine,
   plucked string, studio strings and horns, vocal synth, arpeggiator, layers) and the 591-patch library of
-  section 13, every patch loudness-calibrated through its own effects.
+  section 13, every patch loudness-calibrated through its own effects. Phase 7 added the Drummer: 31 drummers
+  in seven genres with eight presets each, drummer tracks and regions, the Drummer Editor (presets, XY pad,
+  sections, fills, swing, follow, details, New Take, Convert to MIDI) and the drummer Library.
 - Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items, the
-  Voice, Hip Hop, Electronic and Songwriter templates and Drummer follow their phases. Performance: typical
+  Voice, Hip Hop, Electronic and Songwriter templates follow their phases. Performance: typical
   32-track sessions fit in one core even on this sandbox's slow vCPU; 16 guitar rigs need about 1.1 cores here
   (see "What Phase 5 verified"), so more engine speed work is planned for Phase 11.
-- Next three steps: (1) Phase 7: Drummer (31 drummers with 8 presets each, the pattern generator, the
-  Drummer Editor, drummer tracks and regions). (2) Phase 8: loops and the Loop Browser. (3) Phase 9:
-  automation and global tracks.
+- Next three steps: (1) Phase 8: the loop library (3000+ generated Apple-free loops), Loop Browser and Loop
+  Factory. (2) Phase 9: automation and global tracks. (3) Phase 10: Score, Learn to Play and sharing.
 - Release v0.1.0 is blocked on one owner action. GitHub refuses every release this repository's Actions
   token tries to create (HTTP 403 "Resource not accessible by integration"), drafts included, although the
   token has `contents: write` and the owner set Workflow permissions to read and write (re-run on
@@ -55,7 +56,7 @@
 | 4 | Audio tracks, recording, Audio Editor, tuner, time-stretch and pitch | Done |
 | 5 | Effects, Amp Designer, Bass Amp Designer, Pedalboard | Done |
 | 6 | All instrument engines and the full patch library | Done |
-| 7 | Drummer | Not started |
+| 7 | Drummer | Done |
 | 8 | Loops and the Loop Factory | Not started |
 | 9 | Automation and global tracks | Not started |
 | 10 | Score, Learn to Play, sharing | Not started |
@@ -303,11 +304,11 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [~] All menus populated and functional (all populated; unfinished commands are disabled with "Not available yet")
 
 ### Tracks and regions
-- [~] 4 track types + master + 4 global tracks (instrument and audio tracks work; drummer is Phase 7, master and global tracks Phase 9)
+- [~] 4 track types + master + 4 global tracks (instrument, audio and drummer tracks work; master and global tracks Phase 9)
 - [~] Header buttons including optional ones (mute, solo, record enable, monitoring, lock work; groove column is Phase 9)
 - [x] 255-track limit
 - [x] Region move / copy / trim / loop / split / join / delete / rename / transpose
-- [~] Region colours blue / green / yellow / orange (blue recorded audio, orange imported audio, green MIDI; yellow Drummer regions arrive in Phase 7)
+- [x] Region colours blue / green / yellow / orange (blue recorded audio, orange imported audio, green MIDI, yellow Drummer)
 - [x] Snap, alignment guides, zoom
 
 ### Recording
@@ -323,13 +324,13 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [x] Audio Editor: pitch correction, limit to key, flex markers, quantize, transpose, reverse, follow tempo
 - [x] Piano Roll: all note edits, velocity colours, quantize / strength / swing, controller lanes
 - [ ] Score: clefs, insert / edit, print
-- [ ] Drummer Editor: presets, XY pad, kit pieces, sliders, follow, fills, swing, details
+- [x] Drummer Editor: presets, XY pad, kit pieces, sliders, follow, fills, swing, details
 
 ### Sound
-- [ ] All 14 engines
-- [ ] Every patch in section 13 loads, sounds, passes audition gates
+- [x] All 14 engines
+- [x] Every patch in section 13 loads, sounds, passes audition gates (591 patches, loudness gate through effects, parameter validity test)
 - [x] GM bank
-- [ ] Arpeggiator
+- [x] Arpeggiator
 - [x] Every effect in 16.2 with editor and presets
 - [x] 25 amps, 25 cabinets, 7 mics, placement grid, 5 EQ types, 10 reverbs, tremolo / vibrato
 - [x] Bass Amp Designer complete
@@ -338,8 +339,8 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [x] Master Echo / Reverb sends
 
 ### Drummer and loops
-- [ ] 31 drummers × 8 presets, deterministic generation, section-aware fills
-- [ ] 20 acoustic + 26 electronic kits + percussion kits
+- [x] 31 drummers × 8 presets, deterministic generation, section-aware fills
+- [x] 20 acoustic + 26 electronic kits + percussion kits
 - [ ] ≥ 3,000 loops, all filters return results, seamless looping gate
 - [ ] Preview in tempo / key and in sync
 - [ ] Add-to-library dialog

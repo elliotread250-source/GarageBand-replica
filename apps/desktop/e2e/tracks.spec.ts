@@ -48,10 +48,9 @@ test('the New Track dialog creates several instrument tracks with numbered names
   await page.getByTestId('new-track-create').click();
   await expect(page.locator('[data-track]')).toHaveCount(3);
   expect((await docOf(page)).tracks.map((tr) => tr.name)).toEqual(['Classic Electric Piano', 'Classic Electric Piano 2', 'Classic Electric Piano 3']);
-  // The Drummer tile waits for Phase 7 and says so.
+  // Every track type is available, the Drummer included.
   await page.keyboard.press('Control+Alt+n');
-  await expect(page.locator('[data-kind="drummer"]')).toBeDisabled();
-  await expect(page.locator('[data-kind="drummer"]')).toHaveAttribute('title', 'Not available yet');
+  await expect(page.locator('[data-kind="drummer"]')).toBeEnabled();
   await page.keyboard.press('Escape');
   // Audio tracks are blue-typed and appear below the selection.
   await page.keyboard.press('Control+Alt+a');

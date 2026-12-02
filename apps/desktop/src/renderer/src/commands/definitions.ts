@@ -46,6 +46,7 @@ export const COMMAND_DEFS: CommandDef[] = [
   def('editing', 'edit.split', 'Ctrl+T'),
   def('editing', 'edit.join', 'Ctrl+J'),
   def('editing', 'edit.renderArpeggio'),
+  def('editing', 'edit.convertToMidi'),
   def('editing', 'edit.loop', 'L'),
   def('editing', 'edit.quantize', 'Q'),
   def('editing', 'edit.renameRegions', 'Shift+N'),

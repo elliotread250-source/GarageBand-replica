@@ -11,7 +11,7 @@ const KINDS: { id: Kind; icon: IconName; color: string; available: boolean }[] =
   { id: 'instrument', icon: 'keys', color: 'var(--region-midi)', available: true },
   { id: 'mic', icon: 'mic', color: 'var(--region-audio)', available: true },
   { id: 'guitar', icon: 'guitar', color: 'var(--region-audio)', available: true },
-  { id: 'drummer', icon: 'drum', color: 'var(--region-drummer)', available: false },
+  { id: 'drummer', icon: 'drum', color: 'var(--region-drummer)', available: true },
 ];
 
 export function NewTrackDialog() {
@@ -26,8 +26,11 @@ export function NewTrackDialog() {
     if (kind === 'instrument') newTracks('instrument', count);
     else if (kind === 'mic') newTracks('audio', count, { monitor, input });
     else if (kind === 'guitar') newTracks('audio', count, { monitor: true, input, guitar: true });
+    else newTracks('drummer', count);
     close();
     if (kind === 'instrument' && openLibrary && !useUi.getState().library) useUi.getState().toggleLibrary();
+    // The Drummer Editor opens with a new drummer, as the place to shape the part.
+    if (kind === 'drummer' && useUi.getState().bottom !== 'editor') useUi.getState().toggleBottom('editor');
   };
 
   return (
@@ -71,7 +74,9 @@ export function NewTrackDialog() {
           ))}
         </div>
         <div className={styles.details}>
-          {kind === 'instrument' ? (
+          {kind === 'drummer' ? (
+            <div className={styles.detailsNote}>{t('newTrack.drummerNote')}</div>
+          ) : kind === 'instrument' ? (
             <>
               <span className={styles.detailsLabel} />
               <label className={styles.detailsControl}>
@@ -100,7 +105,6 @@ export function NewTrackDialog() {
           <div className={styles.detailsControl}>
             <input type="number" min={1} max={8} value={count} onChange={(e) => setCount(Math.max(1, Math.min(8, Math.round(Number(e.target.value) || 1))))} aria-label={t('newTrack.count')} data-testid="new-track-count" style={{ width: 64 }} />
           </div>
-          {kind !== 'instrument' ? <div className={styles.detailsNote}>{t('newTrack.audioPending')}</div> : null}
         </div>
       </div>
     </Dialog>

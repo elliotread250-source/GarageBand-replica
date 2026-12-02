@@ -194,7 +194,8 @@
     "editor.flex": "Toggle Flex",
     "nav.prevRegion": "Select Previous Region",
     "nav.nextRegion": "Select Next Region",
-    "edit.renderArpeggio": "Render Arpeggio to Region"
+    "edit.renderArpeggio": "Render Arpeggio to Region",
+    "edit.convertToMidi": "Convert to MIDI Region"
   },
   "group": {
     "projects": "Projects",
@@ -594,7 +595,11 @@
     "masterVolume": "Master Volume",
     "masterPan": "Master Pan",
     "renderArpeggio": "Render Arpeggio",
-    "arpeggiator": "Arpeggiator"
+    "arpeggiator": "Arpeggiator",
+    "changeDrummer": "Change Drummer",
+    "drummerSettings": "Drummer Settings",
+    "drummerPreset": "Drummer Preset {name}",
+    "convertDrummer": "Convert to MIDI Region"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -664,7 +669,7 @@
     "inputPair": "Input 1 + 2",
     "monitor": "I want to hear my instrument as I play and record",
     "count": "Number of tracks",
-    "audioPending": "Audio recording, amps and pedals arrive in later phases of the build. The track is created now so you can arrange around it."
+    "drummerNote": "The drummer plays from bar 1 to the end of your song. Pick a different drummer in the Library and shape the part in the Drummer Editor."
   },
   "record": {
     "noTrack": "Select or record-enable a software instrument track to record.",
@@ -715,7 +720,6 @@
     "saveName": "Patch name",
     "saveFailed": "The patch could not be saved: {detail}",
     "noTrack": "Select a track to choose its sound.",
-    "drummerLater": "Drummer kits arrive with the Drummer in a later phase of the build.",
     "gmMissing": "The General MIDI sound library is not installed. Sampled patches play synthesised stand-ins.",
     "gmLoading": "Loading the sound library…",
     "noResults": "No patches match.",
@@ -914,5 +918,62 @@
   },
   "arp": {
     "rendered": "The arpeggio is now in the region; the track’s arpeggiator was turned off so it does not play twice."
+  },
+  "drummer": {
+    "editor": "Drummer Editor",
+    "empty": "This drummer track has no regions. Double-click in its lane or right-click and choose Create Drummer Region.",
+    "presets": "Presets",
+    "regenerate": "New Take",
+    "regenerateHelp": "Plays the same settings again with fresh variations",
+    "convert": "Convert to MIDI Region",
+    "percussion": "Percussion",
+    "bells": "Bells and Tambourine",
+    "cymbals": "Hi-Hat and Cymbals",
+    "shakers": "Shakers",
+    "kickSnare": "Kick and Snare",
+    "congas": "Congas",
+    "toms": "Toms",
+    "pattern": "pattern",
+    "percPiece": "Percussion instrument",
+    "cymbalPiece": "Cymbal",
+    "piece": {
+      "auto": "Auto",
+      "tambourine": "Tambourine",
+      "shaker": "Shaker",
+      "clap": "Claps",
+      "cowbell": "Cowbell",
+      "conga": "Congas",
+      "hat": "Hi-Hat",
+      "ride": "Ride"
+    },
+    "fills": "Fills",
+    "swing": "Swing",
+    "swingGrid": "Swing on",
+    "eighths": "8th",
+    "sixteenths": "16th",
+    "follow": "Follow",
+    "followTrack": "Track to follow",
+    "none": "None",
+    "details": "Details",
+    "feel": "Feel",
+    "pull": "Pull",
+    "push": "Push",
+    "ghost": "Ghost Notes",
+    "less": "Less",
+    "more": "More",
+    "hatOpen": "Hi-Hat",
+    "closed": "Closed",
+    "open": "Open",
+    "time": "Time feel",
+    "half": "Half Time",
+    "normal": "Normal",
+    "double": "Double Time",
+    "xy": "Complexity and loudness",
+    "xyValue": "Complexity {complexity}%, loudness {loudness}%",
+    "loud": "Loud",
+    "soft": "Soft",
+    "simple": "Simple",
+    "complex": "Complex",
+    "kitLabel": "Kit"
   }
 }

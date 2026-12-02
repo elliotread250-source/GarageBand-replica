@@ -1,4 +1,5 @@
 import { DEFAULT_DRUMMER_PATCH, DEFAULT_GUITAR_PATCH_ID, DEFAULT_INSTRUMENT_PATCH, DEFAULT_VOICE_PATCH_ID, applySmart, findPatch } from '@gbr/content';
+import { convertToMidi, setUpDrummerTrack } from '../drummer/actions';
 import {
   type Project, type SplitNotePolicy, TrackLimitError, type TrackType, addRegion, addTrack, clearSolos, deleteAndMove, deleteRegions,
   deleteTracks, deleteUnusedTracks, duplicateTrack, findRegion, joinMidiRegions, notesCross, projectContentEnd, regionEnd,
@@ -55,6 +56,8 @@ export function newTracks(type: TrackType, count = 1, extra: { monitor?: boolean
         if ('reverbSend' in start && start.reverbSend !== undefined) track.reverbSend = start.reverbSend;
         // Guitar and bass patches start with the input noise gate on (spec 6.1).
         if ('inputGate' in start && start.inputGate !== undefined) track.recording = { ...recordingSettings(track), gate: true, gateDb: start.inputGate };
+        // A drummer track comes with its drummer, kit and a region to the end of the song.
+        if (type === 'drummer') setUpDrummerTrack(d, track);
         if (extra.monitor !== undefined) track.monitor = extra.monitor;
         if (extra.input) track.input = extra.input;
       }
@@ -297,6 +300,19 @@ export function installEditCommands(): void {
     'track.new': { run: () => useUi.getState().openNewTrackDialog(), enabled: inStudio },
     'track.newAudio': { run: () => newTracks('audio'), enabled: inStudio },
     'track.newInstrument': { run: () => newTracks('instrument'), enabled: inStudio },
+    'track.newDrummer': {
+      run: () => {
+        newTracks('drummer');
+        if (useUi.getState().bottom !== 'editor') useUi.getState().toggleBottom('editor');
+      },
+      enabled: inStudio,
+    },
+    'edit.convertToMidi': {
+      run: () => {
+        for (const id of selected().filter((x) => findRegion(doc(), x)?.region.kind === 'drummer')) convertToMidi(id);
+      },
+      enabled: () => hasSelection() && selected().some((id) => findRegion(doc(), id)?.region.kind === 'drummer'),
+    },
     'track.duplicate': {
       run: () => {
         const track = selectedTrack();
@@ -387,6 +403,7 @@ export function regionContextMenu(): MenuEntry[] {
     { kind: 'command', id: 'edit.join' },
     { kind: 'command', id: 'edit.loop' },
     { kind: 'command', id: 'edit.renameRegions' },
+    { kind: 'command', id: 'edit.convertToMidi' },
     { kind: 'action', label: muted ? t('region.unmute') : t('region.mute'), run: () => edit(muted ? t('undo.unmuteRegion') : t('undo.muteRegion'), (draft) => setRegions(draft, ids, { mute: !muted })) },
   ];
 }

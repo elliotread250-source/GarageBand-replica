@@ -174,3 +174,19 @@ Every question therefore takes its default, applied with judgment as recorded he
   8 ms and the note gains 6 dB (strings) or 9.5 dB (horns), otherwise a stab barely spoke before it ended.
 - A knob that drives several parameters (a kit's toms, a drum machine's two hats) starts where the first
   parameter the patch sets sits, so loading a patch never changes its design.
+- Drummer (Phase 7). The 31 drummers, their names, descriptions, presets and patterns are original. A drummer
+  region stores only settings and a seed; the content package's generator turns them into notes whenever the
+  engine, an export or the lane preview needs them, so the part follows the region's length, the time
+  signature and the followed track without stored MIDI. Patterns come in per-genre banks of eight (the
+  section sliders), the XY pad's complexity shifts which pattern plays and how much embellishment and ghosting
+  is added, and loudness scales velocity (loud acoustic drummers move to the ride). Fills land every eight,
+  four or two bars as the amount rises, plus at the end of each region, with a crash on the next downbeat.
+  A hit belongs to a region by its place on the grid; feel and looseness only nudge it, so a downbeat played a
+  little early is never lost at a region's edge.
+- The drummer is a track property (`track.drummer`): choosing one in the Library changes the kit, the track
+  name (while it still carries the old drummer's name) and every region's player. The kit can be changed
+  separately in the same Library view. Live keys play the selected drummer track's kit.
+- Convert to MIDI Region puts the notes on a new instrument track directly below the drummer track, with the
+  same kit, volume, pan and sends, and removes the drummer region. The drummer track itself keeps holding only
+  drummer regions, which keeps the Drummer Editor and Library simple.
+- New Take (Drummer Editor) keeps every setting and draws a new seed, for a fresh variation of the same part.

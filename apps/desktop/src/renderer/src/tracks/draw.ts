@@ -1,5 +1,6 @@
 import { ticksPerBar, ticksPerBeat } from '@gbr/shared';
-import { type Project, type Region, playedNotes, visibleLength } from '@gbr/model';
+import { type DrummerRegion, type Project, type Region, playedNotes, visibleLength } from '@gbr/model';
+import { type DrummerNote, drummerRegionNotes } from '@gbr/content';
 import { type Colors, REGION_TITLE, autoGridTicks, pxPerTick, trackHeight } from './geometry';
 import type { TempoMap } from '@gbr/engine';
 import { clipData, useClips } from '../audio/clips';
@@ -14,6 +15,17 @@ export interface LaneView {
   scrollY: number;
   selected: ReadonlySet<string>;
   colors: Colors;
+}
+
+/** What a drummer region plays, cached per region (and per state of the track its kick follows). */
+const previews = new WeakMap<object, { key: unknown; ts: unknown; notes: readonly DrummerNote[] }>();
+function drummerPreview(doc: Project, r: DrummerRegion): readonly DrummerNote[] {
+  const follow = typeof r.settings.follow === 'string' && r.settings.follow ? doc.tracks.find((tr) => tr.id === r.settings.follow)?.regions : null;
+  const hit = previews.get(r);
+  if (hit && hit.key === follow && hit.ts === doc.timeSignature) return hit.notes;
+  const notes = drummerRegionNotes(doc, r);
+  previews.set(r, { key: follow, ts: doc.timeSignature, notes });
+  return notes;
 }
 
 function regionColors(r: Region, c: Colors): [string, string] {
@@ -84,12 +96,12 @@ export function drawLanes(ctx: CanvasRenderingContext2D, v: LaneView): void {
       const w = visibleLength(r) * ppt;
       if (x > width || x + w < 0) continue;
       const clipId = r.kind === 'audio' ? clipForRegion(doc, track, r) : '';
-      drawRegion(ctx, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors, tempo, width, clipId);
+      drawRegion(ctx, doc, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors, tempo, width, clipId);
     }
   });
 }
 
-function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors, tempo: TempoMap, viewWidth: number, clipId: string): void {
+function drawRegion(ctx: CanvasRenderingContext2D, doc: Project, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors, tempo: TempoMap, viewWidth: number, clipId: string): void {
   const [body, header] = regionColors(r, c);
   const ppt = w / visibleLength(r);
   ctx.save();
@@ -156,6 +168,19 @@ function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: numb
       const pitch = note.pitch + r.transpose;
       const ny = (top + bottom) / 2 - (pitch - mid) * ((bottom - top - rowH) / span) - rowH / 2;
       ctx.fillRect(nx, ny, nw, rowH);
+    }
+  }
+  if (r.kind === 'drummer' && bottom - top > 6) {
+    // Three rows like a drum chart: cymbals and percussion, snare, kick and toms.
+    const notes = drummerPreview(doc, r);
+    const rowH = Math.max(2, Math.min(8, (bottom - top) / 3 - 1));
+    const rows = [top, (top + bottom) / 2 - rowH / 2, bottom - rowH];
+    for (const n of notes) {
+      const nx = x + (n.tick - r.start) * ppt;
+      if (nx < -2 || nx > viewWidth + 2) continue;
+      const row = n.pitch === 36 || n.pitch === 35 || (n.pitch >= 41 && n.pitch <= 50 && n.pitch !== 42 && n.pitch !== 44 && n.pitch !== 46 && n.pitch !== 49) || n.pitch === 64 ? 2 : n.pitch === 38 || n.pitch === 37 || n.pitch === 39 || n.pitch === 40 || n.pitch === 62 || n.pitch === 63 ? 1 : 0;
+      ctx.fillStyle = `rgba(40,30,0,${0.35 + (n.velocity / 127) * 0.6})`;
+      ctx.fillRect(nx, rows[row]!, Math.max(1.5, Math.min(3, ppt * 60)), rowH);
     }
   }
   if (r.kind === 'audio' && bottom - top > 4) {

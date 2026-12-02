@@ -1,0 +1,244 @@
+.editor {
+  display: grid;
+  grid-template-columns: minmax(190px, 240px) 260px minmax(260px, 1fr) 210px minmax(220px, 280px);
+  gap: 18px;
+  padding: 14px 18px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  font-size: var(--fs-label);
+  color: var(--text-primary);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--region-drummer);
+  color: #1b1b1d;
+}
+.name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.genre {
+  color: var(--text-secondary);
+}
+.desc {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+}
+.preset {
+  text-align: left;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.preset:hover {
+  background: var(--bg-pane-raised);
+}
+.preset[aria-selected='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.padColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.padWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-secondary);
+}
+.padLabelTop {
+  text-align: center;
+}
+.padLabelsBottom {
+  display: flex;
+  justify-content: space-between;
+}
+.pad {
+  position: relative;
+  height: 150px;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 25% 25%,
+    linear-gradient(0deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 25% 25%,
+    linear-gradient(45deg, rgba(255, 196, 64, 0.08), rgba(255, 196, 64, 0.28));
+  border: 1px solid var(--separator);
+  cursor: crosshair;
+  touch-action: none;
+}
+.pad:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.puck {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--region-drummer);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.button {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--separator);
+  background: var(--button);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.section {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.sectionLabel {
+  font-weight: 600;
+}
+.check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.knobs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.knob {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.follow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.segment {
+  display: inline-flex;
+  border: 1px solid var(--separator);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.segment button {
+  border: 0;
+  padding: 3px 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.segment button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.detailsTitle {
+  font-weight: 600;
+}
+.slider {
+  display: grid;
+  grid-template-columns: 70px auto 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.slider small {
+  color: var(--text-secondary);
+}
+.empty {
+  padding: 24px;
+  color: var(--text-secondary);
+}
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  overflow: auto;
+}
+.genreTitle {
+  font-size: var(--fs-label);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.drummers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 6px;
+}
+.drummerTile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--separator);
+  background: var(--bg-pane-raised);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.drummerTile[aria-selected='true'] {
+  border-color: var(--region-drummer);
+  box-shadow: 0 0 0 1px var(--region-drummer);
+}
+.drummerTile small {
+  color: var(--text-secondary);
+}

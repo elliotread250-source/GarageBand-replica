@@ -156,6 +156,8 @@ export const trackSchema = z.object({
   pitchCorrection: z.object({ amount: z.number().min(0).max(100), limitToKey: z.boolean() }).optional(),
   /** Audio Editor > Track: Enable Flex. */
   flex: z.boolean().optional(),
+  /** Drummer tracks: who plays (a drummer id from the content package). */
+  drummer: z.string().max(100).optional(),
   /** Smart Controls > Recording Settings (audio tracks). Missing means the defaults. */
   recording: z
     .object({

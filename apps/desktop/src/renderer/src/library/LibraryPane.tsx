@@ -1,4 +1,5 @@
-import type { PatchDef } from '@gbr/content';
+import { type PatchDef, findDrummer } from '@gbr/content';
+import { DrummerLibrary } from '../drummer/DrummerLibrary';
 import { Icon, type IconName } from '@gbr/ui-kit';
 import { useEffect, useMemo, useState } from 'react';
 import { useSoundLibrary } from '../audio/soundfonts';
@@ -57,8 +58,8 @@ export function LibraryPane() {
   if (track.type === 'drummer') {
     return (
       <div className={styles.pane} data-testid="pane-library">
-        <Hero name={track.patch.name || track.name} category="Drum Kit" />
-        <div className={styles.empty}>{t('library.drummerLater')}</div>
+        <Hero name={findDrummer(track.drummer).name} category={findDrummer(track.drummer).genre} />
+        <DrummerLibrary trackId={track.id} drummerId={findDrummer(track.drummer).id} kitId={track.patch.patchId} />
       </div>
     );
   }

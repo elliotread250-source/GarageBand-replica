@@ -1,6 +1,5 @@
 import type { EngineMessage } from '@gbr/engine';
-import { type Project, audioSegments, projectContentEnd, regionEnd, trackEvents } from '@gbr/model';
-import { isDrumPatch } from './drums';
+import { type Project, audioSegments, projectContentEnd, regionEnd } from '@gbr/model';
 import { dbToGain } from '@gbr/shared';
 import type { ExportFormat } from '@gbr/shared';
 import { create } from 'zustand';
@@ -9,7 +8,7 @@ import { ask } from '../state/dialogs';
 import { useProject } from '../state/project';
 import { useSelection } from '../state/selection';
 import { useUi } from '../state/ui';
-import { panToEngine, playableInstrument, playableLayer } from './engine-sync';
+import { eventsFor, panToEngine, playableInstrument, playableLayer } from './engine-sync';
 import type { ExportReply, ExportRequest } from './export.worker';
 import ExportWorker from './export.worker?worker';
 import { generalMidiData, loadGeneralMidi, useSoundLibrary } from './soundfonts';
@@ -87,7 +86,7 @@ export function engineMessages(doc: Project): EngineMessage[] {
         arp: track.patch.arp ?? null,
         layer: playableLayer(track.patch),
         liveInput: false,
-        events: trackEvents(doc, track, isDrumPatch(track.patch)),
+        events: eventsFor(doc, track),
         audio: audioSegments(track, (r) => clipForRegion(doc, track, r)),
         gain: dbToGain(track.volumeDb),
         pan: panToEngine(track.pan),
