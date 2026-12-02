@@ -8,7 +8,7 @@ import type { CaptureRing } from './capture';
 import { type InputConfig, InputStage } from './input';
 import { CMD, CommandQueue, METRO, RECORD_SIZE, STRIP, TARGET } from './queue';
 import { createEffect, createInstrument } from './registry';
-import { MASTER_SLOT, SharedState, TRANSPORT } from './shared-state';
+import { CALIBRATION_SLOT, MASTER_SLOT, SharedState, TRANSPORT } from './shared-state';
 import { EV, type EffectSlot, TrackStrip } from './strip';
 import { TempoMap, type TempoPoint } from './tempo-map';
 import { registerSoundFont } from './soundfont/bank';
@@ -87,6 +87,8 @@ export class Engine {
   private readonly capture: CaptureRing | null;
   /** This block's interface input channels (null when no input is connected). */
   private inputs: readonly Float32Array[] | null = null;
+  private calibrateAt = -1;
+  private calibrateEnd = -1;
   private readonly clipLookup = (id: string): ClipData | undefined => this.clips.get(id);
   /** Project sample where playback stopped, faded out over the next block; -1 when none. */
   private stopFadeFrom = -1;
@@ -386,6 +388,11 @@ export class Engine {
         case CMD.play: if (!this.playing) this.startPlayback(0, a > 0.5); break;
         case CMD.playWithCountIn: if (!this.playing) this.startPlayback(a, b > 0.5); break;
         case CMD.stop: if (this.playing) this.stopPlayback(); break;
+        case CMD.calibrate:
+          this.calibrateAt = this.engineSamples + Math.round(0.15 * this.sampleRate);
+          this.calibrateEnd = this.calibrateAt + this.sampleRate;
+          this.shared.transport[TRANSPORT.calibrateAt] = this.calibrateAt;
+          break;
         case CMD.setRecording:
           if (a > 0.5 && this.playing && !this.recording) {
             this.recording = true;
@@ -595,6 +602,7 @@ export class Engine {
     } else if (pL > 1 || pR > 1) {
       shared.transport[TRANSPORT.clipped] = 1;
     }
+    if (this.calibrateAt >= 0) this.calibrationBlock(mL, mR, frames);
     for (let i = 0; i < frames; i++) {
       outL[outOffset + i] = mL[i]!;
       outR[outOffset + i] = mR[i]!;
@@ -652,6 +660,31 @@ export class Engine {
         this.pos = this.cycleStart;
         this.cyclePass++;
       }
+    }
+  }
+
+  /**
+   * Latency calibration: a 5 ms, 1 kHz burst at -6 dBFS goes to the output at
+   * `calibrateAt`, and the raw first input channel is captured around it (on the same
+   * engine-sample clock), so the UI can measure the exact round trip.
+   */
+  private calibrationBlock(mL: Float32Array, mR: Float32Array, frames: number): void {
+    const start = this.engineSamples;
+    const burst = Math.round(0.005 * this.sampleRate);
+    for (let i = 0; i < frames; i++) {
+      const k = start + i - this.calibrateAt;
+      if (k < 0 || k >= burst) continue;
+      const v = 0.5 * Math.sin((2 * Math.PI * 1000 * k) / this.sampleRate);
+      mL[i] = mL[i]! + v;
+      mR[i] = mR[i]! + v;
+    }
+    const input = this.inputs?.[0];
+    if (input && this.capture && start + frames > this.calibrateAt - this.sampleRate * 0.1) {
+      this.capture.write(CALIBRATION_SLOT, start, input, null, 0, frames);
+    }
+    if (start + frames >= this.calibrateEnd) {
+      this.calibrateAt = -1;
+      this.shared.transport[TRANSPORT.calibrateAt] = -1;
     }
   }
 

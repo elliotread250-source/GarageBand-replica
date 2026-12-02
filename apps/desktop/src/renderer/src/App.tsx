@@ -21,6 +21,7 @@ import { PluginEditorWindow } from './smart/SmartControls';
 import { loadUserPatches } from './state/patches';
 import { AskDialogHost } from './components/AskDialog';
 import { ExportDialog, ExportProgress } from './components/ExportDialog';
+import { CalibrateDialog } from './components/CalibrateDialog';
 import { NewTrackDialog } from './components/NewTrackDialog';
 import { BottomPane, Library, RightPane } from './components/Panes';
 import { installEditCommands } from './commands/install-edit';
@@ -107,6 +108,7 @@ export function App() {
       {dialog === 'shortcuts' ? <ShortcutsDialog onClose={closeDialog} /> : null}
       {dialog === 'newTrack' ? <NewTrackDialog /> : null}
       {dialog === 'exportSong' ? <ExportDialog /> : null}
+      {dialog === 'calibrate' ? <CalibrateDialog /> : null}
       <ExportProgress />
       <AskDialogHost />
       {view === 'studio' ? <MusicalTypingWindow /> : null}

@@ -7,6 +7,8 @@ import { MAX_TRACKS } from '@gbr/shared';
  */
 export const METER_SLOTS = MAX_TRACKS + 1;
 export const MASTER_SLOT = MAX_TRACKS;
+/** Capture records with this slot carry raw input recorded for latency calibration. */
+export const CALIBRATION_SLOT = MAX_TRACKS + 1;
 const METER_FIELDS = 4; // peakL, peakR, rmsL, rmsR
 
 export const TRANSPORT = {
@@ -37,6 +39,8 @@ export const TRANSPORT = {
   feedback: 16,
   /** Capture-ring overruns since start (recorded audio was dropped). */
   captureOverruns: 17,
+  /** Engine sample (engineSamples clock) where the calibration burst starts; -1 when not calibrating. */
+  calibrateAt: 18,
 } as const;
 const TRANSPORT_FIELDS = 24;
 

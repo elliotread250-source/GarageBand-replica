@@ -98,3 +98,21 @@ test('cycle recording of audio makes a take folder; the takes menu switches and 
   await page.click('[role="menu"] >> text=Unpack Takes to New Tracks');
   await expect.poll(async () => (await docOf(page)).tracks.length).toBe(r.takes!.length);
 });
+
+test('Calibrate Latency plays a beep, listens, and reports (and stores) the result', async () => {
+  const { page } = ctx;
+  await page.click('[data-menu="record"]');
+  await page.click('[role="menu"] [data-command="record.calibrate"]');
+  const dialog = page.getByTestId('calibrate-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('calibrate-stored')).toContainText('No measurement stored');
+  await page.getByTestId('calibrate-start').click();
+  // The test machine's fake microphone does not hear the speaker, so either outcome is a valid report.
+  const result = page.getByTestId('calibrate-result');
+  await expect(result).toBeVisible({ timeout: 10_000 });
+  const text = (await result.textContent()) ?? '';
+  expect(text).toMatch(/Round trip measured|not heard/);
+  if (text.includes('Round trip measured')) await expect(page.getByTestId('calibrate-stored')).toContainText('Stored round trip');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});

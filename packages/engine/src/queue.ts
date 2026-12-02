@@ -35,6 +35,8 @@ export const CMD = {
   playWithCountIn: 17,
   /** Punch in: start recording at the current position while playing (a = 1) or stop recording (a = 0). */
   setRecording: 18,
+  /** Latency calibration: plays a short burst and captures the raw input around it. */
+  calibrate: 19,
 } as const;
 
 /** setParam targets: the instrument, or effect slot n as TARGET.effect + n. */

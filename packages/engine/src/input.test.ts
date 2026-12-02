@@ -132,3 +132,34 @@ describe('live audio input', () => {
     expect(Math.max(...positions)).toBeLessThan(SR * 2);
   });
 });
+
+describe('latency calibration', () => {
+  it('measures the round trip of a loopback exactly', async () => {
+    const { CALIBRATION_SLOT } = await import('./shared-state');
+    const ring = new CaptureRing(undefined, 1 << 18);
+    const e = new Engine({ sampleRate: SR, capture: ring });
+    const delay = 1234; // samples from output back to input
+    const loop = new Float32Array(SR * 2 + delay);
+    const outL = new Float32Array(BLOCK_SIZE);
+    const outR = new Float32Array(BLOCK_SIZE);
+    const input = new Float32Array(BLOCK_SIZE);
+    e.queue.push(CMD.calibrate);
+    let clickAt = -1;
+    for (let b = 0; b < SR * 1.5; b += BLOCK_SIZE) {
+      for (let i = 0; i < BLOCK_SIZE; i++) input[i] = b + i >= delay ? loop[b + i - delay]! : 0;
+      e.process(outL, outR, 0, BLOCK_SIZE, [input]);
+      loop.set(outL, b);
+      if (clickAt < 0) clickAt = e.shared.transport[TRANSPORT.calibrateAt]!;
+    }
+    let onset = -1;
+    ring.drain((slot, pos, _channels, samples) => {
+      expect(slot).toBe(CALIBRATION_SLOT);
+      for (let i = 0; i < samples.length && onset < 0; i++) if (Math.abs(samples[i]!) > 0.02) onset = pos + i;
+    });
+    expect(clickAt).toBeGreaterThan(0);
+    // The burst starts with sin(0) = 0; the first sample over the threshold is one sample later.
+    expect(onset - clickAt).toBeGreaterThanOrEqual(delay);
+    expect(onset - clickAt).toBeLessThanOrEqual(delay + 2);
+    expect(e.shared.transport[TRANSPORT.calibrateAt]).toBe(-1);
+  });
+});

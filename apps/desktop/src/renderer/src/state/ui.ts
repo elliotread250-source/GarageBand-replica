@@ -3,7 +3,7 @@ import { create } from 'zustand';
 
 export type RightPane = 'loops' | 'notepad' | 'media';
 export type BottomPane = 'smartControls' | 'editor';
-export type DialogId = 'about' | 'settings' | 'shortcuts' | 'newTrack' | 'exportSong';
+export type DialogId = 'about' | 'settings' | 'shortcuts' | 'newTrack' | 'exportSong' | 'calibrate';
 export type LcdMode = 'beatsProject' | 'beatsTime' | 'beats' | 'time';
 export type TemplateId = 'empty' | 'keyboard' | 'amp' | 'voice' | 'hiphop' | 'electronic' | 'songwriter';
 

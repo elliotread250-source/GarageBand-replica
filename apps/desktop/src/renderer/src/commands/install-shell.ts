@@ -21,6 +21,7 @@ export function installShellCommands(): void {
     },
     'app.settings': { run: () => ui().openDialog('settings') },
     'help.about': { run: () => ui().openDialog('about') },
+    'record.calibrate': { run: () => ui().openDialog('calibrate'), enabled: inStudio },
     'share.exportSong': {
       run: () => ui().openDialog('exportSong'),
       enabled: () => inStudio() && !useExport.getState().running,

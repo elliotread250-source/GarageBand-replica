@@ -1,4 +1,5 @@
 import { type AudioTake, commitAudioRecording, placeRecordedTake } from '@gbr/model';
+import { CALIBRATION_SLOT } from '@gbr/engine';
 import { t } from '../i18n';
 import { edit, useProject } from '../state/project';
 import { useUi } from '../state/ui';
@@ -47,6 +48,12 @@ interface Session {
 }
 
 let session: Session | null = null;
+let calibrationSink: ((pos: number, samples: Float32Array) => void) | null = null;
+
+/** Receives the raw input captured during latency calibration. */
+export function setCalibrationSink(sink: ((pos: number, samples: Float32Array) => void) | null): void {
+  calibrationSink = sink;
+}
 
 /** Audio tracks that record when Record is pressed (the engine captures exactly these). */
 export function audioRecordTargets(): { trackId: string; slot: number; channels: number }[] {
@@ -153,6 +160,10 @@ function flush(s: Session, take: TakeWriter): void {
 export function pollAudioRecorder(): void {
   const s = session;
   audio.capture.drain((slot, pos, channels, samples) => {
+    if (slot === CALIBRATION_SLOT) {
+      calibrationSink?.(pos, samples);
+      return;
+    }
     const rec = s?.tracks.get(slot);
     if (!s || !rec || s.failed) return;
     // A jump back in position is a cycle wrap: the next pass is a new take.

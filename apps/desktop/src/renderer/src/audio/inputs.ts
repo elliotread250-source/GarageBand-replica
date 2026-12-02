@@ -19,6 +19,14 @@ interface InputStore {
 export const useAudioInput = create<InputStore>(() => ({ state: 'closed', channels: 0, label: '' }));
 
 let stream: MediaStream | null = null;
+/** Tools that need the input open without an audio track (latency calibration). */
+let holds = 0;
+let refresh: () => void = () => undefined;
+
+export function holdInput(on: boolean): void {
+  holds = Math.max(0, holds + (on ? 1 : -1));
+  refresh();
+}
 let openedFor = '';
 let explained = false;
 
@@ -67,7 +75,7 @@ function close(): void {
 /** Keeps the interface open while the project has audio tracks, on the device chosen in Settings. */
 export function startInputManager(): void {
   const update = () => {
-    const hasAudioTracks = useProject.getState().doc.tracks.some((tr) => tr.type === 'audio');
+    const hasAudioTracks = holds > 0 || useProject.getState().doc.tracks.some((tr) => tr.type === 'audio');
     const deviceId = useUi.getState().settings?.audio.inputDeviceId ?? 'default';
     const state = useAudioInput.getState().state;
     if (!hasAudioTracks) {
@@ -77,6 +85,7 @@ export function startInputManager(): void {
     if (state === 'opening' || state === 'denied') return;
     if (!stream || openedFor !== deviceId) void open(deviceId);
   };
+  refresh = update;
   useProject.subscribe((s, prev) => {
     if (s.doc.tracks !== prev.doc.tracks) update();
   });
@@ -104,4 +113,22 @@ export async function handleFeedback(slot: number): Promise<void> {
   ]);
   // Turning it back on means the user accepts the risk: protection stays off for this track.
   if (choice === 'on') set(true, false);
+}
+
+/** Resolves once the input is open (or has failed). */
+export function inputReady(timeoutMs = 4000): Promise<boolean> {
+  return new Promise((resolve) => {
+    const done = (ok: boolean) => {
+      unsubscribe();
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const check = (state: InputState) => {
+      if (state === 'open') done(true);
+      else if (state === 'denied' || state === 'unavailable') done(false);
+    };
+    const unsubscribe = useAudioInput.subscribe((s) => check(s.state));
+    const timer = setTimeout(() => done(useAudioInput.getState().state === 'open'), timeoutMs);
+    check(useAudioInput.getState().state);
+  });
 }

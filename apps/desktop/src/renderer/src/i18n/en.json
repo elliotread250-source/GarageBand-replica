@@ -804,5 +804,16 @@
     "feedbackMessage": "Feedback detected — Monitoring was turned off. Use headphones to avoid feedback.",
     "monitoringOff": "Monitoring Off",
     "monitoringOn": "Monitoring On"
+  },
+  "calibrate": {
+    "title": "Calibrate Latency",
+    "intro": "Connect an output of your audio interface to input 1 with a cable, or hold the microphone close to the speaker, then press Start. A short beep plays and the time until it comes back in is stored for this input and output, so recordings line up with the click.",
+    "start": "Start",
+    "listening": "Listening…",
+    "none": "No measurement stored for this input and output yet. Recordings use the latency Windows reports.",
+    "stored": "Stored round trip for this input and output: {ms} ms.",
+    "measured": "Round trip measured: {ms} ms. Saved for this input and output.",
+    "notHeard": "The beep was not heard. Check that the output reaches input 1 and that the level is up, then try again.",
+    "noInput": "No audio input is available. Connect a microphone or audio interface first."
   }
 }
