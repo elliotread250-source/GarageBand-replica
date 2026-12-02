@@ -22,3 +22,7 @@ export * from './soundfont/sf2';
 export * from './soundfont/bank';
 export { buildSf2, sineSample } from './soundfont/build-sf2';
 export * from './pitch';
+export * from './stretch/onsets';
+export * from './stretch/wsola';
+export * from './stretch/psola';
+export * from './stretch/variant';
