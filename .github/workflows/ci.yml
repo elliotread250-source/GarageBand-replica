@@ -37,6 +37,14 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm licence-audit
       - run: pnpm test
+      - name: Performance report (32 tracks, 4 effects each; spec 1.2)
+        # Numbers from real Windows runner hardware go to the job summary; typical mixes must fit in one core.
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          "### Engine load, 32 tracks with 4 effects each" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          $env:BENCH = '1'; $env:BENCH_OUT = $env:GITHUB_STEP_SUMMARY
+          npx vitest run packages/engine/src/bench.test.ts
       - run: pnpm build
       - name: UI tests (Playwright for Electron)
         run: pnpm test:e2e

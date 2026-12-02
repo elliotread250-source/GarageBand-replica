@@ -2,6 +2,7 @@ import { Biquad, type BiquadType, biquadCoefs } from '../dsp/biquad';
 import { DelayLine } from '../dsp/delay-line';
 import { EnvelopeFollower } from '../dsp/follower';
 import { Lfo, lfoHz } from '../dsp/lfo';
+import { LowLatencyConvolver } from '../dsp/low-latency-convolver';
 import { Oversampler4 } from '../dsp/oversample';
 import { type Effect, ParamStore, type ProcessContext } from '../types';
 import { SYNC_LABELS } from '../util/sync';
@@ -184,11 +185,12 @@ export class AmpCore {
   private readonly voice = new Biquad();
   private readonly presence = new Biquad();
   private readonly sag = new EnvelopeFollower();
-  private ir: Float32Array = new Float32Array(IR_LENGTH);
-  private readonly hist = new Float32Array(IR_LENGTH * 2);
-  private hp = 0;
+  private readonly cab = new LowLatencyConvolver(IR_LENGTH, 64);
   private gain = 1;
   private bias = 0;
+  private tanhBias = 0;
+  /** The pre-amp transfer curve (made once: no allocation per sample). */
+  private readonly shape = (u: number) => Math.tanh(u + this.bias) - this.tanhBias;
   private stages = 1;
   private power = 0.5;
   private sagAmount = 0;
@@ -203,6 +205,7 @@ export class AmpCore {
     const sr = this.sampleRate;
     this.gain = 1 + (knobs.gain / 10) ** 2 * model.gain * 6;
     this.bias = model.bias;
+    this.tanhBias = Math.tanh(model.bias);
     this.stages = model.stages;
     this.power = model.power;
     this.sagAmount = model.sag;
@@ -221,13 +224,12 @@ export class AmpCore {
     this.treble.set('highshelf', shape.treble, 0.7, k(knobs.treble), sr);
     this.voice.set('peak', model.voiceHz, 0.9, model.voiceDb, sr);
     this.presence.set('highshelf', 3800, 0.7, k(knobs.presence) * 0.6, sr);
-    this.ir = ir;
+    this.cab.setIr(ir);
   }
 
   tick(x: number): number {
     let v = this.bright.tickL(this.inHp.tickL(x)) * this.gain;
-    const bias = this.bias;
-    const shape = (u: number) => Math.tanh(u + bias) - Math.tanh(bias);
+    const shape = this.shape;
     for (let s = 0; s < this.stages; s++) {
       v = this.os[s]!.processL(v, shape);
       v = this.stageHp[s]!.tickL(this.stageLp[s]!.tickL(v));
@@ -240,23 +242,15 @@ export class AmpCore {
     const drive = this.master * (1 - this.sagAmount * Math.min(0.6, e));
     v = Math.tanh(v * drive * (1 + this.power * 2)) / (1 + this.power);
     v = this.presence.tickL(v);
-    // Cabinet: direct FIR (zero latency).
-    const n = IR_LENGTH;
-    this.hist[this.hp] = v;
-    this.hist[this.hp + n] = v;
-    let y = 0;
-    const ir = this.ir;
-    const base = this.hp + n;
-    for (let i = 0; i < n; i++) y += ir[i]! * this.hist[base - i]!;
-    this.hp = (this.hp + 1) % n;
-    return y;
+    // Cabinet: zero-latency convolution.
+    return this.cab.tick(v);
   }
 
   reset(): void {
     for (const o of this.os) o.reset();
     for (const f of [...this.stageLp, ...this.stageHp, this.inHp, this.bright, this.bass, this.mid, this.treble, this.voice, this.presence]) f.reset();
     this.sag.reset();
-    this.hist.fill(0);
+    this.cab.reset();
   }
 }
 
@@ -342,6 +336,7 @@ export class AmpDesigner extends ParamStore implements Effect {
     const depth = v[13]! / 10;
     const hz = lfoHz(v[15]! >= 0.5, v[14]!, v[16]!, ctx.tempo);
     const spring = (v[4]! | 0) < 7;
+    const reverb = v[9]! >= 0.5 && v[10]! > 0;
     for (let i = 0; i < frames; i++) {
       let y = this.core.tick((l[i]! + r[i]!) * 0.5);
       if (fx) {
@@ -351,14 +346,16 @@ export class AmpDesigner extends ParamStore implements Effect {
           y = this.vib.read(2 + (1 + m) * depth * 0.003 * sr);
         } else y *= 1 - depth * 0.5 * (1 + m) * 0.9;
       }
-      let w = y;
-      if (spring) for (const f of this.disp) w = f.tickL(w);
-      this.wetL[i] = w;
-      this.wetR[i] = w;
+      if (reverb) {
+        let w = y;
+        if (spring) for (const f of this.disp) w = f.tickL(w);
+        this.wetL[i] = w;
+        this.wetR[i] = w;
+      }
       l[i] = y;
       r[i] = y;
     }
-    if (v[9]! >= 0.5 && v[10]! > 0) {
+    if (reverb) {
       this.verb.process(this.wetL, this.wetR, frames, ctx);
       const k = (v[10]! / 10) * 0.6;
       for (let i = 0; i < frames; i++) {
@@ -475,8 +472,13 @@ export class BassAmpDesigner extends ParamStore implements Effect {
     ]);
     this.core = new AmpCore(sampleRate);
   }
+  private compGain = 1;
+  private compStep = 0;
+  private index: Map<string, number> | null = null;
   private idx(id: string): number {
-    return this.params.findIndex((p) => p.id === id);
+    // Built once: no search or closure on the audio thread.
+    this.index ??= new Map(this.params.map((p, i) => [p.id, i]));
+    return this.index.get(id) ?? -1;
   }
   private val(id: string): number {
     return this.values[this.idx(id)]!;
@@ -498,8 +500,7 @@ export class BassAmpDesigner extends ParamStore implements Effect {
     this.comp.set(0.005, 0.15, sr);
     this.dirty = false;
   }
-  private eq(x: number): number {
-    const mode = this.val('eqMode') | 0;
+  private eq(x: number, mode: number): number {
     let y = x;
     if (mode === 1) for (const f of this.geq) y = f.tickL(y);
     else if (mode === 2) for (const f of this.peq) y = f.tickL(y);
@@ -514,18 +515,27 @@ export class BassAmpDesigner extends ParamStore implements Effect {
     const amount = this.val('compAmount') / 10;
     const outDb = this.val('output');
     const out = outDb <= -60 ? 0 : Math.pow(10, outDb / 20);
+    const mode = this.val('eqMode') | 0;
+    const makeup = 1 + amount * 0.8;
+    const slope = 1 - 1 / (1 + amount * 5);
     for (let i = 0; i < frames; i++) {
       let x = (l[i]! + r[i]!) * 0.5;
       if (compOn) {
         const e = this.comp.next(Math.abs(x));
-        const over = Math.max(0, 20 * Math.log10(e + 1e-9) + 30 - amount * 20);
-        x *= Math.pow(10, (-over * (1 - 1 / (1 + amount * 5))) / 20) * (1 + amount * 0.8);
+        // Gain computer at control rate (every 8 samples), ramped in between.
+        if ((i & 7) === 0) {
+          const over = Math.max(0, 20 * Math.log10(e + 1e-9) + 30 - amount * 20);
+          const target = Math.pow(10, (-over * slope) / 20) * makeup;
+          this.compStep = (target - this.compGain) / 8;
+        }
+        this.compGain += this.compStep;
+        x *= this.compGain;
       }
-      if (!post) x = this.eq(x);
+      if (!post) x = this.eq(x, mode);
       const amp = flow === 1 ? 0 : this.core.tick(x);
       const di = flow === 0 ? 0 : this.diTone.tickL(x);
       let y = flow === 0 ? amp : flow === 1 ? di : amp * blend + di * (1 - blend);
-      if (post) y = this.eq(y);
+      if (post) y = this.eq(y, mode);
       l[i] = y * out;
       r[i] = y * out;
     }
@@ -536,6 +546,8 @@ export class BassAmpDesigner extends ParamStore implements Effect {
   reset(): void {
     this.core.reset();
     this.comp.reset();
+    this.compGain = 1;
+    this.compStep = 0;
     for (const f of [...this.geq, ...this.peq, this.diTone]) f.reset();
   }
 }
