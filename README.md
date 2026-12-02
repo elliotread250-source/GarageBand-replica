@@ -36,6 +36,13 @@ If the repository is made private, that line can no longer see the release. Use 
 gh release download --repo elliotread250-source/GarageBand-replica --pattern "*Setup*.exe" --dir "$env:TEMP\gbr" --clobber; Start-Process (Get-ChildItem "$env:TEMP\gbr\*Setup*.exe" | Select-Object -First 1).FullName -ArgumentList '/S' -Wait; Start-Process "$env:LOCALAPPDATA\Programs\GarageBand Replica\GarageBand Replica.exe"
 ```
 
+If the Releases page is still empty (publishing needs the repository to let Actions create releases, see
+[PROGRESS.md](PROGRESS.md)), install the newest tested build straight from GitHub Actions with the GitHub CLI:
+
+```powershell
+$id = gh run list --repo elliotread250-source/GarageBand-replica --workflow ci.yml --status success --limit 1 --json databaseId -q '.[0].databaseId'; gh run download $id --repo elliotread250-source/GarageBand-replica --name installer --dir "$env:TEMP\gbr"; Start-Process (Get-ChildItem "$env:TEMP\gbr\*Setup*.exe" | Select-Object -First 1).FullName -ArgumentList '/S' -Wait; Start-Process "$env:LOCALAPPDATA\Programs\GarageBand Replica\GarageBand Replica.exe"
+```
+
 ### SmartScreen warning
 
 The installer is not code-signed. Windows SmartScreen may show "Windows protected your PC". Choose

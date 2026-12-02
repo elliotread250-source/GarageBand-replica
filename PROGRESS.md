@@ -2,7 +2,7 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 to 3, tagged v0.1.0. Phase 3 added MIDI recording (count-in, punch-in, cycle takes or
+- Finished: Phases 0 to 3 (version 0.1.0, built, tested and install-smoke-tested on Windows by CI). Phase 3 added MIDI recording (count-in, punch-in, cycle takes or
   merge, Capture Last Performance), the Piano Roll with region inspector and controller lanes, the SF2 sampler
   (E1) with the MIT-licensed FluidR3 General MIDI SoundFont, the Library pane (109 curated patches plus the
   General MIDI bank, user patches, Compare), Smart Controls with plug-in slots, the Keyboard Collection template
@@ -12,6 +12,17 @@
 - Next three steps: (1) Phase 4: audio tracks with inputs, monitoring, feedback protection, gate and recording
   to disk with latency compensation. (2) Waveform peaks, audio regions, import of WAV/AIFF/FLAC/MP3/M4A/OGG and
   MIDI files. (3) Audio Editor, tuner, then time-stretch and pitch (follow tempo, transpose, flex, reverse).
+- Release v0.1.0 is blocked on one owner action. The Release workflow (run 46787026992, commit e15df72)
+  passed every step on Windows, but GitHub refused the final "create release" call with
+  "HTTP 403: Resource not accessible by integration", although the job token had `contents: write` and the
+  repository has no rulesets. The session cannot read or change Actions settings. Owner: open the
+  repository's Settings > Actions > General, set Workflow permissions to "Read and write permissions",
+  save, then re-run that failed Release run (Actions > Release > Re-run failed jobs). It tags v0.1.0 on
+  e15df72 and publishes the installer. Until then the 0.1.0 installer is the `installer` artifact of CI run
+  46785626285 (commit 22e1636, kept until 2026-12-09); README > Install has a command for it.
+- Phase 4 in progress: audio regions play (engine, waveforms, missing-file hatching), project media folders,
+  import of audio and MIDI files are done; live input, recording, Audio Editor, tuner and time-stretch are next.
+  The branch version is 0.2.0-dev, which the release workflow skips.
 - Model: Opus 5.5 since the Fable usage warning; stay on Opus 5.5.
 - The General MIDI SoundFont is not in git. Fetch it once with `node tools/fetch-soundfont.mjs` (pinned by
   SHA-256; CI caches it). Without it sampler patches fall back to their synth stand-ins.
@@ -166,6 +177,8 @@ no Windows desktop.
       pedal is captured.
 - [ ] Export: the Windows save dialog opens in the project's Bounces folder (or Music), the taskbar button shows
       progress, "Show in Explorer" selects the file, and the exported song sounds like playback on real speakers.
+- [ ] Dragging audio and MIDI files from Explorer onto the tracks area (the UI tests cannot create OS file
+      drops; menu import is tested).
 - [ ] Loading the 148 MB General MIDI library on a typical laptop takes a few seconds at most and does not
       stall playback.
 
@@ -178,7 +191,7 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [x] Save / open / save-as / revert / recent
 - [x] Autosave and crash recovery
 - [ ] Missing-media relink
-- [ ] Import WAV / AIFF / FLAC / MP3 / M4A / OGG / MIDI / movie
+- [~] Import WAV / AIFF / FLAC / MP3 / M4A / OGG / MIDI / movie (audio and MIDI files import from the menu, Ctrl+Shift+I and Explorer drops; movies arrive with Phase 9)
 - [~] Export WAV / AIFF / FLAC / MP3 / AAC / OGG with quality options, cycle-only, auto-normalize, tail handling (WAV, AIFF and MP3 with every quality option, cycle-only, Auto Normalize and tail handling work; FLAC, AAC and Ogg are Phase 10)
 - [ ] Ringtone, stems, MIDI, archive, PDF score
 
@@ -253,7 +266,7 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [ ] Accessibility checks
 - [ ] Performance budgets met
 - [x] Repo exists with README, licences, CI
-- [ ] Tagged release with downloadable installer
+- [~] Tagged release with downloadable installer (the Release workflow builds and tests it; publishing is refused until the owner allows Actions to create releases, see the hand-off note; the installer is downloadable as a CI artifact meanwhile)
 - [x] THIRD_PARTY_NOTICES.md lists every bundled asset
 - [x] Licence audit script finds no Apple content and no unlicensed assets
 - [~] Installed and launched on the owner's PC, or the install command handed over and saved in the README (command is in the README; first release not yet tagged)
