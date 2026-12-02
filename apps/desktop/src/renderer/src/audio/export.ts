@@ -8,7 +8,7 @@ import { ask } from '../state/dialogs';
 import { useProject } from '../state/project';
 import { useSelection } from '../state/selection';
 import { useUi } from '../state/ui';
-import { panToEngine, playableInstrument } from './engine-sync';
+import { panToEngine, playableInstrument, playableLayer } from './engine-sync';
 import type { ExportReply, ExportRequest } from './export.worker';
 import ExportWorker from './export.worker?worker';
 import { generalMidiData, loadGeneralMidi, useSoundLibrary } from './soundfonts';
@@ -84,6 +84,7 @@ export function engineMessages(doc: Project): EngineMessage[] {
         instrument: playableInstrument(track.patch),
         effects: track.patch.effects,
         arp: track.patch.arp ?? null,
+        layer: playableLayer(track.patch),
         liveInput: false,
         events: trackEvents(doc, track),
         audio: audioSegments(track, (r) => clipForRegion(doc, track, r)),

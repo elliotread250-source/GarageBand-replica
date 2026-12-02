@@ -81,6 +81,9 @@ export function defaultSmart(def: PatchDef): Record<string, number> {
     if (t?.kind === 'instrument') {
       const value = def.instrument?.state[t.param];
       if (value !== undefined) v = c.kind === 'switch' ? (value > t.min ? 1 : 0) : unmapValue(t, value);
+    } else if (t?.kind === 'layer') {
+      const value = def.layer?.state[t.param];
+      if (value !== undefined) v = c.kind === 'switch' ? (value > t.min ? 1 : 0) : unmapValue(t, value);
     } else if (t?.kind === 'effect') {
       const value = def.effects[t.slot]?.state[t.param];
       if (value !== undefined) v = c.kind === 'switch' ? (value > Math.min(t.min, t.max) ? 1 : 0) : unmapValue(t, value);
@@ -99,6 +102,7 @@ export function applySmart(def: PatchDef, smartIn?: Record<string, number>): App
   const instrument: Processor | null = def.instrument ? { ...def.instrument, state: { ...def.instrument.state } } : null;
   const fallback: Processor | null = def.fallback ? { ...def.fallback, state: { ...def.fallback.state } } : null;
   const effects = def.effects.map((e) => ({ ...e, state: { ...e.state } }));
+  const layer: Processor | null = def.layer ? { ...def.layer, state: { ...def.layer.state } } : null;
   let echoSend = def.sends?.echo;
   let reverbSend = def.sends?.reverb;
   for (const control of def.layout.controls) {
@@ -113,6 +117,8 @@ export function applySmart(def: PatchDef, smartIn?: Record<string, number>): App
         if (instrument) instrument.state[t.param] = v;
         // Synth fallbacks follow controls they share names with.
         if (fallback && instrument?.typeId === fallback.typeId) fallback.state[t.param] = v;
+      } else if (t.kind === 'layer') {
+        if (layer) layer.state[t.param] = mapped;
       } else if (t.kind === 'effect') {
         const fx = effects[t.slot];
         if (fx) fx.state[t.param] = mapped;
@@ -123,7 +129,7 @@ export function applySmart(def: PatchDef, smartIn?: Record<string, number>): App
   const values: Record<string, number> = {};
   for (const c of def.layout.controls) values[c.id] = smart[c.id] ?? c.default;
   return {
-    patch: { patchId: def.id, name: def.name, category: def.path[0] ?? '', instrument, effects, smart: values, fallback, arp: def.arp ? { ...def.arp, state: { ...def.arp.state } } : null },
+    patch: { patchId: def.id, name: def.name, category: def.path[0] ?? '', instrument, effects, smart: values, fallback, arp: def.arp ? { ...def.arp, state: { ...def.arp.state } } : null, layer },
     echoSend,
     reverbSend,
   };
@@ -139,6 +145,7 @@ export function applySmartToPatch(patch: Patch, def: PatchDef, values: Record<st
   const instrument = patch.instrument ? { ...patch.instrument, state: { ...patch.instrument.state } } : null;
   const fallback = patch.fallback ? { ...patch.fallback, state: { ...patch.fallback.state } } : patch.fallback ?? null;
   const effects = patch.effects.map((e) => ({ ...e, state: { ...e.state } }));
+  const layer = patch.layer ? { ...patch.layer, state: { ...patch.layer.state } } : (patch.layer ?? null);
   let echoSend: number | undefined;
   let reverbSend: number | undefined;
   const smart = { ...patch.smart };
@@ -154,6 +161,8 @@ export function applySmartToPatch(patch: Patch, def: PatchDef, values: Record<st
         const v = control.kind === 'switch' ? (value >= 0.5 ? on : t.min) : mapped;
         if (instrument) instrument.state[t.param] = v;
         if (fallback && instrument?.typeId === fallback.typeId) fallback.state[t.param] = v;
+      } else if (t.kind === 'layer') {
+        if (layer) layer.state[t.param] = mapped;
       } else if (t.kind === 'effect') {
         const fx = effects[t.slot];
         if (fx) fx.state[t.param] = mapped;
@@ -161,5 +170,5 @@ export function applySmartToPatch(patch: Patch, def: PatchDef, values: Record<st
       else reverbSend = mapped;
     }
   }
-  return { patch: { ...patch, instrument, fallback, effects, smart }, echoSend, reverbSend };
+  return { patch: { ...patch, instrument, fallback, effects, smart, layer }, echoSend, reverbSend };
 }

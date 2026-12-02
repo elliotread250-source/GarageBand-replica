@@ -43,6 +43,8 @@ export interface TrackConfig {
   input?: InputConfig | null;
   /** Arpeggiator settings (E14), or null for none. */
   arp?: ProcessorConfig | null;
+  /** A second instrument layered with the first, or null. */
+  layer?: ProcessorConfig | null;
 }
 
 /** Structural changes. These allocate, so they are applied between blocks, never inside the render loop. */
@@ -52,6 +54,7 @@ export type EngineMessage =
   | { type: 'setEffects'; slot: number; effects: ProcessorConfig[] }
   | { type: 'setEvents'; slot: number; events: Int32Array }
   | { type: 'setArp'; slot: number; arp: ProcessorConfig | null }
+  | { type: 'setLayer'; slot: number; layer: ProcessorConfig | null }
   | { type: 'setTempoMap'; points: TempoPoint[] }
   | { type: 'setTimeSignature'; numerator: number; denominator: number }
   | { type: 'setMasterEffects'; effects: ProcessorConfig[] }
@@ -220,6 +223,7 @@ export class Engine {
           if (c.audio) this.assignAudio(strip, c.audio);
           if (c.input !== undefined) this.assignInput(strip, c.input);
           if (c.arp !== undefined) this.assignArp(strip, c.arp);
+          if (c.layer !== undefined) strip.layer = this.buildInstrument(c.layer, strip.layer);
           this.tracks[msg.slot] = strip;
         }
         this.rebuildSlots();
@@ -243,6 +247,11 @@ export class Engine {
       case 'setArp': {
         const strip = this.tracks[msg.slot];
         if (strip) this.assignArp(strip, msg.arp);
+        break;
+      }
+      case 'setLayer': {
+        const strip = this.tracks[msg.slot];
+        if (strip) strip.layer = this.buildInstrument(msg.layer, strip.layer);
         break;
       }
       case 'setTempoMap': {
@@ -422,7 +431,11 @@ export class Engine {
         case CMD.pitchBend: this.liveEvent(slot, EV.pitchBend, Math.round(a * 8191) + 8192, 0); break;
         case CMD.aftertouch: this.liveEvent(slot, EV.aftertouch, Math.round(a * 127), 0); break;
         case CMD.allNotesOff:
-          for (const s of this.slots) if (slot < 0 || s === slot) this.tracks[s]!.instrument?.allNotesOff();
+          for (const s of this.slots) {
+            if (slot >= 0 && s !== slot) continue;
+            this.tracks[s]!.instrument?.allNotesOff();
+            this.tracks[s]!.layer?.allNotesOff();
+          }
           break;
         case CMD.setParam: this.setParam(slot, a, b, c); break;
         case CMD.setStrip: this.setStrip(slot, a, b); break;

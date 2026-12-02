@@ -3,6 +3,7 @@ import type { Patch, Processor } from '@gbr/model';
 /** Where a Smart Control writes: an instrument or effect parameter, or a track send. */
 export type SmartTarget =
   | { kind: 'instrument'; param: string; min: number; max: number; curve?: 'lin' | 'exp' }
+  | { kind: 'layer'; param: string; min: number; max: number; curve?: 'lin' | 'exp' }
   | { kind: 'effect'; slot: number; param: string; min: number; max: number; curve?: 'lin' | 'exp' }
   | { kind: 'send'; send: 'echo' | 'reverb'; min: number; max: number };
 
@@ -34,6 +35,8 @@ export interface PatchDef {
   fallback?: Processor | null;
   /** Arpeggiator in front of the instrument (spec 13.17 patches have it on). */
   arp?: Processor | null;
+  /** A second instrument layered with the first. */
+  layer?: Processor | null;
   effects: Processor[];
   layout: SmartLayout;
   /** Starting knob positions (0..1) that differ from what the patch's own parameters imply. */

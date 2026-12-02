@@ -20,6 +20,10 @@ export interface EffectSlot {
  */
 export class TrackStrip {
   instrument: Instrument | null = null;
+  /** A second instrument layered with the first (piano and pad, piano and strings...). */
+  layer: Instrument | null = null;
+  private readonly layerL = new Float32Array(128);
+  private readonly layerR = new Float32Array(128);
   /** Audio regions (audio tracks), or null. Mixed in before the insert effects. */
   audio: AudioPlayer | null = null;
   /** Live audio input (audio tracks that listen to the interface), or null. */
@@ -164,6 +168,23 @@ export class TrackStrip {
     if (kind === EV.controlChange) for (const slot of this.effects) slot.effect.controlChange?.(d1, d2);
     const inst = this.instrument;
     if (!inst) return;
+    this.send(inst, kind, d1, d2);
+    if (this.layer) this.send(this.layer, kind, d1, d2);
+  }
+
+  /** The instrument writes its range; a layer is added on top. */
+  private renderInstruments(inst: Instrument, l: Float32Array, r: Float32Array, offset: number, n: number, ctx: ProcessContext): void {
+    inst.process(l, r, offset, n, ctx);
+    const layer = this.layer;
+    if (!layer) return;
+    layer.process(this.layerL, this.layerR, offset, n, ctx);
+    for (let i = offset; i < offset + n; i++) {
+      l[i] = l[i]! + this.layerL[i]!;
+      r[i] = r[i]! + this.layerR[i]!;
+    }
+  }
+
+  private send(inst: Instrument, kind: number, d1: number, d2: number): void {
     switch (kind) {
       case EV.noteOn:
         if (d2 > 0) inst.noteOn(d1, d2 / 127);
@@ -201,7 +222,7 @@ export class TrackStrip {
     // Audio tracks: controllers still reach the effects (Pedalboard macros), even while silent.
     if (!inst) for (let i = 0; i < count; i++) this.dispatch(this.blockEvents[i * FIELDS + 1]!, this.blockEvents[i * FIELDS + 2]!, this.blockEvents[i * FIELDS + 3]!);
     const arpBusy = this.arp !== null && this.arp.enabled && this.arp.busy;
-    const sourceIdle = (!inst || (count === 0 && inst.isIdle() && !arpBusy)) && !hasAudio;
+    const sourceIdle = (!inst || (count === 0 && inst.isIdle() && (!this.layer || this.layer.isIdle()) && !arpBusy)) && !hasAudio;
     if (sourceIdle) {
       // Keep rendering until the insert effects have rung out; strips that never sounded skip at once.
       if (this.silentSamples > tail * ctx.sampleRate + 2048 + this.compDelay || (!inst && !this.active)) {
@@ -221,12 +242,12 @@ export class TrackStrip {
         const o = i * FIELDS;
         const at = e[o]!;
         if (at > pos) {
-          inst.process(l, r, pos, at - pos, ctx);
+          this.renderInstruments(inst, l, r, pos, at - pos, ctx);
           pos = at;
         }
         this.dispatch(e[o + 1]!, e[o + 2]!, e[o + 3]!);
       }
-      if (pos < frames) inst.process(l, r, pos, frames - pos, ctx);
+      if (pos < frames) this.renderInstruments(inst, l, r, pos, frames - pos, ctx);
     } else {
       l.fill(0, 0, frames);
       r.fill(0, 0, frames);
@@ -335,6 +356,7 @@ export class TrackStrip {
 
   reset(): void {
     this.instrument?.reset();
+    this.layer?.reset();
     for (const slot of this.effects) slot.effect.reset();
     this.sounding.fill(0);
     this.soundingCount = 0;

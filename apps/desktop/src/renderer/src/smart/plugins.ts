@@ -91,6 +91,7 @@ function clonePatch(p: Patch): Patch {
     effects: p.effects.map((e) => ({ ...e, state: { ...e.state } })),
     smart: { ...p.smart },
     arp: p.arp ? { ...p.arp, state: { ...p.arp.state } } : (p.arp ?? null),
+    layer: p.layer ? { ...p.layer, state: { ...p.layer.state } } : (p.layer ?? null),
   };
 }
 

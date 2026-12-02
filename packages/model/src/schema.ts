@@ -32,6 +32,8 @@ export const patchSchema = z.object({
   fallback: processorSchema.nullable().optional(),
   /** Arpeggiator in front of the instrument (typeId 'arpeggiator'; its "on" parameter switches it). */
   arp: processorSchema.nullable().optional(),
+  /** A second instrument layered with the first (same notes), e.g. a pad under a piano. */
+  layer: processorSchema.nullable().optional(),
 });
 
 export const noteSchema = z.object({

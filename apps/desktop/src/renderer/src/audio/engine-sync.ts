@@ -21,6 +21,13 @@ export function playableInstrument(patch: Patch): Patch['instrument'] {
   return inst;
 }
 
+/** The layered instrument the engine should run (skipped when it needs a missing sample library). */
+export function playableLayer(patch: Patch): Patch['instrument'] {
+  const layer = patch.layer ?? null;
+  if (layer && LIBRARY_ENGINES.has(layer.typeId) && useSoundLibrary.getState().gm !== 'ready') return null;
+  return layer;
+}
+
 /** The arpeggiator the engine should run for a patch (null when off or absent). */
 export function arpFor(patch: Patch): Patch['instrument'] {
   return patch.arp ?? null;
@@ -125,6 +132,7 @@ function sync(doc: Project): void {
           instrument: playableInstrument(track.patch),
           effects: track.patch.effects,
           arp: arpFor(track.patch),
+          layer: playableLayer(track.patch),
           liveInput: live,
           events: trackEvents(doc, track),
           audio: segments,
@@ -146,6 +154,7 @@ function sync(doc: Project): void {
       }
       if (prev.patch.effects !== track.patch.effects) audio.post({ type: 'setEffects', slot: mirror.slot, effects: track.patch.effects });
       if (prev.patch.arp !== track.patch.arp) audio.post({ type: 'setArp', slot: mirror.slot, arp: arpFor(track.patch) });
+      if (prev.patch.layer !== track.patch.layer) audio.post({ type: 'setLayer', slot: mirror.slot, layer: playableLayer(track.patch) });
       sendStrip(mirror.slot, track, prev);
     }
     if (prev.regions !== track.regions || transpositionChanged) audio.post({ type: 'setEvents', slot: mirror.slot, events: trackEvents(doc, track) });
@@ -222,6 +231,7 @@ export function startEngineSync(): void {
     if (s.gm === prev.gm) return;
     for (const mirror of slots.values()) {
       if (LIBRARY_ENGINES.has(mirror.track.patch.instrument?.typeId ?? '')) audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(mirror.track.patch) });
+      if (LIBRARY_ENGINES.has(mirror.track.patch.layer?.typeId ?? '')) audio.post({ type: 'setLayer', slot: mirror.slot, layer: playableLayer(mirror.track.patch) });
     }
   });
   // A file loading or a variant finishing changes which clip a region plays.
