@@ -74,6 +74,7 @@ export function engineMessages(doc: Project): EngineMessage[] {
     { type: 'setTempoMap', points: doc.tempo.map((p) => ({ tick: p.tick, bpm: p.bpm, ramp: p.ramp })) },
     { type: 'setTimeSignature', numerator: doc.timeSignature.numerator, denominator: doc.timeSignature.denominator },
     { type: 'setMasterSends', echo: doc.master.echo.state, reverb: doc.master.reverb.state },
+    { type: 'setMasterEffects', effects: doc.master.patch.effects },
   ];
   doc.tracks.forEach((track, slot) => {
     messages.push({
@@ -134,6 +135,7 @@ export async function exportSong(options: ExportOptions): Promise<void> {
       messages: engineMessages(doc),
       soundFont: generalMidiData(),
       masterGain: dbToGain(doc.master.volumeDb),
+      masterPan: panToEngine(doc.master.pan),
       startTick: range.start,
       endTick: range.end,
       format: options.format,

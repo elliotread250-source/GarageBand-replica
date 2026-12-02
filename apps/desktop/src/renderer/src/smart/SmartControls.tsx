@@ -10,12 +10,17 @@ import { showContextMenu } from '../components/Menu';
 import { t } from '../i18n';
 import { prompt } from '../state/dialogs';
 import { useCompare } from '../state/compare';
-import { defForPatch, setSmart } from '../state/patches';
+import { MASTER_ID, defForPatch, setSmart } from '../state/patches';
+import { MasterControls } from './MasterControls';
+import { EqView } from './EqView';
 import { endGesture, useProject } from '../state/project';
-import { MAX_EFFECT_SLOTS, addEffect, applyPreset, pluginMenu, presetsFor, moveEffect, pluginName, removeEffect, setPluginParam, setSend, toggleBypass, usePluginEditor } from './plugins';
+import { MAX_EFFECT_SLOTS, setMasterSendParam, addEffect, applyPreset, pluginMenu, presetsFor, moveEffect, pluginName, removeEffect, setPluginParam, setSend, toggleBypass, usePluginEditor } from './plugins';
 import styles from './Smart.module.css';
 
 const useInspector = create<{ open: boolean }>(() => ({ open: true }));
+
+/** Track or Master tab of the Smart Controls pane. */
+export const useSmartTab = create<{ tab: 'track' | 'master'; view: 'controls' | 'eq' }>(() => ({ tab: 'track', view: 'controls' }));
 
 export function SmartControlsPane() {
   const doc = useProject((s) => s.doc);
@@ -23,6 +28,8 @@ export function SmartControlsPane() {
   const inspector = useInspector((s) => s.open);
   const track = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId) ?? null;
   const na = t('common.notAvailable');
+  const tab = useSmartTab((s) => s.tab);
+  const view = useSmartTab((s) => s.view);
 
   return (
     <div className={styles.pane} data-testid="pane-smart-controls">
@@ -31,8 +38,8 @@ export function SmartControlsPane() {
           <Icon name="info" size={14} />
         </button>
         <div className={styles.seg} role="group">
-          <button aria-pressed>{t('smart.track')}</button>
-          <button disabled title={na}>{t('smart.master')}</button>
+          <button aria-pressed={tab === 'track'} onClick={() => useSmartTab.setState({ tab: 'track' })} data-testid="smart-tab-track">{t('smart.track')}</button>
+          <button aria-pressed={tab === 'master'} onClick={() => useSmartTab.setState({ tab: 'master' })} data-testid="smart-tab-master">{t('smart.master')}</button>
         </div>
         <button
           className={styles.btn}
@@ -46,16 +53,20 @@ export function SmartControlsPane() {
         </button>
         <span className={styles.spacer} />
         <div className={styles.seg} role="group">
-          <button aria-pressed>{t('smart.controls')}</button>
-          <button disabled title={na}>{t('smart.eq')}</button>
+          <button aria-pressed={view === 'controls'} onClick={() => useSmartTab.setState({ view: 'controls' })} data-testid="smart-view-controls">{t('smart.controls')}</button>
+          <button aria-pressed={view === 'eq'} onClick={() => useSmartTab.setState({ view: 'eq' })} data-testid="smart-view-eq">{t('smart.eq')}</button>
         </div>
         <span className={styles.spacer} />
         <button className={styles.btn} disabled title={na}>{t('smart.arpeggiator')}</button>
       </div>
-      {track ? (
+      {view === 'eq' && (tab === 'master' || track) ? (
+        <EqView ownerId={tab === 'master' ? MASTER_ID : track!.id} patch={tab === 'master' ? doc.master.patch : track!.patch} />
+      ) : tab === 'master' ? (
+        <MasterControls />
+      ) : track ? (
         <div className={styles.body}>
           {inspector || track.type === 'audio' ? <Inspector track={track} /> : null}
-          <Face track={track} />
+          <Face ownerId={track.id} patch={track.patch} type={track.type} />
         </div>
       ) : (
         <div className={styles.empty}>{t('panes.smartEmpty')}</div>
@@ -64,9 +75,9 @@ export function SmartControlsPane() {
   );
 }
 
-function Face({ track }: { track: Track }) {
-  const def = defForPatch(track.patch, track.type);
-  const values = { ...defaultSmart(def), ...track.patch.smart };
+export function Face({ ownerId, patch, type }: { ownerId: string; patch: Track['patch']; type: Track['type'] | 'master' }) {
+  const def = defForPatch(patch, type);
+  const values = { ...defaultSmart(def), ...patch.smart };
   if (def.layout.controls.length === 0) return <div className={styles.empty}>{t('smart.noControls')}</div>;
   return (
     <div className={styles.panel}>
@@ -76,7 +87,7 @@ function Face({ track }: { track: Track }) {
           return (
             <div key={c.id} className={styles.control} data-smart={c.id}>
               {c.kind === 'switch' ? (
-                <button className={styles.switch} aria-pressed={v >= 0.5} aria-label={c.label} onClick={() => setSmart(track.id, c.id, v >= 0.5 ? 0 : 1)} />
+                <button className={styles.switch} aria-pressed={v >= 0.5} aria-label={c.label} onClick={() => setSmart(ownerId, c.id, v >= 0.5 ? 0 : 1)} />
               ) : (
                 <Knob
                   value={v}
@@ -86,7 +97,7 @@ function Face({ track }: { track: Track }) {
                   label={c.label}
                   size={54}
                   format={(x) => `${Math.round(x * 100)}%`}
-                  onChange={(x) => setSmart(track.id, c.id, x)}
+                  onChange={(x) => setSmart(ownerId, c.id, x)}
                   onCommit={endGesture}
                   testId={`smart-knob-${c.id}`}
                 />
@@ -196,12 +207,14 @@ function Inspector({ track }: { track: Track }) {
 export function PluginEditorWindow() {
   const { trackId, target } = usePluginEditor();
   const doc = useProject((s) => s.doc);
-  const track = doc.tracks.find((tr) => tr.id === trackId);
+  const isMaster = trackId === MASTER_ID;
+  const track = isMaster ? { id: MASTER_ID, name: t('smart.master'), patch: doc.master.patch } : doc.tracks.find((tr) => tr.id === trackId);
   if (!track || target === null) return null;
-  const proc = target === 'instrument' ? track.patch.instrument : track.patch.effects[target];
+  const proc = target === 'echo' || target === 'reverb' ? doc.master[target] : target === 'instrument' ? track.patch.instrument : track.patch.effects[target];
   if (!proc) return null;
-  const specs = processorSpecs(proc.typeId).filter((p) => p.automatable !== false && p.max > p.min);
-  const title = `${track.name}: ${pluginName(proc.typeId, target === 'instrument' ? 'instrument' : 'effect')}`;
+  // The shared Echo and Reverb always run fully wet on their buses.
+  const specs = processorSpecs(proc.typeId).filter((p) => p.automatable !== false && p.max > p.min && !((target === 'echo' || target === 'reverb') && p.id === 'mix'));
+  const title = target === 'echo' ? t('smart.masterEcho') : target === 'reverb' ? t('smart.masterReverb') : `${track.name}: ${pluginName(proc.typeId, target === 'instrument' ? 'instrument' : 'effect')}`;
   return (
     <FloatingWindow title={title} onClose={() => usePluginEditor.setState({ trackId: null, target: null })} initial={{ x: Math.max(20, window.innerWidth / 2 - 210), y: 140 }} testId="plugin-editor">
       {typeof target === 'number' ? <EffectHeader key={`${track.id}:${target}:${proc.typeId}`} trackId={track.id} index={target} typeId={proc.typeId} state={proc.state} bypass={Boolean(proc.bypass)} /> : null}
@@ -209,7 +222,7 @@ export function PluginEditorWindow() {
       <div className={styles.editor}>
         {specs.map((spec) => {
           const value = proc.state[spec.id] ?? spec.default;
-          const set = (v: number) => setPluginParam(track.id, target, spec.id, v, spec.name);
+          const set = (v: number) => (target === 'echo' || target === 'reverb' ? setMasterSendParam(target, spec.id, v, spec.name) : setPluginParam(track.id, target, spec.id, v, spec.name));
           let control;
           if (spec.curve === 'enum' && spec.options) {
             control = (

@@ -103,6 +103,19 @@ export class AudioEngineClient {
     this.inputSource.connect(this.node);
   }
 
+  private outputAnalyser: AnalyserNode | null = null;
+  /** An analyser on the engine output (the EQ view's spectrum), created on first use. */
+  outputAnalyser_(): AnalyserNode | null {
+    if (!this.context || !this.node) return null;
+    if (!this.outputAnalyser) {
+      this.outputAnalyser = this.context.createAnalyser();
+      this.outputAnalyser.fftSize = 4096;
+      this.outputAnalyser.smoothingTimeConstant = 0.75;
+      this.node.connect(this.outputAnalyser);
+    }
+    return this.outputAnalyser;
+  }
+
   /** An analyser on the interface input (for the tuner), or null when no input is connected. */
   tapInput(fftSize = 4096): AnalyserNode | null {
     if (!this.context || !this.inputSource) return null;
@@ -125,6 +138,8 @@ export class AudioEngineClient {
   }
 
   async shutdown(): Promise<void> {
+    this.outputAnalyser?.disconnect();
+    this.outputAnalyser = null;
     this.inputSource?.disconnect();
     this.inputSource = null;
     this.node?.disconnect();

@@ -8,6 +8,7 @@ export interface ExportRequest {
   messages: EngineMessage[];
   soundFont: { meta: SoundFontMeta; data: Int16Array } | null;
   masterGain: number;
+  masterPan: number;
   startTick: number;
   endTick: number;
   format: 'wav' | 'aiff' | 'mp3';
@@ -64,6 +65,7 @@ self.onmessage = (event: MessageEvent<ExportRequest>) => {
     if (req.soundFont) engine.handleMessage({ type: 'loadSoundFont', id: 'gm', meta: req.soundFont.meta, data: req.soundFont.data });
     for (const m of req.messages) engine.handleMessage(m);
     engine.queue.push(CMD.setStrip, MASTER_SLOT, STRIP.gain, req.masterGain);
+    engine.queue.push(CMD.setStrip, MASTER_SLOT, STRIP.pan, req.masterPan);
     const scale = req.format === 'mp3' ? 0.8 : 1;
     const out = renderSong(engine, {
       startTick: req.startTick,

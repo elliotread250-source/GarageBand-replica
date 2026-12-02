@@ -589,7 +589,9 @@
     "deleteRange": "Delete Selection",
     "resize": "Resize Region",
     "flex": "Flex",
-    "loadPreset": "Load Preset “{name}”"
+    "loadPreset": "Load Preset “{name}”",
+    "masterVolume": "Master Volume",
+    "masterPan": "Master Pan"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -737,7 +739,7 @@
     "less": "Less",
     "more": "More",
     "noControls": "This patch has no screen controls.",
-    "edit": "Edit",
+    "edit": "Edit…",
     "moveUp": "Move Up",
     "moveDown": "Move Down",
     "on": "On",
@@ -752,7 +754,11 @@
     "userPresets": "User",
     "savePreset": "Save…",
     "presetName": "Preset name",
-    "typeValue": "Double-click to type a value"
+    "typeValue": "Double-click to type a value",
+    "masterPatch": "Master Patch",
+    "masterVolume": "Volume",
+    "masterPan": "Pan",
+    "analyzer": "Analyzer"
   },
   "export": {
     "title": "Export Song to Disk",

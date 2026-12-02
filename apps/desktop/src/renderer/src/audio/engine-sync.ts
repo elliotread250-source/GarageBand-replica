@@ -1,6 +1,6 @@
 import { MAX_TRACKS, dbToGain } from '@gbr/shared';
 import { type Project, type Track, audioSegments, inputChannels, recordingSettings, trackEvents } from '@gbr/model';
-import type { InputConfig } from '@gbr/engine';
+import { type InputConfig, MASTER_SLOT } from '@gbr/engine';
 import { applySmart } from '@gbr/content';
 import type { Patch } from '@gbr/model';
 import { defForPatch } from '../state/patches';
@@ -164,6 +164,8 @@ function sync(doc: Project): void {
   }
   if (!prevDoc || prevDoc.master !== doc.master) {
     audio.setMasterGain(dbToGain(doc.master.volumeDb));
+    audio.setStrip(MASTER_SLOT, 'pan', panToEngine(doc.master.pan));
+    if (!prevDoc || prevDoc.master.patch.effects !== doc.master.patch.effects) audio.post({ type: 'setMasterEffects', effects: doc.master.patch.effects });
     if (!prevDoc || prevDoc.master.echo !== doc.master.echo || prevDoc.master.reverb !== doc.master.reverb) {
       audio.post({ type: 'setMasterSends', echo: doc.master.echo.state, reverb: doc.master.reverb.state });
     }

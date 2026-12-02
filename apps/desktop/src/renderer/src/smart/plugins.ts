@@ -4,6 +4,7 @@ import type { MenuEntry } from '../components/Menu';
 import { create } from 'zustand';
 import { t } from '../i18n';
 import { edit, useProject } from '../state/project';
+import { MASTER_ID } from '../state/patches';
 
 export const MAX_EFFECT_SLOTS = 15;
 
@@ -47,14 +48,31 @@ export async function presetsFor(typeId: string): Promise<{ factory: { name: str
 }
 
 /** Which plug-in editor window is open. target: 'instrument' or an effect slot index. */
-export const usePluginEditor = create<{ trackId: string | null; target: 'instrument' | number | null }>(() => ({ trackId: null, target: null }));
+export const usePluginEditor = create<{ trackId: string | null; target: 'instrument' | number | 'echo' | 'reverb' | null }>(() => ({ trackId: null, target: null }));
 
 function withPatch(trackId: string, label: string, fn: (patch: Patch) => void, coalesce?: string): void {
-  const track = findTrack(useProject.getState().doc, trackId);
-  if (!track) return;
-  const patch = clonePatch(track.patch);
+  const doc = useProject.getState().doc;
+  const source = trackId === MASTER_ID ? doc.master.patch : findTrack(doc, trackId)?.patch;
+  if (!source) return;
+  const patch = clonePatch(source);
   fn(patch);
-  edit(label, (d) => setTrack(d, trackId, { patch }), { coalesce });
+  edit(label, (d) => {
+    if (trackId === MASTER_ID) d.master.patch = patch;
+    else setTrack(d, trackId, { patch });
+  }, { coalesce });
+}
+
+/** Master Echo or Master Reverb settings (the shared send effects). */
+export function setMasterSendParam(which: 'echo' | 'reverb', param: string, value: number, label: string): void {
+  edit(t('undo.pluginParameter', { name: label }), (d) => {
+    d.master[which].state[param] = value;
+  }, { coalesce: `master:${which}:${param}` });
+}
+
+export function setMasterSendPreset(which: 'echo' | 'reverb', values: Record<string, number>, name: string): void {
+  edit(t('undo.loadPreset', { name }), (d) => {
+    d.master[which].state = { ...values, mix: 1 };
+  });
 }
 
 function clonePatch(p: Patch): Patch {

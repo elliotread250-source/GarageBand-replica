@@ -1,5 +1,5 @@
 import {
-  ALL_PATCHES, type PatchDef, applySmart, applySmartToPatch, defaultSmart, findPatch, samplerLayout, synthLayout,
+  ALL_PATCHES, MASTER_PATCHES, type PatchDef, applySmart, applySmartToPatch, defaultSmart, findPatch, samplerLayout, synthLayout,
 } from '@gbr/content';
 import { type Patch, type Track, findTrack, setTrack } from '@gbr/model';
 import { create } from 'zustand';
@@ -10,6 +10,26 @@ import { useUi } from './ui';
 
 interface UserPatchesState {
   patches: readonly PatchDef[];
+}
+
+/** Pseudo track id for the master track (Smart Controls Master tab, master plug-ins). */
+export const MASTER_ID = '__master__';
+
+/** Writes a patch to a track, or to the master when `id` is MASTER_ID. */
+function writePatch(d: Parameters<Parameters<typeof edit>[1]>[0], id: string, patch: Patch, sends: { echoSend?: number; reverbSend?: number } = {}): void {
+  if (id === MASTER_ID) {
+    d.master.patch = patch;
+    return;
+  }
+  setTrack(d, id, { patch, ...sends });
+}
+
+/** The patch and type of a track or of the master. */
+export function ownerPatch(id: string): { patch: Patch; type: Track['type'] | 'master' } | null {
+  const doc = useProject.getState().doc;
+  if (id === MASTER_ID) return { patch: doc.master.patch, type: 'master' };
+  const track = findTrack(doc, id);
+  return track ? { patch: track.patch, type: track.type } : null;
 }
 
 /** Patches the user saved (Library > Save), loaded from %APPDATA%/GarageBand Replica/Patches. */
@@ -35,9 +55,10 @@ export function allPatchDefs(): PatchDef[] {
 }
 
 /** The definition behind a track's patch. Unknown patches (older projects) get a layout from their engine. */
-export function defForPatch(patch: Patch, trackType: Track['type']): PatchDef {
+export function defForPatch(patch: Patch, trackType: Track['type'] | 'master'): PatchDef {
   const known = findPatch(patch.patchId) ?? useUserPatches.getState().patches.find((p) => p.id === patch.patchId);
   if (known) return known;
+  if (trackType === 'master') return { ...MASTER_PATCHES[0]!, effects: patch.effects };
   const layout = patch.instrument?.typeId === 'analog' ? synthLayout() : samplerLayout();
   return {
     id: patch.patchId,
@@ -76,16 +97,15 @@ export function loadPatch(trackId: string, def: PatchDef): void {
 
 /** Turns one Smart Control. Each gesture is one undo step. */
 export function setSmart(trackId: string, controlId: string, value: number): void {
-  const track = findTrack(useProject.getState().doc, trackId);
-  if (!track) return;
-  const def = defForPatch(track.patch, track.type);
-  const applied = applySmartToPatch(track.patch, def, { [controlId]: value });
+  const owner = ownerPatch(trackId);
+  if (!owner) return;
+  const def = defForPatch(owner.patch, owner.type);
+  const applied = applySmartToPatch(owner.patch, def, { [controlId]: value });
   const control = def.layout.controls.find((c) => c.id === controlId);
   edit(
     t('undo.smartControl', { name: control?.label ?? controlId }),
     (d) =>
-      setTrack(d, trackId, {
-        patch: applied.patch,
+      writePatch(d, trackId, applied.patch, {
         ...(applied.echoSend !== undefined ? { echoSend: applied.echoSend } : {}),
         ...(applied.reverbSend !== undefined ? { reverbSend: applied.reverbSend } : {}),
       }),
@@ -93,15 +113,20 @@ export function setSmart(trackId: string, controlId: string, value: number): voi
   );
 }
 
+/** Loads a master patch. */
+export function loadMasterPatch(def: PatchDef): void {
+  const applied = applySmart(def);
+  edit(t('undo.changePatch'), (d) => writePatch(d, MASTER_ID, applied.patch));
+}
+
 /** Library > Revert: back to the patch as saved. */
 export function revertPatch(trackId: string): void {
-  const track = findTrack(useProject.getState().doc, trackId);
-  if (!track) return;
-  const def = defForPatch(track.patch, track.type);
+  const owner = ownerPatch(trackId);
+  if (!owner) return;
+  const def = defForPatch(owner.patch, owner.type);
   const applied = applySmart(def, defaultSmart(def));
   edit(t('undo.revertPatch'), (d) =>
-    setTrack(d, trackId, {
-      patch: { ...applied.patch, effects: def.effects.map((e) => ({ ...e, state: { ...e.state } })) },
+    writePatch(d, trackId, { ...applied.patch, effects: def.effects.map((e) => ({ ...e, state: { ...e.state } })) }, {
       ...(applied.echoSend !== undefined ? { echoSend: applied.echoSend } : {}),
       ...(applied.reverbSend !== undefined ? { reverbSend: applied.reverbSend } : {}),
     }),
