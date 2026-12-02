@@ -1,4 +1,6 @@
 import { MASTER_SLOT } from '@gbr/engine';
+import { useTuner } from './Tuner';
+import { useProject } from '../state/project';
 import { Icon } from '@gbr/ui-kit';
 import { useEffect, useState } from 'react';
 import { audio } from '../audio/engine-client';
@@ -14,6 +16,9 @@ import { showContextMenu } from './Menu';
 import styles from './Shell.module.css';
 
 export function ControlBar() {
+  const tunerOpen = useTuner((st) => st.open);
+  // Re-render when the selected track changes, so the tuner button enables for audio tracks.
+  useProject((st) => st.doc.ui.selectedTrackId);
   const [, force] = useState(0);
   useEffect(() => onCommandsChanged(() => force((n) => n + 1)), []);
   const library = useUi((s) => s.library);
@@ -48,7 +53,7 @@ export function ControlBar() {
       </div>
       <Lcd />
       <div className={styles.cbGroup}>
-        <CommandButton command="window.tuner" qh="tuner" icon="tuner" lit="var(--tuner)" />
+        <CommandButton command="window.tuner" qh="tuner" icon="tuner" lit="var(--tuner)" pressed={tunerOpen} />
         <CommandButton command="record.countIn" qh="countIn" lit="var(--metronome)">1234</CommandButton>
         <CommandButton command="record.metronome" qh="metronome" icon="metronome" lit="var(--metronome)" />
       </div>

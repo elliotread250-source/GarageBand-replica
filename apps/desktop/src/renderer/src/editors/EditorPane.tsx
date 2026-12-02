@@ -6,6 +6,7 @@ import { useProject } from '../state/project';
 import { useSelection } from '../state/selection';
 import styles from './Editor.module.css';
 import { PianoRoll } from './PianoRoll';
+import { AudioEditor } from './AudioEditor';
 import { usePianoRoll } from './piano-roll-state';
 import { RegionInspector } from './RegionInspector';
 
@@ -33,6 +34,31 @@ export function EditorPane() {
   }
   const track = target ? doc.tracks.find((tr) => tr.id === target.trackId) : null;
   const otherKind = selection.map((id) => findRegion(doc, id)?.region.kind).find((k) => k && k !== 'midi');
+
+  // Audio: the selected audio region, else the first on the selected audio track.
+  let audioTarget: { id: string; name: string; trackName: string } | null = null;
+  const selectedTrack = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId);
+  for (const id of selection) {
+    const ref = findRegion(doc, id);
+    if (ref?.region.kind === 'audio') {
+      audioTarget = { id, name: ref.region.name, trackName: ref.track.name };
+      break;
+    }
+  }
+  if (!audioTarget && !target && selectedTrack?.type === 'audio') {
+    const first = selectedTrack.regions.find((r) => r.kind === 'audio');
+    if (first) audioTarget = { id: first.id, name: first.name, trackName: selectedTrack.name };
+  }
+  if (audioTarget || (!target && selectedTrack?.type === 'audio' && otherKind !== 'drummer')) {
+    return (
+      <div className={styles.pane} data-testid="pane-editor">
+        <div className={styles.bar}>
+          <span className={styles.title}>{audioTarget ? `${audioTarget.trackName}: ${audioTarget.name || t('editor.untitledRegion')}` : t('audioEditor.title')}</span>
+        </div>
+        {audioTarget ? <AudioEditor regionId={audioTarget.id} /> : <div className={styles.empty}>{t('audioEditor.empty')}</div>}
+      </div>
+    );
+  }
 
   return (
     <div

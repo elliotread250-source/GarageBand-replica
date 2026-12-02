@@ -103,6 +103,16 @@ export class AudioEngineClient {
     this.inputSource.connect(this.node);
   }
 
+  /** An analyser on the interface input (for the tuner), or null when no input is connected. */
+  tapInput(fftSize = 4096): AnalyserNode | null {
+    if (!this.context || !this.inputSource) return null;
+    const analyser = this.context.createAnalyser();
+    analyser.fftSize = fftSize;
+    analyser.smoothingTimeConstant = 0;
+    this.inputSource.connect(analyser);
+    return analyser;
+  }
+
   /** Input latency reported by the device, in milliseconds (0 when unknown). */
   getInputLatencyMs(): number {
     const track = this.inputStream?.getAudioTracks()[0];

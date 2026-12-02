@@ -582,7 +582,11 @@
     "send": "Send Level",
     "importAudio": "Import Audio",
     "importMidi": "Import MIDI",
-    "unpackTakes": "Unpack Takes"
+    "unpackTakes": "Unpack Takes",
+    "reverse": "Reverse Playback",
+    "regionGain": "Region Gain",
+    "deleteRange": "Delete Selection",
+    "resize": "Resize Region"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -815,5 +819,28 @@
     "measured": "Round trip measured: {ms} ms. Saved for this input and output.",
     "notHeard": "The beep was not heard. Check that the output reaches input 1 and that the level is up, then try again.",
     "noInput": "No audio input is available. Connect a microphone or audio interface first."
+  },
+  "tuner": {
+    "title": "Tuner",
+    "reference": "Reference",
+    "mute": "Mute output while tuning",
+    "play": "Play a single note.",
+    "noInput": "No audio input. Connect a microphone or instrument.",
+    "reading": "{cents} cents · {hz} Hz"
+  },
+  "audioEditor": {
+    "title": "Audio Editor",
+    "track": "Track",
+    "region": "Region",
+    "pitchCorrection": "Pitch Correction",
+    "limitToKey": "Limit to Key",
+    "enableFlex": "Enable Flex",
+    "followTempo": "Follow Tempo & Pitch",
+    "reverse": "Reverse Playback",
+    "gain": "Gain",
+    "waveform": "Waveform",
+    "zoom": "Zoom",
+    "selection": "Delete removes the selection · Ctrl+T splits at its edges · Alt+Space previews it",
+    "empty": "Record or import audio on this track to edit it here."
   }
 }

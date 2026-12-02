@@ -1,4 +1,6 @@
 import { useExport } from '../audio/export';
+import { useTuner } from '../components/Tuner';
+import { useProject } from '../state/project';
 import { type LcdMode, useUi } from '../state/ui';
 import { registerCommands } from './registry';
 
@@ -6,6 +8,10 @@ import { registerCommands } from './registry';
 export function installShellCommands(): void {
   const ui = () => useUi.getState();
   const inStudio = () => ui().view === 'studio';
+  const selectedIsAudio = () => {
+    const doc = useProject.getState().doc;
+    return doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId)?.type === 'audio';
+  };
   const lcd = (mode: LcdMode) => ({ run: () => ui().setLcdMode(mode), checked: () => ui().lcdMode === mode });
 
   registerCommands({
@@ -22,6 +28,12 @@ export function installShellCommands(): void {
     'app.settings': { run: () => ui().openDialog('settings') },
     'help.about': { run: () => ui().openDialog('about') },
     'record.calibrate': { run: () => ui().openDialog('calibrate'), enabled: inStudio },
+    // The tuner listens to an audio track's input, so it needs one selected.
+    'window.tuner': {
+      run: () => useTuner.setState((s) => ({ open: !s.open })),
+      enabled: () => inStudio() && (useTuner.getState().open || selectedIsAudio()),
+      checked: () => useTuner.getState().open,
+    },
     'share.exportSong': {
       run: () => ui().openDialog('exportSong'),
       enabled: () => inStudio() && !useExport.getState().running,

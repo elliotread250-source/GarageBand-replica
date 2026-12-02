@@ -392,3 +392,24 @@ describe('audio segments', () => {
     expect(audioSegments(track, (r) => `${r.fileId}@stretched`)[0]!.clip).toBe('Vox#1.wav@stretched');
   });
 });
+
+describe('audio range delete', () => {
+  it('cuts a hole out of an audio region and keeps both sides aligned with the file', async () => {
+    const { deleteRange } = await import('./ops');
+    const p = createProject();
+    const track = addTrack(p, 'audio');
+    track.regions.push({ id: 'a', kind: 'audio', name: 'Vox', start: 0, length: 7680, offset: 0, loopLength: 0, mute: false, fileId: 'v.wav', gainDb: 0, transpose: 0, followTempo: false, reverse: false, imported: false, sourceTempo: 120 });
+    const kept = deleteRange(p, 'a', 1920, 3840);
+    expect(kept).toHaveLength(2);
+    expect(track.regions.map((r) => [r.start, r.length, r.offset])).toEqual([
+      [0, 1920, 0],
+      [3840, 3840, 3840],
+    ]);
+    // Deleting from the start, or everything, works too.
+    deleteRange(p, kept[1]!, 3840, 4800);
+    expect(track.regions.map((r) => [r.start, r.length, r.offset])).toEqual([
+      [0, 1920, 0],
+      [4800, 2880, 4800],
+    ]);
+  });
+});

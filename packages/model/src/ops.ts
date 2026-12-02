@@ -429,3 +429,32 @@ export function setCycle(p: Project, cycle: Partial<Project['cycle']>): void {
   Object.assign(p.cycle, cycle);
   if (p.cycle.end <= p.cycle.start) p.cycle.end = p.cycle.start + 1;
 }
+
+/**
+ * Audio Editor marquee delete: removes [from, to) from a region by splitting at both
+ * edges and deleting the middle. Returns the ids of what remains, left to right.
+ */
+export function deleteRange(p: Project, regionId: string, from: number, to: number): string[] {
+  const ref = findRegion(p, regionId);
+  if (!ref || ref.track.locked || to <= from) return [];
+  const r = ref.region;
+  const start = r.start;
+  const end = regionEnd(r);
+  const a = Math.max(start, Math.round(from));
+  const b = Math.min(end, Math.round(to));
+  if (b <= a) return [regionId];
+  let middle = regionId;
+  const kept: string[] = [];
+  if (a > start) {
+    const [right] = splitRegions(p, [regionId], a);
+    if (!right) return [regionId];
+    kept.push(regionId);
+    middle = right;
+  }
+  if (b < end) {
+    const [right] = splitRegions(p, [middle], b);
+    if (right) kept.push(right);
+  }
+  deleteRegions(p, [middle]);
+  return kept;
+}

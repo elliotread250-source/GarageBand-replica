@@ -21,3 +21,4 @@ export { Sampler, SAMPLER_PARAMS, SOUNDFONT_IDS } from './instruments/sampler/sa
 export * from './soundfont/sf2';
 export * from './soundfont/bank';
 export { buildSf2, sineSample } from './soundfont/build-sf2';
+export * from './pitch';

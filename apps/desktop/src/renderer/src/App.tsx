@@ -18,6 +18,7 @@ import { MenuBar } from './components/MenuBar';
 import { QuickHelp, Toasts } from './components/Overlays';
 import { MusicalTypingWindow } from './components/MusicalTyping';
 import { PluginEditorWindow } from './smart/SmartControls';
+import { TunerWindow } from './components/Tuner';
 import { loadUserPatches } from './state/patches';
 import { AskDialogHost } from './components/AskDialog';
 import { ExportDialog, ExportProgress } from './components/ExportDialog';
@@ -113,6 +114,7 @@ export function App() {
       <AskDialogHost />
       {view === 'studio' ? <MusicalTypingWindow /> : null}
       {view === 'studio' ? <PluginEditorWindow /> : null}
+      {view === 'studio' ? <TunerWindow /> : null}
       <QuickHelp />
       <Toasts />
       <ContextMenuHost />
