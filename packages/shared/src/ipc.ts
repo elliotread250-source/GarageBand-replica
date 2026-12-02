@@ -18,6 +18,20 @@ export interface AppInfo {
   testMode: boolean;
 }
 
+export interface BackupInfo {
+  path: string;
+  name: string;
+  date: string;
+}
+
+export interface RecoveryRecord {
+  json: string;
+  savedPath: string | null;
+  date: string;
+}
+
+export type CloseChoice = 'save' | 'discard' | 'cancel';
+
 export interface WindowState {
   maximized: boolean;
   fullScreen: boolean;
@@ -32,6 +46,24 @@ export interface GbrApi {
     quit(): Promise<void>;
     log(level: 'info' | 'warn' | 'error', message: string): Promise<void>;
   };
+  project: {
+    /** Save dialog. Returns the manifest path inside a new project folder, or null if cancelled. */
+    chooseSavePath(suggestedName: string): Promise<string | null>;
+    /** Open dialog for .gbrp files. Returns the chosen path or null. */
+    chooseOpenPath(): Promise<string | null>;
+    write(manifestPath: string, json: string): Promise<{ modified: string }>;
+    read(manifestPath: string): Promise<string>;
+    writeBackup(manifestPath: string, json: string): Promise<BackupInfo>;
+    listBackups(manifestPath: string): Promise<BackupInfo[]>;
+    writeRecovery(json: string, savedPath: string | null): Promise<void>;
+    readRecovery(): Promise<RecoveryRecord | null>;
+    clearRecovery(): Promise<void>;
+    reveal(path: string): Promise<void>;
+    exists(path: string): Promise<boolean>;
+    /** A project path passed on the command line or by double-clicking a file, taken once. */
+    takeOpenRequest(): Promise<string | null>;
+    onOpenRequest(listener: (path: string) => void): () => void;
+  };
   settings: {
     get(): Promise<Settings>;
     set(patch: SettingsPatch): Promise<Settings>;
@@ -45,8 +77,21 @@ export interface GbrApi {
     setTitle(title: string): Promise<void>;
     getState(): Promise<WindowState>;
     onState(listener: (state: WindowState) => void): () => void;
+    /** Tells the main process whether closing should first ask about unsaved changes. */
+    setDocumentEdited(edited: boolean): Promise<void>;
+    /** Closes the window after the renderer has dealt with unsaved changes. */
+    forceClose(): Promise<void>;
+    /** Fired when the user tries to close a window with unsaved changes. */
+    onCloseRequested(listener: () => void): () => void;
   };
 }
+
+/** Absolute path ending in .gbrp (Windows or POSIX). Re-checked in the main process. */
+const projectPath = z
+  .string()
+  .min(6)
+  .max(4000)
+  .refine((p) => /\.gbrp$/i.test(p) && (/^[a-zA-Z]:[\\/]/.test(p) || p.startsWith('/') || p.startsWith('\\\\')), 'must be an absolute .gbrp path');
 
 /** Argument validators for every invoke channel, keyed "<namespace>.<method>". */
 export const ipcArgSchemas = {
@@ -62,6 +107,20 @@ export const ipcArgSchemas = {
   'window.setFullScreen': z.tuple([z.boolean()]),
   'window.setTitle': z.tuple([z.string().max(300)]),
   'window.getState': z.tuple([]),
+  'window.setDocumentEdited': z.tuple([z.boolean()]),
+  'window.forceClose': z.tuple([]),
+  'project.chooseSavePath': z.tuple([z.string().max(300)]),
+  'project.chooseOpenPath': z.tuple([]),
+  'project.write': z.tuple([projectPath, z.string().max(200_000_000)]),
+  'project.read': z.tuple([projectPath]),
+  'project.writeBackup': z.tuple([projectPath, z.string().max(200_000_000)]),
+  'project.listBackups': z.tuple([projectPath]),
+  'project.writeRecovery': z.tuple([z.string().max(200_000_000), projectPath.nullable()]),
+  'project.readRecovery': z.tuple([]),
+  'project.clearRecovery': z.tuple([]),
+  'project.reveal': z.tuple([z.string().min(1).max(4000)]),
+  'project.exists': z.tuple([z.string().min(1).max(4000)]),
+  'project.takeOpenRequest': z.tuple([]),
 } as const;
 
 export type IpcChannel = keyof typeof ipcArgSchemas;

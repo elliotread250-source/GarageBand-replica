@@ -1,47 +1,23 @@
 import type { Settings } from '@gbr/shared';
 import { t } from '../i18n';
-import { useProject } from '../state/project';
 import { startTransportPolling, useTransport, volumePositionToGain } from '../state/transport';
 import { useUi } from '../state/ui';
 import { audio } from './engine-client';
+import { resyncEngine, startEngineSync } from './engine-sync';
 import { setKeyboardSensitivity } from './live-notes';
 import { startMidi } from './midi';
-
-/**
- * The sound heard when nothing else is loaded: a warm two-oscillator poly synth.
- * Phase 3 replaces this with the Library's default patch on the selected track.
- */
-export const AUDITION_PATCH: Record<string, number> = {
-  osc1Wave: 0, osc1Level: 0.7,
-  osc2Wave: 1, osc2Level: 0.55, osc2Fine: 9, osc2Pw: 0.42,
-  subLevel: 0.25,
-  unisonVoices: 1,
-  filter1Type: 2, filter1Cutoff: 1900, filter1Res: 0.18, filter1Env: 0.32, filter1Key: 0.35,
-  fenvAttack: 0.004, fenvDecay: 0.45, fenvSustain: 0.25, fenvRelease: 0.35,
-  ampAttack: 0.004, ampDecay: 0.6, ampSustain: 0.75, ampRelease: 0.28,
-  velAmp: 0.65, velFilter: 0.35,
-  chorusMix: 0.3, drift: 0.15, polyphony: 16, level: -9,
-};
-export const AUDITION_SLOT = 0;
 
 let lastOutputs: string[] | null = null;
 let booted = false;
 
-/** Sends everything the engine needs to know about the current session. Also used after an engine restart. */
+/** Sends the session-level state the document does not cover. Track state comes from engine-sync. */
 export function pushSessionToEngine(): void {
-  const project = useProject.getState();
   const transport = useTransport.getState();
   const settings = useUi.getState().settings;
-  audio.post({ type: 'setTimeSignature', numerator: project.timeSignature.numerator, denominator: project.timeSignature.denominator });
-  audio.setTempo(project.tempo);
-  audio.post({
-    type: 'setTrack',
-    slot: AUDITION_SLOT,
-    config: { instrument: { typeId: 'analog', state: AUDITION_PATCH }, liveInput: true, reverbSend: 0.12, gain: 1, pan: 0 },
-  });
   audio.setCycle(transport.cycle, transport.cycleStart, transport.cycleEnd);
   audio.setOutputGain(volumePositionToGain(transport.outputVolume));
   if (settings) audio.setMetronome(transport.metronome, settings.metronome);
+  resyncEngine();
 }
 
 async function outputIds(): Promise<{ id: string; label: string }[]> {
@@ -118,10 +94,7 @@ export async function bootAudio(settings: Settings): Promise<void> {
         { label: t('engine.retry'), run: () => void bootAudio(useUi.getState().settings ?? settings) },
       ]);
     });
-    useProject.subscribe((p, prev) => {
-      if (p.tempo !== prev.tempo) audio.setTempo(p.tempo);
-      if (p.timeSignature !== prev.timeSignature) audio.post({ type: 'setTimeSignature', numerator: p.timeSignature.numerator, denominator: p.timeSignature.denominator });
-    });
+    startEngineSync();
     navigator.mediaDevices?.addEventListener?.('devicechange', () => void onDeviceChange());
     lastOutputs = (await outputIds()).map((o) => o.id);
     startTransportPolling();

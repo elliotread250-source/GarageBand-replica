@@ -1,9 +1,7 @@
 import { Icon } from '@gbr/ui-kit';
 import { useState } from 'react';
 import { t } from '../i18n';
-import { useProject } from '../state/project';
 import { useUi } from '../state/ui';
-import { CommandButton } from './CommandButton';
 import styles from './Shell.module.css';
 
 export function Library({ width }: { width: number }) {
@@ -21,36 +19,6 @@ export function Library({ width }: { width: number }) {
         <div className={styles.empty}>{t('panes.libraryEmpty')}</div>
       </div>
     </aside>
-  );
-}
-
-export function TracksArea() {
-  const ts = useProject((s) => s.timeSignature);
-  const bars = Array.from({ length: 64 }, (_, i) => i + 1);
-  return (
-    <section className={styles.tracksArea} aria-label="Tracks area" data-testid="tracks-area">
-      <div className={styles.tracksHeaderRow}>
-        <div className={styles.tracksTools}>
-          <CommandButton command="track.new" qh="addTrack" icon="plus" />
-          <CommandButton command="mix.showAutomation" qh="automation" icon="automation" />
-          <CommandButton command="view.catchPlayhead" qh="catch" icon="catch" />
-        </div>
-        <div className={styles.ruler} data-qh="ruler" aria-label={`Ruler, ${ts.numerator}/${ts.denominator}`}>
-          {bars.map((b) => (
-            <div key={b} className={styles.rulerBar} style={{ left: (b - 1) * 96, width: 96 }}>{b}</div>
-          ))}
-        </div>
-        <div className={styles.zoom} data-qh="zoom">
-          <input type="range" min={0} max={100} defaultValue={40} disabled aria-label={t('qh.zoom.title')} title={`${t('qh.zoom.title')}: ${t('common.notAvailable')}`} />
-        </div>
-      </div>
-      <div className={styles.tracksBody}>
-        <div className={styles.trackHeaders} />
-        <div className={styles.lanes} data-qh="tracksArea">
-          <div className={styles.lanesHint}>{t('panes.tracksHint')}</div>
-        </div>
-      </div>
-    </section>
   );
 }
 

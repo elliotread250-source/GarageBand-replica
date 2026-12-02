@@ -24,11 +24,52 @@ export async function launchApp(userData = mkdtempSync(join(tmpdir(), 'gbr-e2e-'
   return { app, page, userData };
 }
 
-/** Picks the Empty Project template and waits for the studio window. */
-export async function openEmptyProject(page: Page): Promise<void> {
+/**
+ * Picks the Empty Project template. The New Track dialog opens; by default one
+ * Software Instrument track is created so live playing has a target.
+ */
+export async function openEmptyProject(page: Page, options: { track?: boolean } = {}): Promise<void> {
   await page.click('[data-template="empty"]');
   await page.click('[data-testid="chooser-choose"]');
   await page.waitForSelector('[data-testid="tracks-area"]');
+  await page.waitForSelector('[data-testid="new-track-dialog"]');
+  if (options.track === false) await page.keyboard.press('Escape');
+  else await page.click('[data-testid="new-track-create"]');
+  await page.waitForSelector('[data-testid="new-track-dialog"]', { state: 'detached' });
+}
+
+/** Makes the next native Save dialog in the main process return `path` (dialogs cannot be clicked in tests). */
+export async function stubSaveDialog(app: ElectronApplication, path: string): Promise<void> {
+  await app.evaluate(({ dialog }, p) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath: p })) as unknown as typeof dialog.showSaveDialog;
+  }, path);
+}
+
+export async function stubOpenDialog(app: ElectronApplication, path: string): Promise<void> {
+  await app.evaluate(({ dialog }, p) => {
+    dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as unknown as typeof dialog.showOpenDialog;
+  }, path);
+}
+
+export interface TestRegion {
+  id: string;
+  kind: string;
+  name: string;
+  start: number;
+  length: number;
+  loopLength: number;
+  offset: number;
+  mute: boolean;
+  notes?: { tick: number; pitch: number }[];
+}
+
+export interface TestDoc {
+  meta: { name: string };
+  tempo: { bpm: number }[];
+  key: { root: number; mode: string };
+  timeSignature: { numerator: number; denominator: number };
+  tracks: { id: string; type: string; name: string; mute: boolean; solo: boolean; volumeDb: number; pan: number; regions: TestRegion[] }[];
+  ui: { selectedTrackId: string | null; zoom: number };
 }
 
 /** Shape of the handle the app exposes on `window.__gbrTest` in test mode. */
@@ -42,6 +83,8 @@ export interface TestHandle {
   };
   useLiveNotes: { getState(): { held: Record<number, number> } };
   useTransport: { getState(): Record<string, unknown> };
+  useProject: { getState(): { doc: TestDoc; revision: number; savedRevision: number; path: string | null } };
+  useSelection: { getState(): { regions: string[] } };
 }
 
 declare global {

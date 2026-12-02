@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { bootAudio } from './audio/boot';
 import { audio } from './audio/engine-client';
 import { useLiveNotes } from './audio/live-notes';
+import { useProject } from './state/project';
+import { useSelection } from './state/selection';
 import { useTransport } from './state/transport';
 import { installShellCommands } from './commands/install-shell';
 import { installTransportCommands } from './commands/install-transport';
@@ -13,7 +15,12 @@ import { ContextMenuHost } from './components/Menu';
 import { MenuBar } from './components/MenuBar';
 import { QuickHelp, Toasts } from './components/Overlays';
 import { MusicalTypingWindow } from './components/MusicalTyping';
-import { BottomPane, Library, RightPane, TracksArea } from './components/Panes';
+import { AskDialogHost } from './components/AskDialog';
+import { NewTrackDialog } from './components/NewTrackDialog';
+import { BottomPane, Library, RightPane } from './components/Panes';
+import { installEditCommands } from './commands/install-edit';
+import { autosave, handleCloseRequest, offerRecovery, openPath, setAppVersion, startAutosave, trackEditedState } from './state/file-actions';
+import { TracksArea } from './tracks/TracksArea';
 import { ProjectChooser } from './components/ProjectChooser';
 import { SettingsDialog } from './components/SettingsDialog';
 import styles from './components/Shell.module.css';
@@ -25,6 +32,8 @@ import { useUi } from './state/ui';
 
 installShellCommands();
 installTransportCommands();
+installEditCommands();
+trackEditedState();
 
 export function App() {
   const [info, setInfo] = useState<AppInfo | null>(null);
@@ -37,15 +46,35 @@ export function App() {
   useEffect(() => {
     void window.gbr.app.getInfo().then((appInfo) => {
       setInfo(appInfo);
+      setAppVersion(appInfo.version);
       // The automated UI tests read engine state through this handle. It does not exist in normal runs.
-      if (appInfo.testMode) (window as unknown as { __gbrTest: unknown }).__gbrTest = { audio, useTransport, useLiveNotes };
+      if (appInfo.testMode) {
+        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection }, __gbrAutosave: autosave });
+      }
     });
     void window.gbr.settings.get().then((s) => {
       useUi.getState().setSettings(s);
       if (s.general.showQuickHelpOnLaunch && !useUi.getState().quickHelp) useUi.getState().toggleQuickHelp();
       void bootAudio(s);
+      startAutosave(s.advanced.autosaveSeconds);
+      // A file opened from Explorer wins over crash recovery.
+      void window.gbr.project.takeOpenRequest().then(async (path) => {
+        if (path) await openPath(path);
+        else await offerRecovery();
+      });
     });
-    return window.gbr.settings.onChange((s) => useUi.getState().setSettings(s));
+    const offOpen = window.gbr.project.onOpenRequest((path) => void openPath(path));
+    const offClose = window.gbr.window.onCloseRequested(() => void handleCloseRequest());
+    const offSettings = window.gbr.settings.onChange((s) => {
+      const prev = useUi.getState().settings;
+      useUi.getState().setSettings(s);
+      if (prev && prev.advanced.autosaveSeconds !== s.advanced.autosaveSeconds) startAutosave(s.advanced.autosaveSeconds);
+    });
+    return () => {
+      offOpen();
+      offClose();
+      offSettings();
+    };
   }, []);
 
   // No stray browser behaviour: drops and the default context menu do nothing unless a component handles them.
@@ -70,6 +99,8 @@ export function App() {
       {dialog === 'about' ? <AboutDialog info={info} onClose={closeDialog} /> : null}
       {dialog === 'settings' ? <SettingsDialog onClose={closeDialog} /> : null}
       {dialog === 'shortcuts' ? <ShortcutsDialog onClose={closeDialog} /> : null}
+      {dialog === 'newTrack' ? <NewTrackDialog /> : null}
+      <AskDialogHost />
       {view === 'studio' ? <MusicalTypingWindow /> : null}
       <QuickHelp />
       <Toasts />

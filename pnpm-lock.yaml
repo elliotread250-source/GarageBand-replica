@@ -38,9 +38,15 @@ importers:
 
   apps/desktop:
     devDependencies:
+      '@gbr/content':
+        specifier: workspace:*
+        version: link:../../packages/content
       '@gbr/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@gbr/model':
+        specifier: workspace:*
+        version: link:../../packages/model
       '@gbr/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -87,7 +93,11 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.3)(immer@11.2.14)(react@19.3.1)
 
-  packages/content: {}
+  packages/content:
+    dependencies:
+      '@gbr/model':
+        specifier: workspace:*
+        version: link:../model
 
   packages/engine:
     dependencies:

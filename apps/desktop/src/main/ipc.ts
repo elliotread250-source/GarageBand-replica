@@ -1,10 +1,12 @@
-import { type BrowserWindow, type IpcMainInvokeEvent, app, ipcMain, shell } from 'electron';
+import { access } from 'node:fs/promises';
+import { type BrowserWindow, type IpcMainInvokeEvent, app, dialog, ipcMain, shell } from 'electron';
 import {
   APP_NAME, IPC_EVENTS, IPC_PREFIX, ISSUES_URL, RELEASES_URL, REPO_URL,
   type AppInfo, type ExternalTarget, type IpcChannel, type WindowState, ipcArgSchemas,
 } from '@gbr/shared';
 import type { z } from 'zod';
 import type { Logger } from './logger';
+import { type RecoveryStore, listBackups, projectManifestPath, readProject, writeBackup, writeProject } from './project-files';
 import type { SettingsStore } from './settings-store';
 
 type Args<C extends IpcChannel> = z.infer<(typeof ipcArgSchemas)[C]>;
@@ -16,6 +18,11 @@ export interface IpcContext {
   logger: Logger;
   isTrustedUrl(url: string): boolean;
   testMode: boolean;
+  recovery: RecoveryStore;
+  /** Project path waiting to be opened (command line, file association, second instance). */
+  takeOpenRequest(): string | null;
+  setDocumentEdited(edited: boolean): void;
+  forceClose(): void;
 }
 
 export function windowState(win: BrowserWindow): WindowState {
@@ -77,6 +84,47 @@ export function registerIpc(ctx: IpcContext): void {
       const win = ctx.getWindow();
       return win ? windowState(win) : { maximized: false, fullScreen: false, focused: false };
     },
+    'window.setDocumentEdited': (_e, edited) => ctx.setDocumentEdited(edited),
+    'window.forceClose': () => ctx.forceClose(),
+    'project.chooseSavePath': async (_e, suggestedName) => {
+      const win = ctx.getWindow();
+      // Characters Windows does not allow in file names, plus control characters.
+      const safe = [...suggestedName].filter((ch) => ch.charCodeAt(0) >= 32 && !'<>:"/\\|?*'.includes(ch)).join('').trim() || 'Untitled';
+      const options = {
+        title: 'Save Project',
+        defaultPath: `${app.getPath('music')}/${safe}.gbrp`,
+        filters: [{ name: 'GarageBand Replica Project', extensions: ['gbrp'] }],
+        properties: ['createDirectory', 'showOverwriteConfirmation'] as ('createDirectory' | 'showOverwriteConfirmation')[],
+      };
+      const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
+      if (result.canceled || !result.filePath) return null;
+      const path = result.filePath.toLowerCase().endsWith('.gbrp') ? result.filePath : `${result.filePath}.gbrp`;
+      return projectManifestPath(path);
+    },
+    'project.chooseOpenPath': async () => {
+      const win = ctx.getWindow();
+      const options = {
+        title: 'Open Project',
+        defaultPath: app.getPath('music'),
+        filters: [{ name: 'GarageBand Replica Project', extensions: ['gbrp'] }],
+        properties: ['openFile'] as 'openFile'[],
+      };
+      const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+      return result.canceled ? null : (result.filePaths[0] ?? null);
+    },
+    'project.write': (_e, path, json) => writeProject(path, json),
+    'project.read': (_e, path) => readProject(path),
+    'project.writeBackup': (_e, path, json) => writeBackup(path, json),
+    'project.listBackups': (_e, path) => listBackups(path),
+    'project.writeRecovery': (_e, json, savedPath) => ctx.recovery.write(json, savedPath),
+    'project.readRecovery': () => ctx.recovery.read(),
+    'project.clearRecovery': () => ctx.recovery.clear(),
+    'project.reveal': (_e, path) => {
+      if (ctx.testMode) return;
+      shell.showItemInFolder(path);
+    },
+    'project.exists': async (_e, path) => access(path).then(() => true, () => false),
+    'project.takeOpenRequest': () => ctx.takeOpenRequest(),
   };
 
   for (const channel of Object.keys(handlers) as IpcChannel[]) {

@@ -306,11 +306,12 @@ describe('history', () => {
     expect(h.depth).toBe(3);
   });
 
-  it('silent changes are saved but not undoable', () => {
+  it('silent view changes are kept in the document but are not undoable or edits', () => {
     const h = new History(createProject());
     h.apply('Zoom', (d) => { d.ui.zoom = 50; }, { silent: true });
+    expect(h.doc.ui.zoom).toBe(50);
     expect(h.depth).toBe(0);
-    expect(h.revision).toBe(1);
+    expect(h.revision).toBe(0);
   });
 
   it('ignores changes that change nothing', () => {
@@ -318,6 +319,31 @@ describe('history', () => {
     h.apply('Nothing', () => undefined);
     expect(h.depth).toBe(0);
     expect(h.revision).toBe(0);
+  });
+});
+
+describe('operations inside the undo history (Immer drafts)', () => {
+  it('copies, splits, joins, duplicates and trims overlaps without cloning errors', () => {
+    const h = new History(createProject());
+    h.apply('tracks', (d) => {
+      addTrack(d, 'instrument');
+      addTrack(d, 'instrument');
+    });
+    const [a, b] = h.doc.tracks.map((tr) => tr.id) as [string, string];
+    const r = h.apply('region', (d) => createEmptyMidiRegion(d, a, 0, BAR * 4)!.id);
+    h.apply('notes', (d) => setNotes(d, r, [note(0, 60, PPQ * 3), note(BAR * 2)]));
+    const [copyId] = h.apply('copy', (d) => moveRegions(d, [r], { delta: 0, trackDelta: 1, copy: true }));
+    expect(h.doc.tracks[1]!.regions.map((x) => x.id)).toEqual([copyId]);
+    h.apply('overlap', (d) => createEmptyMidiRegion(d, a, BAR, BAR));
+    expect(h.doc.tracks[0]!.regions).toHaveLength(3);
+    const [right] = h.apply('split', (d) => splitRegions(d, [copyId!], PPQ, 'split'));
+    h.apply('loop', (d) => setLoopEnd(d, right!, BAR * 6));
+    h.apply('join', (d) => joinMidiRegions(d, [copyId!, right!]));
+    expect(h.doc.tracks[1]!.regions).toHaveLength(1);
+    h.apply('dup', (d) => duplicateTrack(d, b));
+    expect(h.doc.tracks).toHaveLength(3);
+    while (h.undo());
+    expect(h.doc.tracks).toHaveLength(0);
   });
 });
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { useDialogQueue } from '../state/dialogs';
 import { useUi } from '../state/ui';
 import { runCommand } from './registry';
 import { buildKeymap, chordAllowedInTarget, chordFromEvent, isTextTarget } from './shortcuts';
@@ -15,7 +16,7 @@ export function useShortcuts(): void {
       if (!chord) return;
       const ui = useUi.getState();
       // Modal dialogs and the chooser own the keyboard, apart from app-level Ctrl chords.
-      const modal = ui.dialog !== null || ui.view === 'chooser' || document.querySelector('[role="menu"]') !== null;
+      const modal = ui.dialog !== null || ui.view === 'chooser' || useDialogQueue.getState().current !== null || document.querySelector('[role="menu"]') !== null;
       if (modal && !chord.startsWith('Ctrl+') && !/^F\d{1,2}$/.test(chord)) return;
       if (!chordAllowedInTarget(chord, isTextTarget(e.target))) return;
       // Space and Enter keep their meaning on focused buttons and other controls.

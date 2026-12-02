@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MENUS, type MenuItem } from '../commands/menus';
+import type { BackupInfo } from '@gbr/shared';
 import { onCommandsChanged } from '../commands/registry';
+import { openPath, restoreBackup } from '../state/file-actions';
+import { useProject } from '../state/project';
 import { t } from '../i18n';
 import { useUi } from '../state/ui';
 import { MenuList, type MenuEntry } from './Menu';
@@ -21,18 +24,26 @@ export function MenuBar() {
   const [, force] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const recent = useUi((s) => s.settings?.recentProjects);
+  const path = useProject((s) => s.path);
+  const [backups, setBackups] = useState<BackupInfo[]>([]);
 
   useEffect(() => onCommandsChanged(() => force((n) => n + 1)), []);
+  // The backup list is read from disk each time the File menu opens.
+  useEffect(() => {
+    if (open !== 0 || !path) return;
+    void window.gbr.project.listBackups(path).then(setBackups, () => setBackups([]));
+  }, [open, path]);
 
   const dynamic = useMemo(
     () => (kind: 'recent' | 'backups'): MenuEntry[] => {
       if (kind === 'recent') {
         if (!recent || recent.length === 0) return [{ kind: 'label', label: t('menu.noRecent') }];
-        return recent.slice(0, 20).map((r) => ({ kind: 'action', label: r.name, run: () => undefined, enabled: false }));
+        return recent.slice(0, 20).map((r) => ({ kind: 'action', label: r.name, run: () => void openPath(r.path) }));
       }
-      return [{ kind: 'label', label: t('menu.noBackups') }];
+      if (!path || backups.length === 0) return [{ kind: 'label', label: t('menu.noBackups') }];
+      return backups.map((b) => ({ kind: 'action', label: new Date(b.date).toLocaleString(), run: () => void restoreBackup(b.path) }));
     },
-    [recent],
+    [recent, path, backups],
   );
 
   const menu = open >= 0 ? MENUS[open] : undefined;

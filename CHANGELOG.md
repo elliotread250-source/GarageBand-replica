@@ -24,3 +24,10 @@ All notable changes to GarageBand Replica are recorded here. Versions follow sem
 - Musical Typing with the full key map, on-screen piano, Web MIDI input from every connected keyboard.
 - Master volume with output meter and clip light, LCD with live position, MIDI activity dot and CPU meter.
 - Audio device hot-plug handling, measured latency and MIDI status in Settings.
+- Project document model with unlimited named undo/redo, versioned `.gbrp` format and migrations.
+- Project folders with atomic saves, rolling backups (File > Project Backups), crash recovery, Open Recent,
+  Revert to Saved, unsaved-changes prompts, and opening projects from Explorer.
+- Tracks area: track headers (mute, solo, record enable, monitoring, lock, volume with meter, pan, rename,
+  reorder), MIDI regions (create, move, copy, trim, loop, split, join, delete and move, rename, mute), ruler with
+  cycle strip, snap and grid values, alignment guides, zoom, track heights, catch playhead.
+- New Track dialog; editable LCD (tempo, key, time signature, position, tap tempo).

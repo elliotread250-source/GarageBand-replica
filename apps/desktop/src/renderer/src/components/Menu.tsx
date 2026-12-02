@@ -1,6 +1,6 @@
 import { Icon } from '@gbr/ui-kit';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isChecked, isEnabled, isImplemented, runCommand } from '../commands/registry';
+import { commandLabel, isChecked, isEnabled, isImplemented, runCommand } from '../commands/registry';
 import { primaryShortcut } from '../commands/shortcuts';
 import { t } from '../i18n';
 import { useUi } from '../state/ui';
@@ -29,7 +29,7 @@ function rowState(item: MenuEntry, overrides: Record<string, string>) {
   if (item.kind === 'command') {
     const implemented = isImplemented(item.id);
     return {
-      label: t(`cmd.${item.id}`),
+      label: commandLabel(item.id) ?? t(`cmd.${item.id}`),
       enabled: implemented && isEnabled(item.id),
       checked: isChecked(item.id),
       shortcut: primaryShortcut(item.id, overrides),
@@ -60,9 +60,14 @@ export function MenuList({ items, x, y, onClose, onNavigate, depth = 0 }: MenuLi
     setPos({ x: nx, y: ny });
   }, [x, y, items]);
 
+  // Every menu level takes focus when it opens, so Escape and the arrow keys act on the menu the user sees.
   useEffect(() => {
-    if (depth === 0) ref.current?.focus();
-  }, [depth]);
+    ref.current?.focus();
+  }, []);
+  // When a submenu closes (by key or by hovering another item), focus returns here.
+  useEffect(() => {
+    if (openSub < 0) ref.current?.focus();
+  }, [openSub]);
 
   const selectable = (i: number) => {
     const it = items[i];
@@ -88,7 +93,6 @@ export function MenuList({ items, x, y, onClose, onNavigate, depth = 0 }: MenuLi
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (openSub >= 0) return; // the submenu handles keys
     switch (e.key) {
       case 'ArrowDown': setActive((a) => step(a, 1)); break;
       case 'ArrowUp': setActive((a) => step(a < 0 ? 0 : a, -1)); break;

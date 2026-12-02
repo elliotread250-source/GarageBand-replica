@@ -22,6 +22,21 @@ const api: GbrApi = {
     quit: invoke('app.quit'),
     log: invoke('app.log'),
   },
+  project: {
+    chooseSavePath: invoke('project.chooseSavePath'),
+    chooseOpenPath: invoke('project.chooseOpenPath'),
+    write: invoke('project.write'),
+    read: invoke('project.read'),
+    writeBackup: invoke('project.writeBackup'),
+    listBackups: invoke('project.listBackups'),
+    writeRecovery: invoke('project.writeRecovery'),
+    readRecovery: invoke('project.readRecovery'),
+    clearRecovery: invoke('project.clearRecovery'),
+    reveal: invoke('project.reveal'),
+    exists: invoke('project.exists'),
+    takeOpenRequest: invoke('project.takeOpenRequest'),
+    onOpenRequest: subscribe(IPC_EVENTS.openRequest),
+  },
   settings: {
     get: invoke('settings.get'),
     set: invoke('settings.set'),
@@ -35,6 +50,9 @@ const api: GbrApi = {
     setTitle: invoke('window.setTitle'),
     getState: invoke('window.getState'),
     onState: subscribe(IPC_EVENTS.windowState),
+    setDocumentEdited: invoke('window.setDocumentEdited'),
+    forceClose: invoke('window.forceClose'),
+    onCloseRequested: subscribe(IPC_EVENTS.closeRequested) as unknown as (listener: () => void) => () => void,
   },
 };
 

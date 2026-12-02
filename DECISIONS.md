@@ -39,3 +39,14 @@ Every question therefore takes its default, applied with judgment as recorded he
   `gh api` instead of `gh run watch`.
 - Railway. The owner's usual GitHub to Railway deployment pipeline does not apply to a Windows desktop
   installer. Releases ship through GitHub Actions and GitHub Releases as section 23 specifies.
+- Default instrument patch. The specification makes "Classic Electric Piano" the default for new software
+  instrument tracks. That sound needs the electric piano engine (E6, Phase 6). Until then new instrument tracks
+  load "Soft Analog Keys", an analog synth patch, and the default switches when E6 lands.
+- Selection is not part of the document or the undo history (as in GarageBand). Zoom, scroll, selected track,
+  grid and track height are saved with the project but do not mark it as edited and are not undoable.
+- Native application menu removed. Electron's default menu grabbed the Alt key and added accelerators such as
+  Ctrl+R (reload) and Ctrl+Shift+I (developer tools) that do not belong in the product.
+- Ruler cycle strip. With Cycle off, dragging in the strip always draws a new cycle area and turns Cycle on; a
+  click on the dimmed old area turns it back on. With Cycle on, edges resize, the middle moves, a click toggles.
+- Project Backups. Choosing a backup loads it in place of the open project (marked edited); saving then writes
+  it over the project. The backup files themselves are never changed.

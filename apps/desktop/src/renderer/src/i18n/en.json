@@ -317,6 +317,10 @@
     "midiDot": {
       "title": "MIDI Activity",
       "body": "Blinks when a note or controller arrives from a keyboard, Musical Typing or the on-screen keyboard."
+    },
+    "trackHeader": {
+      "title": "Track Header",
+      "body": "Click to select the track. Double-click the name to rename it. Mute, solo, volume and pan are here; drag the header to reorder tracks."
     }
   },
   "chooser": {
@@ -366,7 +370,10 @@
         "name": "Songwriter",
         "desc": "Drummer, vocal, guitars, bass and piano."
       }
-    }
+    },
+    "open": "Open",
+    "showInExplorer": "Show in Explorer",
+    "removeFromList": "Remove from List"
   },
   "about": {
     "version": "Version {version}",
@@ -485,6 +492,134 @@
     "ignore": "Ignore"
   },
   "lcd": {
-    "showCpu": "Show CPU Meter"
+    "showCpu": "Show CPU Meter",
+    "tapTempo": "Tap Tempo",
+    "tempoHelp": "Drag up or down to change the tempo, or double-click to type it. Click the TEMPO label in time with the music to tap the tempo."
+  },
+  "file": {
+    "unsavedTitle": "Unsaved Changes",
+    "unsavedMessage": "Do you want to save the changes you made to \"{name}\"?",
+    "save": "Save",
+    "dontSave": "Don't Save",
+    "saveFailed": "The project could not be saved: {detail}",
+    "newerVersion": "This project was made with a newer version of GarageBand Replica. Update the app to open it.",
+    "damaged": "This project file is damaged and could not be opened ({detail}).",
+    "openFailed": "The project could not be opened: {detail}",
+    "revertTitle": "Revert to Saved",
+    "revertMessage": "Discard all changes since the last save?",
+    "revert": "Revert",
+    "recoverTitle": "Recover Unsaved Changes?",
+    "recoverMessage": "GarageBand Replica did not close normally. Recover the unsaved changes to \"{name}\"?",
+    "recover": "Recover",
+    "discard": "Discard",
+    "recovered": "Unsaved changes were recovered. Save the project to keep them.",
+    "backupRestored": "The backup was loaded. Save to keep it as the current version of the project."
+  },
+  "undo": {
+    "newTrack": "New Track",
+    "newTracks": "New Tracks",
+    "duplicateTrack": "Duplicate Track",
+    "deleteTrack": "Delete Track",
+    "deleteUnused": "Delete Unused Tracks",
+    "renameTrack": "Rename Track",
+    "moveTrack": "Move Track",
+    "mute": "Mute",
+    "solo": "Solo",
+    "recordEnable": "Record Enable",
+    "monitoring": "Input Monitoring",
+    "lock": "Track Lock",
+    "volume": "Volume",
+    "pan": "Pan",
+    "clearSolos": "Clear Solos",
+    "unmuteAll": "Unmute All",
+    "configureHeader": "Configure Track Header",
+    "createRegion": "Create Region",
+    "moveRegions": "Move Regions",
+    "copyRegions": "Copy Regions",
+    "resizeRegion": "Resize Region",
+    "loopRegion": "Loop Region",
+    "split": "Split Regions",
+    "join": "Join Regions",
+    "loop": "Loop Regions",
+    "quantize": "Quantize",
+    "renameRegion": "Rename Region",
+    "paste": "Paste",
+    "cut": "Cut",
+    "delete": "Delete",
+    "deleteAndMove": "Delete and Move",
+    "muteRegion": "Mute Region",
+    "unmuteRegion": "Unmute Region",
+    "tempo": "Tempo Change",
+    "key": "Key Change",
+    "timeSignature": "Time Signature Change"
+  },
+  "lanes": {
+    "createMidiRegion": "Create Empty MIDI Region",
+    "addAudioFile": "Add Audio File…",
+    "createDrummerRegion": "Create Drummer Region"
+  },
+  "tracks": {
+    "headers": "Track headers",
+    "limit": "Maximum number of tracks reached"
+  },
+  "track": {
+    "mute": "Mute",
+    "solo": "Solo",
+    "recordEnable": "Record Enable",
+    "monitoring": "Input Monitoring",
+    "lock": "Track Lock",
+    "volume": "Volume",
+    "pan": "Pan",
+    "changeIcon": "Change Icon…"
+  },
+  "split": {
+    "title": "Split Regions",
+    "message": "Some notes cross the split point. What should happen to them?",
+    "keep": "Keep",
+    "shorten": "Shorten",
+    "split": "Split",
+    "remember": "Your choice is used for the rest of this session."
+  },
+  "rename": {
+    "regionTitle": "Rename Regions",
+    "trackTitle": "Rename Track",
+    "name": "Name",
+    "confirm": "Rename"
+  },
+  "region": {
+    "mute": "Mute Region",
+    "unmute": "Unmute Region"
+  },
+  "join": {
+    "audioLater": "Audio regions are joined once audio recording is available. Only MIDI regions were joined."
+  },
+  "paste": {
+    "wrongTrack": "The copied regions do not fit the selected track type."
+  },
+  "newTrack": {
+    "title": "Choose a Track Type",
+    "instrument": {
+      "name": "Software Instrument",
+      "desc": "Play sounds from your PC with a USB MIDI keyboard, Musical Typing or the on-screen keyboard."
+    },
+    "mic": {
+      "name": "Audio — Microphone or Line",
+      "desc": "Record using a microphone or line input, or drag in audio files."
+    },
+    "guitar": {
+      "name": "Audio — Guitar or Bass",
+      "desc": "Connect a guitar or bass and play through amps and pedals."
+    },
+    "drummer": {
+      "name": "Drummer",
+      "desc": "Add a virtual drummer that plays along with your song."
+    },
+    "openLibrary": "Open Library",
+    "input": "Input",
+    "inputN": "Input {n}",
+    "inputPair": "Input 1 + 2",
+    "monitor": "I want to hear my instrument as I play and record",
+    "count": "Number of tracks",
+    "audioPending": "Audio recording, amps and pedals arrive in later phases of the build. The track is created now so you can arrange around it."
   }
 }

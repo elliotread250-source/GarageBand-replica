@@ -1,3 +1,4 @@
+import { clone } from './clone';
 import { MAX_TRACKS } from '@gbr/shared';
 import { createMidiRegion, createTrack } from './create';
 import { newId } from './ids';
@@ -42,7 +43,7 @@ export function duplicateTrack(p: Project, id: string): Track | null {
   if (index < 0) return null;
   if (p.tracks.length >= MAX_TRACKS) throw new TrackLimitError();
   const source = p.tracks[index]!;
-  const copy: Track = { ...structuredClone(source), id: newId('t'), regions: [], automation: [], solo: false, armed: false };
+  const copy: Track = { ...clone(source), id: newId('t'), regions: [], automation: [], solo: false, armed: false };
   const base = source.name.replace(/ \d+$/, '');
   const names = new Set(p.tracks.map((t) => t.name));
   let n = 2;
@@ -102,7 +103,7 @@ export function createEmptyMidiRegion(p: Project, trackId: string, start: number
 export function addRegion(p: Project, trackId: string, region: Region): Region | null {
   const track = findTrack(p, trackId);
   if (!track || track.locked || !trackAccepts(track, region)) return null;
-  const copy = structuredClone(region);
+  const copy = clone(region);
   placeRegion(p, track, copy);
   return copy;
 }
@@ -156,7 +157,7 @@ export function moveRegions(p: Project, ids: readonly string[], opt: MoveOptions
       if (trackDelta !== 0) target = ref.track;
       if (!target) continue;
     }
-    const region = opt.copy ? { ...structuredClone(ref.region), id: newId('r') } : ref.region;
+    const region = opt.copy ? { ...clone(ref.region), id: newId('r') } : ref.region;
     region.start += delta;
     if (!opt.copy) ref.track.regions.splice(ref.track.regions.indexOf(ref.region), 1);
     placed.push({ track: target, region });
@@ -280,7 +281,7 @@ export function splitRegions(p: Project, ids: readonly string[], tick: number, p
     const r = ref.region;
     if (tick <= r.start || tick >= regionEnd(r)) continue;
     if (r.kind === 'midi') unrollLoop(r);
-    const right = structuredClone(r);
+    const right = clone(r);
     right.id = newId('r');
     trimRight(r, tick);
     trimLeft(right, tick);
@@ -335,7 +336,7 @@ export function joinMidiRegions(p: Project, ids: readonly string[]): string[] {
     const controllers: MidiRegion['controllers'] = [];
     for (const r of regions) {
       for (const { note, start: s, end: e } of playedNotes(r)) notes.push({ ...note, id: newId('n'), tick: s - start, length: Math.max(1, e - s) });
-      const copy = structuredClone(r);
+      const copy = clone(r);
       unrollLoop(copy);
       for (const c of copy.controllers) {
         const rel = c.tick - copy.offset;
@@ -344,7 +345,7 @@ export function joinMidiRegions(p: Project, ids: readonly string[]): string[] {
     }
     notes.sort((a, b) => a.tick - b.tick || a.pitch - b.pitch);
     controllers.sort((a, b) => a.tick - b.tick);
-    const merged: MidiRegion = { ...structuredClone(first), notes, controllers, start, length: end - start, offset: 0, loopLength: 0, transpose: 0, velocityOffset: 0 };
+    const merged: MidiRegion = { ...clone(first), notes, controllers, start, length: end - start, offset: 0, loopLength: 0, transpose: 0, velocityOffset: 0 };
     // Per-region transposition and velocity offsets are baked into the joined notes.
     for (const r of regions) {
       if (r.transpose === 0 && r.velocityOffset === 0) continue;

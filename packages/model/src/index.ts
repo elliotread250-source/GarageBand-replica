@@ -7,3 +7,4 @@ export * from './events';
 export * from './ops';
 export * from './history';
 export * from './serialize';
+export * from './clone';

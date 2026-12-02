@@ -1,0 +1,157 @@
+import { ticksPerBar, ticksPerBeat } from '@gbr/shared';
+import { type Project, type Region, playedNotes, visibleLength } from '@gbr/model';
+import { type Colors, REGION_TITLE, autoGridTicks, pxPerTick, trackHeight } from './geometry';
+
+export interface LaneView {
+  doc: Project;
+  width: number;
+  height: number;
+  scrollX: number;
+  scrollY: number;
+  selected: ReadonlySet<string>;
+  colors: Colors;
+}
+
+function regionColors(r: Region, c: Colors): [string, string] {
+  if (r.kind === 'midi') return [c['region-midi']!, c['region-midi-header']!];
+  if (r.kind === 'drummer') return [c['region-drummer']!, c['region-drummer-header']!];
+  if (r.imported && !r.followTempo) return [c['region-imported']!, c['region-imported-header']!];
+  return [c['region-audio']!, c['region-audio-header']!];
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+/** Grid and bar shading behind the regions. */
+export function drawGrid(ctx: CanvasRenderingContext2D, v: LaneView): void {
+  const { doc, width, height, scrollX, colors } = v;
+  const ppt = pxPerTick(doc.ui.zoom);
+  const bar = ticksPerBar(doc.timeSignature);
+  const beat = ticksPerBeat(doc.timeSignature);
+  const barPx = bar * ppt;
+  ctx.fillStyle = colors['bg-tracks']!;
+  ctx.fillRect(0, 0, width, height);
+  // Alternate shading every bar when zoomed in, every four bars when zoomed out.
+  const group = barPx >= 60 ? 1 : 4;
+  const firstBar = Math.floor(scrollX / barPx);
+  ctx.fillStyle = colors['bg-tracks-alt']!;
+  for (let b = firstBar - (firstBar % group); b * barPx - scrollX < width; b += group) {
+    if ((b / group) % 2 === 1) ctx.fillRect(Math.floor(b * barPx - scrollX), 0, Math.ceil(barPx * group), height);
+  }
+  const step = autoGridTicks(doc.ui.zoom, doc.timeSignature);
+  const firstTick = Math.floor(scrollX / ppt / step) * step;
+  for (let t = firstTick; t * ppt - scrollX < width; t += step) {
+    const x = Math.floor(t * ppt - scrollX) + 0.5;
+    ctx.strokeStyle = t % bar === 0 ? colors['grid-bar']! : t % beat === 0 ? colors['grid-beat']! : colors['grid-division']!;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+}
+
+/** Track lanes and their regions. */
+export function drawLanes(ctx: CanvasRenderingContext2D, v: LaneView): void {
+  const { doc, width, scrollX, scrollY, selected, colors } = v;
+  const ppt = pxPerTick(doc.ui.zoom);
+  const h = trackHeight(doc);
+  ctx.font = '600 10px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  doc.tracks.forEach((track, index) => {
+    const y = index * h - scrollY;
+    if (y > v.height || y + h < 0) return;
+    if (track.id === doc.ui.selectedTrackId) {
+      ctx.fillStyle = 'rgba(255,255,255,0.035)';
+      ctx.fillRect(0, y, width, h);
+    }
+    ctx.fillStyle = colors.separator!;
+    ctx.fillRect(0, y + h - 1, width, 1);
+    for (const r of track.regions) {
+      const x = r.start * ppt - scrollX;
+      const w = visibleLength(r) * ppt;
+      if (x > width || x + w < 0) continue;
+      drawRegion(ctx, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors);
+    }
+  });
+}
+
+function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors): void {
+  const [body, header] = regionColors(r, c);
+  const ppt = w / visibleLength(r);
+  ctx.save();
+  ctx.globalAlpha = r.mute ? 0.45 : 1;
+  roundRect(ctx, x, y, w, h, 5);
+  ctx.fillStyle = body;
+  ctx.fill();
+  if (isSelected) {
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fill();
+  }
+  ctx.clip();
+  // Title strip.
+  const titleH = h >= 40 ? REGION_TITLE : 0;
+  if (titleH) {
+    ctx.fillStyle = header;
+    ctx.fillRect(x, y, w, titleH);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    const label = `${r.mute ? '◌ ' : ''}${r.name || ' '}`;
+    if (w > 24) ctx.fillText(label, x + 5, y + titleH / 2 + 0.5, Math.max(0, w - 10));
+  }
+  // Loop repetitions: a notch at each pass and slightly dimmer content after the first.
+  if (r.loopLength > r.length) {
+    for (let pass = 1; pass * r.length < r.loopLength; pass++) {
+      const px = x + pass * r.length * ppt;
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.fillRect(px, y + titleH, w, h);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.moveTo(px - 4, y + titleH);
+      ctx.lineTo(px + 4, y + titleH);
+      ctx.lineTo(px, y + titleH + 5);
+      ctx.fill();
+    }
+  }
+  // Content preview.
+  const top = y + titleH + 3;
+  const bottom = y + h - 3;
+  if (r.kind === 'midi' && r.notes.length > 0 && bottom - top > 4) {
+    let lo = 127;
+    let hi = 0;
+    for (const n of r.notes) {
+      lo = Math.min(lo, n.pitch + r.transpose);
+      hi = Math.max(hi, n.pitch + r.transpose);
+    }
+    const span = Math.max(12, hi - lo + 1);
+    const mid = (lo + hi) / 2;
+    const rowH = Math.max(1.5, Math.min(4, (bottom - top) / span));
+    ctx.fillStyle = 'rgba(20,40,20,0.85)';
+    for (const { note, start, end } of playedNotes(r)) {
+      const nx = x + (start - r.start) * ppt;
+      const nw = Math.max(1.5, (end - start) * ppt - 0.5);
+      const pitch = note.pitch + r.transpose;
+      const ny = (top + bottom) / 2 - (pitch - mid) * ((bottom - top - rowH) / span) - rowH / 2;
+      ctx.fillRect(nx, ny, nw, rowH);
+    }
+  }
+  ctx.restore();
+  if (isSelected) {
+    ctx.strokeStyle = c['region-selected-outline']!;
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, 5);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+  }
+  if (locked) {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    roundRect(ctx, x, y, w, h, 5);
+    ctx.fill();
+  }
+}

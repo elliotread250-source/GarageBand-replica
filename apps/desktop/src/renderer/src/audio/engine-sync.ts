@@ -1,0 +1,123 @@
+import { MAX_TRACKS, dbToGain } from '@gbr/shared';
+import { type Project, type Track, trackEvents } from '@gbr/model';
+import { useProject } from '../state/project';
+import { audio } from './engine-client';
+
+/**
+ * Keeps the audio engine in step with the document. Tracks get engine slots;
+ * structural changes (patch, regions) are posted as messages, mixer moves go
+ * through the lock-free queue. Comparisons are by reference, which Immer keeps
+ * stable for everything that did not change.
+ */
+interface Mirror {
+  slot: number;
+  track: Track;
+  live: boolean;
+}
+
+const slots = new Map<string, Mirror>();
+const freeSlots: number[] = Array.from({ length: MAX_TRACKS }, (_, i) => MAX_TRACKS - 1 - i);
+let lastDoc: Project | null = null;
+let started = false;
+
+export function panToEngine(pan: number): number {
+  return pan < 0 ? pan / 64 : pan / 63;
+}
+
+function isLive(doc: Project, track: Track): boolean {
+  if (track.type !== 'instrument') return false;
+  return track.id === doc.ui.selectedTrackId || track.armed;
+}
+
+function sendStrip(slot: number, track: Track, prev: Track | null): void {
+  if (!prev || prev.volumeDb !== track.volumeDb) audio.setStrip(slot, 'gain', dbToGain(track.volumeDb));
+  if (!prev || prev.pan !== track.pan) audio.setStrip(slot, 'pan', panToEngine(track.pan));
+  if (!prev || prev.mute !== track.mute) audio.setStrip(slot, 'mute', track.mute ? 1 : 0);
+  if (!prev || prev.solo !== track.solo) audio.setStrip(slot, 'solo', track.solo ? 1 : 0);
+  if (!prev || prev.echoSend !== track.echoSend) audio.setStrip(slot, 'echoSend', track.echoSend);
+  if (!prev || prev.reverbSend !== track.reverbSend) audio.setStrip(slot, 'reverbSend', track.reverbSend);
+}
+
+function sync(doc: Project): void {
+  const prevDoc = lastDoc;
+  lastDoc = doc;
+  const seen = new Set<string>();
+  const transpositionChanged = !prevDoc || prevDoc.globals.transposition !== doc.globals.transposition;
+  for (const track of doc.tracks) {
+    seen.add(track.id);
+    const live = isLive(doc, track);
+    const mirror = slots.get(track.id);
+    if (!mirror) {
+      const slot = freeSlots.pop();
+      if (slot === undefined) continue;
+      slots.set(track.id, { slot, track, live });
+      audio.post({
+        type: 'setTrack',
+        slot,
+        config: {
+          instrument: track.patch.instrument,
+          effects: track.patch.effects,
+          liveInput: live,
+          events: trackEvents(doc, track),
+          gain: dbToGain(track.volumeDb),
+          pan: panToEngine(track.pan),
+          mute: track.mute,
+          solo: track.solo,
+          echoSend: track.echoSend,
+          reverbSend: track.reverbSend,
+        },
+      });
+      continue;
+    }
+    const prev = mirror.track;
+    if (prev !== track) {
+      if (prev.patch.instrument !== track.patch.instrument) audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: track.patch.instrument });
+      if (prev.patch.effects !== track.patch.effects) audio.post({ type: 'setEffects', slot: mirror.slot, effects: track.patch.effects });
+      sendStrip(mirror.slot, track, prev);
+    }
+    if (prev.regions !== track.regions || transpositionChanged) audio.post({ type: 'setEvents', slot: mirror.slot, events: trackEvents(doc, track) });
+    if (mirror.live !== live) audio.setStrip(mirror.slot, 'liveInput', live ? 1 : 0);
+    mirror.track = track;
+    mirror.live = live;
+  }
+  for (const [id, mirror] of slots) {
+    if (seen.has(id)) continue;
+    audio.post({ type: 'setTrack', slot: mirror.slot, config: null });
+    freeSlots.push(mirror.slot);
+    slots.delete(id);
+  }
+  if (!prevDoc || prevDoc.master !== doc.master) {
+    audio.setMasterGain(dbToGain(doc.master.volumeDb));
+    if (!prevDoc || prevDoc.master.echo !== doc.master.echo || prevDoc.master.reverb !== doc.master.reverb) {
+      audio.post({ type: 'setMasterSends', echo: doc.master.echo.state, reverb: doc.master.reverb.state });
+    }
+  }
+  if (!prevDoc || prevDoc.tempo !== doc.tempo) audio.post({ type: 'setTempoMap', points: doc.tempo.map((p) => ({ tick: p.tick, bpm: p.bpm, ramp: p.ramp })) });
+  if (!prevDoc || prevDoc.timeSignature !== doc.timeSignature) {
+    audio.post({ type: 'setTimeSignature', numerator: doc.timeSignature.numerator, denominator: doc.timeSignature.denominator });
+  }
+}
+
+/** Engine slot for a track, for meters. */
+export function slotOf(trackId: string): number | undefined {
+  return slots.get(trackId)?.slot;
+}
+
+/** Forgets the mirror and re-sends the whole document (new engine after a restart, or a different project). */
+export function resyncEngine(): void {
+  for (const mirror of slots.values()) audio.post({ type: 'setTrack', slot: mirror.slot, config: null });
+  slots.clear();
+  freeSlots.length = 0;
+  for (let i = MAX_TRACKS - 1; i >= 0; i--) freeSlots.push(i);
+  lastDoc = null;
+  sync(useProject.getState().doc);
+}
+
+export function startEngineSync(): void {
+  if (started) return;
+  started = true;
+  sync(useProject.getState().doc);
+  useProject.subscribe((state, prev) => {
+    if (state.doc !== prev.doc) sync(state.doc);
+  });
+}

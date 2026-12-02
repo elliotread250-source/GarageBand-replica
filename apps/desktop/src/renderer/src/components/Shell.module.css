@@ -544,3 +544,31 @@
     display: inline-flex;
   }
 }
+.lcdDraggable {
+  cursor: ns-resize;
+}
+.lcdInput {
+  width: 120px;
+  height: 24px;
+  min-height: 0 !important;
+  font-family: var(--font-lcd);
+  font-size: 15px;
+  text-align: center;
+  background: #000 !important;
+  color: var(--lcd-text);
+  border: 1px solid var(--accent) !important;
+  padding: 0 4px !important;
+}
+.lcdTap {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.lcdTap:hover {
+  color: var(--lcd-text);
+}

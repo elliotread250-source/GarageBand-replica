@@ -1,9 +1,10 @@
 import { join } from 'node:path';
-import { BrowserWindow, app, nativeTheme, screen, session } from 'electron';
+import { BrowserWindow, Menu, app, nativeTheme, screen, session } from 'electron';
 import { APP_ID, APP_NAME, IPC_EVENTS } from '@gbr/shared';
 import { registerIpc, windowState } from './ipc';
 import { Logger } from './logger';
 import { APP_ORIGIN, handleAppProtocol, registerAppScheme } from './protocol';
+import { RecoveryStore } from './project-files';
 import { SettingsStore } from './settings-store';
 
 const testMode = process.env.GBR_TEST === '1';
@@ -23,7 +24,17 @@ registerAppScheme();
 const devUrl = process.env.ELECTRON_RENDERER_URL || undefined;
 const logger = new Logger(join(app.getPath('userData'), 'logs'));
 const settings = new SettingsStore(join(app.getPath('userData'), 'settings.json'));
+const recovery = new RecoveryStore(app.getPath('userData'));
 let mainWindow: BrowserWindow | null = null;
+let documentEdited = false;
+let closing = false;
+let pendingOpen: string | null = projectPathFromArgs(process.argv);
+
+/** First .gbrp path in a command line (file association, "Open with", Jump List). */
+function projectPathFromArgs(argv: readonly string[]): string | null {
+  for (const arg of argv.slice(1)) if (/\.gbrp$/i.test(arg) && !arg.startsWith('-')) return arg;
+  return null;
+}
 
 function isTrustedUrl(url: string): boolean {
   if (url.startsWith(`${APP_ORIGIN}/`)) return true;
@@ -76,7 +87,13 @@ function createWindow(): BrowserWindow {
     win.on(ev as 'focus', sendState);
   }
 
-  win.on('close', () => {
+  win.on('close', (event) => {
+    // Unsaved changes: let the renderer ask Save / Don't Save / Cancel, then it calls forceClose().
+    if (documentEdited && !closing) {
+      event.preventDefault();
+      win.webContents.send(IPC_EVENTS.closeRequested);
+      return;
+    }
     const maximized = win.isMaximized();
     const b = win.getNormalBounds();
     settings.set({ window: { width: b.width, height: b.height, x: b.x, y: b.y, maximized } });
@@ -117,14 +134,19 @@ const gotLock = testMode || app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_event, argv) => {
     if (!mainWindow) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
+    // Double-clicking another project while the app runs: ask this window to switch to it.
+    const path = projectPathFromArgs(argv);
+    if (path) mainWindow.webContents.send(IPC_EVENTS.openRequest, path);
   });
 
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', () => {
+    // An explicit quit (Exit after the renderer's own prompt, OS shutdown) must not be held up by the close prompt.
+    closing = true;
     void settings.flush();
     void logger.flush();
   });
@@ -134,10 +156,33 @@ if (!gotLock) {
 
   void app.whenReady().then(async () => {
     nativeTheme.themeSource = 'dark';
+    // The menu bar is drawn by the app. Without this, Electron's default menu would grab Alt and add
+    // accelerators such as Ctrl+R (reload) and Ctrl+Shift+I (developer tools).
+    Menu.setApplicationMenu(null);
     await settings.load();
     handleAppProtocol(join(import.meta.dirname, '../renderer'));
     configureSession();
-    registerIpc({ getWindow: () => mainWindow, settings, logger, isTrustedUrl, testMode });
+    registerIpc({
+      getWindow: () => mainWindow,
+      settings,
+      logger,
+      isTrustedUrl,
+      testMode,
+      recovery,
+      takeOpenRequest: () => {
+        const path = pendingOpen;
+        pendingOpen = null;
+        return path;
+      },
+      setDocumentEdited: (edited) => {
+        documentEdited = edited;
+        mainWindow?.setDocumentEdited(edited);
+      },
+      forceClose: () => {
+        closing = true;
+        mainWindow?.close();
+      },
+    });
     mainWindow = createWindow();
     logger.info(`${APP_NAME} ${app.getVersion()} started on ${process.platform}/${process.arch}`);
   });

@@ -3,9 +3,10 @@ import { Icon } from '@gbr/ui-kit';
 import { useRef, useState } from 'react';
 import { t } from '../i18n';
 import { deviceLabel, useAudioDevices } from '../state/devices';
-import { useProject } from '../state/project';
+import { newProject, open, openPath } from '../state/file-actions';
 import { type TemplateId, useUi } from '../state/ui';
 import { Dialog } from './Dialog';
+import { showContextMenu } from './Menu';
 import styles from './Dialogs.module.css';
 import { TemplateArt } from './TemplateArt';
 
@@ -31,8 +32,7 @@ export function ProjectChooser() {
   const choose = () => {
     if (section !== 'new') return;
     const [numerator, denominator] = signature.split('/').map(Number) as [number, number];
-    useProject.getState().create({ template, tempo, key: { root, mode }, timeSignature: { numerator, denominator } });
-    useUi.getState().enterStudio();
+    void newProject({ template, tempo, key: { root, mode }, timeSignature: { numerator, denominator } });
   };
 
   const tap = () => {
@@ -61,7 +61,7 @@ export function ProjectChooser() {
             <Icon name={details ? 'chevronDown' : 'chevronRight'} size={12} />
             {t('chooser.details')}
           </button>
-          <button className={styles.button} disabled title={na}>{t('chooser.openExisting')}</button>
+          <button className={styles.button} onClick={() => void open()} data-testid="chooser-open">{t('chooser.openExisting')}</button>
           <button className={`${styles.button} ${styles.primary}`} disabled={section !== 'new'} onClick={choose} data-testid="chooser-choose">
             {t('common.choose')}
           </button>
@@ -108,9 +108,34 @@ export function ProjectChooser() {
               })}
             </div>
           ) : (
-            <div className={styles.listEmpty}>
-              {section === 'learn' ? t('chooser.learnSoon') : recent.length === 0 ? t('chooser.noRecent') : recent.map((r) => r.name).join(', ')}
-            </div>
+            section === 'recent' && recent.length > 0 ? (
+              <div className={styles.recentList} role="listbox" aria-label={t('chooser.recent')}>
+                {recent.map((r) => (
+                  <button
+                    key={r.path}
+                    role="option"
+                    className={styles.recentRow}
+                    data-recent={r.name}
+                    title={r.path}
+                    onDoubleClick={() => void openPath(r.path)}
+                    onKeyDown={(e) => e.key === 'Enter' && void openPath(r.path)}
+                    onContextMenu={(e) =>
+                      showContextMenu(e, [
+                        { kind: 'action', label: t('chooser.open'), run: () => void openPath(r.path) },
+                        { kind: 'action', label: t('chooser.showInExplorer'), run: () => void window.gbr.project.reveal(r.path) },
+                        { kind: 'action', label: t('chooser.removeFromList'), run: () => void window.gbr.settings.set({ recentProjects: recent.filter((x) => x.path !== r.path) }).then((s) => useUi.getState().setSettings(s)) },
+                      ])
+                    }
+                  >
+                    <span className={styles.recentName}>{r.name}</span>
+                    <span className={styles.recentMeta}>{new Date(r.modified).toLocaleString()}</span>
+                    <span className={styles.recentMeta}>{Math.round(r.tempo)} BPM · {r.key}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.listEmpty}>{section === 'learn' ? t('chooser.learnSoon') : t('chooser.noRecent')}</div>
+            )
           )}
         </div>
         {details && section === 'new' ? (

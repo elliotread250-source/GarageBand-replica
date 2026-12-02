@@ -15,7 +15,7 @@ export interface HistoryEntry {
 export interface ApplyOptions {
   /** Merge with the previous step if it has the same key (one undo per fader gesture). */
   coalesce?: string;
-  /** Changes that are saved but not undoable (zoom, scroll, selected track). */
+  /** View changes (zoom, scroll, selected track): saved with the project, but not undoable and not "edited". */
   silent?: boolean;
 }
 
@@ -41,8 +41,8 @@ export class History {
     });
     if (patches.length === 0) return result as T;
     this.doc = next;
-    this.revision++;
     if (options.silent) return result as T;
+    this.revision++;
     const now = Date.now();
     const last = this.undoStack[this.undoStack.length - 1];
     if (options.coalesce && last && last.coalesceKey === options.coalesce && now - last.time < COALESCE_MS && this.redoStack.length === 0) {

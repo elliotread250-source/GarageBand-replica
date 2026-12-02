@@ -3,7 +3,7 @@ import { create } from 'zustand';
 
 export type RightPane = 'loops' | 'notepad' | 'media';
 export type BottomPane = 'smartControls' | 'editor';
-export type DialogId = 'about' | 'settings' | 'shortcuts';
+export type DialogId = 'about' | 'settings' | 'shortcuts' | 'newTrack';
 export type LcdMode = 'beatsProject' | 'beatsTime' | 'beats' | 'time';
 export type TemplateId = 'empty' | 'keyboard' | 'amp' | 'voice' | 'hiphop' | 'electronic' | 'songwriter';
 
@@ -50,6 +50,7 @@ interface UiState {
   setLcdMode(mode: LcdMode): void;
   setQuickHelpTopic(topic: string | null): void;
   setSettings(settings: Settings): void;
+  openNewTrackDialog(): void;
   toast(message: string, kind?: Toast['kind'], actions?: Toast['actions']): number;
   dismissToast(id: number): void;
 }
@@ -84,6 +85,7 @@ export const useUi = create<UiState>((set) => ({
   setLcdMode: (mode) => set({ lcdMode: mode }),
   setQuickHelpTopic: (topic) => set((s) => (s.quickHelpTopic === topic ? s : { quickHelpTopic: topic })),
   setSettings: (settings) => set({ settings }),
+  openNewTrackDialog: () => set({ dialog: 'newTrack' }),
   toast: (message, kind = 'info', actions) => {
     const id = nextToastId++;
     set((s) => ({ toasts: [...s.toasts, { id, message, kind, actions }] }));

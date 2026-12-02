@@ -6,6 +6,8 @@ export interface CommandImpl {
   enabled?: () => boolean;
   /** For toggles and radio items: draws a tick in menus and lights buttons. */
   checked?: () => boolean;
+  /** Overrides the menu title (e.g. "Undo Move Region"). */
+  label?: () => string;
 }
 
 const defs = new Map<string, CommandDef>(COMMAND_DEFS.map((d) => [d.id, d]));
@@ -50,6 +52,10 @@ export function runCommand(id: string): boolean {
   if (!impl || (impl.enabled && !impl.enabled())) return false;
   impl.run();
   return true;
+}
+
+export function commandLabel(id: string): string | null {
+  return impls.get(id)?.label?.() ?? null;
 }
 
 export function implementedCommandIds(): string[] {

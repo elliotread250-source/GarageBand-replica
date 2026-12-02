@@ -2,15 +2,17 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phase 0 (skeleton). Phase 1 engine core, analog synth E2, echo and reverb, metronome and
-  count-in, transport (play, stop, bar moves, cycle), AudioWorklet host, engine restart on audio-thread
-  failure, master volume with output meter and clip light, Musical Typing, on-screen keyboard, Web MIDI
-  input with hot-plug, device hot-plug toasts, latency and MIDI status in Settings.
-- Half-done: nothing in flight.
-- Next three steps: (1) tag nothing yet; start Phase 2: `@gbr/model` (document, commands, undo/redo,
-  `.gbrp` save/open/autosave/backups) in a new package. (2) Track headers, regions (MIDI), ruler with cycle
-  strip, zoom and snap, region editing. (3) Editable LCD (tempo, key, time signature, tap tempo).
-- Model: the session switched from Fable to Opus 5.5 after the Fable usage warning; stay on Opus 5.5.
+- Finished: Phases 0 and 1. Phase 2 core: `@gbr/model` (document schema, editing operations, overlap rule,
+  undo/redo, file format with migrations), project folders with atomic save, rolling backups, crash recovery,
+  Open/Save/Save As/Revert/Close/Recent/Project Backups, close prompt, `.gbrp` open requests from Explorer;
+  tracks area (canvas lanes, ruler with cycle strip, playhead, zoom, snap, alignment guides), track headers
+  (mute, solo, optional arm/monitor/lock, volume fader with meter, pan knob, rename, reorder), MIDI regions
+  (create, move, copy, trim, loop, split, join, delete, rename, mute), New Track dialog, editable LCD.
+- Half-done (rest of Phase 2): global tracks are Phase 9; Track Colour, Change Icon and Freeze are Phase 11/9.
+- Next three steps: (1) Phase 3: MIDI recording (record button, count-in, merge/takes, capture last
+  performance). (2) Piano Roll editor with controller lanes. (3) Library pane with patch loading, Smart
+  Controls, SF2 sampler (E1) with a permissively licensed SoundFont, first 80 patches, WAV/MP3 export, v0.1.0.
+- Model: Opus 5.5 since the Fable usage warning; stay on Opus 5.5.
 - How to verify the current state: `pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm build && xvfb-run -a pnpm test:e2e`.
 
 ## Phase status
@@ -19,7 +21,7 @@
 | --- | --- | --- |
 | 0 | Skeleton: monorepo, Electron shell, theme, typed IPC, CI, window layout, menus, settings, About | Done |
 | 1 | Engine core, analog synth, metronome, Musical Typing, MIDI input | Done |
-| 2 | Document model and tracks area | Not started |
+| 2 | Document model and tracks area | Done (global tracks deferred to Phase 9 as the spec's phase list places them) |
 | 3 | MIDI recording, Piano Roll, Library, Smart Controls, sampler, first 80 patches, export (v0.1.0) | Not started |
 | 4 | Audio tracks, recording, Audio Editor, tuner, time-stretch and pitch | Not started |
 | 5 | Effects, Amp Designer, Bass Amp Designer, Pedalboard | Not started |
@@ -30,6 +32,30 @@
 | 10 | Score, Learn to Play, sharing | Not started |
 | 11 | Polish, acceptance checklist, v1.0.0 | Not started |
 | 12 | VST3 hosting (optional) | Skipped by decision |
+
+## What Phase 2 verified
+
+- Model unit tests: unique numbered track names, the 255-track limit and its message, duplicate (settings only,
+  placed below), reorder, delete with selection hand-off; overlap rule (covered material trimmed, split around a
+  new region, or removed); wrong region kinds refused; move, copy, cross-track move with type checks, group moves
+  that do not trim each other, never before bar 1; non-destructive trim of both edges with hidden notes revealed
+  again and MIDI regions growing left; loop by corner and L (to the next region, toggle off); split with
+  Keep/Shorten/Split; split of a looped region keeps playback identical; join keeps every note in place and bakes
+  in transposition; Delete and Move closes the gap; locked tracks refuse edits; event flattening with transpose,
+  velocity offset, mute, region-end truncation, note-off before note-on, transposition track except drum kits;
+  non-destructive quantize with strength, triplets and swing; note validation; undo/redo with names, immutable
+  history, fader gestures coalesced into one step, silent view changes, no-op changes ignored; the same
+  operations run inside Immer drafts; file round-trip, newer-version and damaged-file errors.
+- Project files: folder layout, `.gbrp` path rules, atomic writes leave no temp files, ten newest backups kept,
+  crash-recovery store.
+- UI tests: New Track dialog (count, types, names, disabled Drummer tile); create, move with snap, Alt-copy to
+  another track, trim, loop by corner, undo/redo with action names in the Edit menu, split at the playhead, join,
+  delete; mute, solo, Alt+S, Alt+Shift+M, volume fader, pan knob, rename by double-click, reorder by dragging;
+  LCD tempo typing (and the engine following), key and time-signature pop-ups, tap tempo, typed position, undo
+  of musical changes; cycle area drawn in the ruler strip, click to move the playhead; save into a project
+  folder, "Edited" title, autosave backup listed in File > Project Backups, Revert to Saved, Close, reopen from
+  Recent and from File > Open, unsaved-changes prompt with Cancel; autosave recovery offered and restored after
+  the process is killed.
 
 ## What Phase 1 verified
 
@@ -69,12 +95,12 @@
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Everything after Phase 1. In the current build that means: recording, tracks, regions, editors, the Library,
+Everything after Phase 2. In the current build that means: recording, editors, the Library,
 instruments other than the analog synth, effects other than echo and reverb, loops, drummer, automation, global
-tracks, lessons, import and export, save and open. The six template tiles other than Empty Project are disabled
-until their content exists. The LCD shows live position, tempo, key and signature but is not yet editable. The
-zoom slider and the Record and Tuner buttons are disabled. Musical Typing plays a built-in poly synth on a hidden
-audition track until the Library lands in Phase 3.
+tracks (arrangement, tempo, transposition, movie, master), automation view, lessons, import and export. The six
+template tiles other than Empty Project are disabled until their content exists. Record and Tuner are disabled.
+New instrument tracks use the "Soft Analog Keys" synth patch until the Library lands (see DECISIONS.md). Track
+Colour, Change Icon, Freeze and the Groove column show "Not available yet".
 
 ## Needs checking on a real Windows 11 PC
 
@@ -87,7 +113,9 @@ no Windows desktop.
 - [ ] SmartScreen behaviour for the unsigned installer.
 - [ ] The custom title bar: native caption buttons, snap layouts, drag, double-click to maximise.
 - [ ] Display scaling at 100, 150, 200 and 300 %, and moving the window between monitors.
-- [ ] `.gbrp` and `.gbrz` file associations and icons (opening files arrives with Phase 2).
+- [ ] `.gbrp` file association: double-click a project in Explorer (opens it; a second double-click while the
+      app runs switches project after the unsaved-changes prompt). `.gbrz` archives arrive with Phase 10.
+- [ ] Save dialog creates "My Song\My Song.gbrp" with its subfolders under Music; Windows file-name rules.
 - [ ] ARM64 build on a Windows-on-ARM device.
 - [ ] Key-press-to-sound latency at or below 20 ms with Musical Typing and a USB MIDI keyboard (the measured
       output latency is shown in Settings, Audio/MIDI; the fake test device cannot measure the real figure).
@@ -101,7 +129,7 @@ no Windows desktop.
 Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done, `[ ]` not done.
 
 ### Project and files
-- [~] Chooser with 7 templates and Details (chooser, tiles and Details work; only Empty Project has content)
+- [~] Chooser with 7 templates and Details (chooser, tiles, Details and Recent work; only Empty Project has content until the Library exists)
 - [ ] Save / open / save-as / revert / recent
 - [ ] Autosave and crash recovery
 - [ ] Missing-media relink
@@ -111,17 +139,17 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 
 ### Window
 - [~] Every control-bar button works and lights with the right colour (panes, transport, cycle, metronome, count-in and master volume work; Record and Tuner arrive in Phases 3 and 4)
-- [~] LCD: 4 modes, editable tempo / key / time signature, tap tempo (4 modes work; editing not yet)
+- [x] LCD: 4 modes, editable tempo / key / time signature, tap tempo
 - [x] Library, Smart Controls, Editor, Loop Browser, Note Pad, Media Browser, Quick Help toggle by button, menu and shortcut
 - [~] All menus populated and functional (all populated; unfinished commands are disabled with "Not available yet")
 
 ### Tracks and regions
-- [ ] 4 track types + master + 4 global tracks
-- [ ] Header buttons including optional ones
-- [ ] 255-track limit
+- [~] 4 track types + master + 4 global tracks (instrument and audio tracks work; drummer is Phase 7, master and global tracks Phase 9)
+- [~] Header buttons including optional ones (mute, solo, record enable, monitoring, lock work; groove column is Phase 9)
+- [x] 255-track limit
 - [ ] Region move / copy / trim / loop / split / join / delete / rename / transpose
 - [ ] Region colours blue / green / yellow / orange
-- [ ] Snap, alignment guides, zoom
+- [x] Snap, alignment guides, zoom
 
 ### Recording
 - [ ] Audio recording with count-in, metronome, monitoring, feedback protection, gate, level control

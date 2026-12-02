@@ -379,3 +379,65 @@
   background: var(--accent);
   color: #fff;
 }
+.recentList {
+  flex: 1;
+  overflow: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.recentRow {
+  display: grid;
+  grid-template-columns: 1fr 170px 110px;
+  gap: 10px;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  font-size: var(--fs-row);
+}
+.recentRow:hover {
+  background: #343436;
+}
+.recentRow:focus-visible {
+  background: var(--accent);
+  color: #fff;
+}
+.recentName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recentMeta {
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+}
+.newTrack {
+  width: 760px;
+  display: flex;
+  flex-direction: column;
+}
+.newTrackTiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 18px;
+}
+.kindIcon {
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.detailsNote {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+}

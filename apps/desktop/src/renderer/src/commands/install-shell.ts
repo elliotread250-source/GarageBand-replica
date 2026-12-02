@@ -9,7 +9,15 @@ export function installShellCommands(): void {
 
   registerCommands({
     'file.new': { run: () => ui().showChooser() },
-    'app.quit': { run: () => void window.gbr.app.quit() },
+    'app.quit': {
+      run: () =>
+        void import('../state/file-actions').then(async ({ confirmDiscard }) => {
+          if (await confirmDiscard()) {
+            await window.gbr.project.clearRecovery();
+            await window.gbr.app.quit();
+          }
+        }),
+    },
     'app.settings': { run: () => ui().openDialog('settings') },
     'help.about': { run: () => ui().openDialog('about') },
     'help.shortcuts': { run: () => ui().openDialog('shortcuts') },

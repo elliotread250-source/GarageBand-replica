@@ -163,7 +163,7 @@ export const transportActions = {
     else transportActions.play();
   },
   moveBars(delta: number): void {
-    const bar = ticksPerBar(useProject.getState().timeSignature);
+    const bar = ticksPerBar(useProject.getState().doc.timeSignature);
     const tick = currentTick();
     const current = Math.floor(tick / bar + 1e-6);
     // Going back from the middle of a bar lands on that bar's start first.

@@ -8,8 +8,8 @@ import { AppIcon } from './AppIcon';
 import styles from './Shell.module.css';
 
 export function TitleBar({ platform }: { platform: string }) {
-  const name = useProject((s) => s.name);
-  const dirty = useProject((s) => s.dirty);
+  const name = useProject((s) => s.doc.meta.name);
+  const dirty = useProject((s) => s.revision !== s.savedRevision);
   const view = useUi((s) => s.view);
   const [maximized, setMaximized] = useState(false);
 

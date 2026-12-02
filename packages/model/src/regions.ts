@@ -1,3 +1,4 @@
+import { clone } from './clone';
 import type { MidiRegion, Note, Project, Region, Track } from './schema';
 
 /** Timeline end of a region including loop repetitions. */
@@ -71,8 +72,8 @@ export function clearRange(track: Track, start: number, end: number, keep: Reado
     if (r.start >= start && rEnd <= end) continue; // fully covered: removed
     if (r.start < start && rEnd > end) {
       // The new material lands in the middle: keep both sides.
-      const left = trimRight(structuredClone(r), start);
-      const right = trimLeft(structuredClone(r), end);
+      const left = trimRight(clone(r), start);
+      const right = trimLeft(clone(r), end);
       right.id = makeId();
       result.push(left, right);
       continue;

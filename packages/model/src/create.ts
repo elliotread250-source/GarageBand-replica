@@ -1,3 +1,4 @@
+import { clone } from './clone';
 import { DEFAULT_TEMPO, type KeySignature, PPQ, type TimeSignature, ticksPerBar } from '@gbr/shared';
 import { newId } from './ids';
 import { type MidiRegion, type Patch, type Project, SCHEMA_VERSION, type Track, type TrackType } from './schema';
@@ -75,7 +76,7 @@ export function createTrack(project: Project, type: TrackType, patch: Patch = EM
     name: uniqueTrackName(project, name ?? (patch.name || DEFAULT_NAMES[type])),
     icon: DEFAULT_ICONS[type],
     color: null,
-    patch: structuredClone(patch),
+    patch: clone(patch),
     volumeDb: 0,
     pan: 0,
     mute: false,
