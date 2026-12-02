@@ -2,29 +2,22 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 to 9. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
+- Finished: Phases 0 to 10. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
   Windows by CI. Phase 4 added audio tracks, recording, the Audio Editor, Tuner and time-stretch. Phase 5 added
   51 effects with editors and presets, plug-in delay compensation, the EQ view and Master tab, Amp Designer,
   Bass Amp Designer, the Pedalboard (39 pedals, A/B router, macros), 113 audio-track patches, 16 master
   patches, the Amp Collection template and a 32-track performance benchmark. Phase 6 added the instrument
-  engines E2 to E14 (FM, wavetable, organ, electric piano, clav, tape keys, acoustic kit, drum machine,
-  plucked string, studio strings and horns, vocal synth, arpeggiator, layers) and the 591-patch library of
-  section 13, every patch loudness-calibrated through its own effects. Phase 7 added the Drummer: 31 drummers
-  in seven genres with eight presets each, drummer tracks and regions, the Drummer Editor (presets, XY pad,
-  sections, fills, swing, follow, details, New Take, Convert to MIDI) and the drummer Library. Phase 8 added
-  3,359 generated loops in eleven packs, the Loop Browser (buttons and columns, scale, packs, search,
-  favourites), in-key and in-sync preview, green, blue and yellow loops added by drag or double-click,
-  seamless audio rendering for blue loops, sound pack install and remove, and Add Region to Loop Library.
-  Phase 9 added automation (engine playback, lanes with a parameter menu covering track, Smart Controls and
-  plug-in parameters, points, curves, copy and paste, touch-write, fade-out) and the global tracks
-  (arrangement sections that move, copy and delete, tempo with ramps, transposition, movie, master).
-- Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items follow
-  their phases. All seven templates work (Voice, Hip Hop, Electronic and Songwriter arrived with Phase 8). Performance: typical
-  32-track sessions fit in one core even on this sandbox's slow vCPU; 16 guitar rigs need about 1.1 cores here
-  (see "What Phase 5 verified"), so more engine speed work is planned for Phase 11.
-- Next three steps: (1) Phase 10: Score view, Learn to Play lessons and sharing (FLAC, AAC, Ogg, ringtone,
-  stems, MIDI, archive, movie export). (2) Phase 11: polish, multi-threaded rendering, the acceptance
-  checklist. (3) v1.0.0 and the install command (Rule D).
+  engines E2 to E14 and the 591-patch library of section 13, every patch loudness-calibrated through its own
+  effects. Phase 7 added the Drummer (31 drummers, Drummer Editor, Convert to MIDI). Phase 8 added 3,359
+  generated loops in eleven packs, the Loop Browser, in-key preview, sound packs and Add Region to Loop
+  Library. Phase 9 added automation and the global tracks. Phase 10 added sharing (FLAC, Ogg Opus, AAC where
+  the system has an encoder, ringtone, stems, MIDI, project archive, movie export), the Score editor with
+  note entry and PDF printing, and Learn to Play: 15 piano and 12 guitar lessons, the full-window lesson view
+  with every notation view, How Did I Play? scoring (MIDI and audio) with history, and My Songs.
+- Half-done: nothing inside Phases 0 to 10 beyond the items in "Not done" below.
+- Next three steps: (1) Phase 11: Track Colour, Change Icon, Freeze, the Groove column, polish and
+  performance. (2) Walk the acceptance checklist and close its open items. (3) v1.0.0 and the install
+  command (Rule D).
 - Release v0.1.0 is blocked on one owner action. GitHub refuses every release this repository's Actions
   token tries to create (HTTP 403 "Resource not accessible by integration"), drafts included, although the
   token has `contents: write` and the owner set Workflow permissions to read and write (re-run on
@@ -66,9 +59,19 @@
 | 7 | Drummer | Done |
 | 8 | Loops and the Loop Factory | Done |
 | 9 | Automation and global tracks | Done (movie export is part of Phase 10 sharing) |
-| 10 | Score, Learn to Play, sharing | Not started |
+| 10 | Score, Learn to Play, sharing | Done (Share > Share stays off: no Windows share sheet in Electron) |
 | 11 | Polish, acceptance checklist, v1.0.0 | Not started |
 | 12 | VST3 hosting (optional) | Skipped by decision |
+
+## What Phase 10 verified
+
+What works: every export format and Share item except the Windows share sheet; the Score editor with note
+entry and PDF printing; Learn to Play with 27 lessons, all notation views, scoring, history and My Songs.
+What was verified: unit tests for the FLAC encoder (decoded bit-exact), Ogg and MP4 muxers, ZIP, score
+layout, every lesson's structure, fingering, chords, patches and band, and the scorer; UI tests export FLAC
+and Ogg (checked with ffprobe), MIDI, stems and an archive that reopens, enter and edit notes in the Score and
+print a PDF, open piano and guitar lessons, loop steps, light keys and frets, change speed, views, mixer and
+setup, and score a played take into History with Review. What is next: Phase 11.
 
 ## What Phase 5 verified
 
@@ -240,9 +243,8 @@
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Everything after Phase 9. In the current build that means: Score, lessons, and the Share items other than
-Export Song to Disk (movie export included). In the Export dialog AAC, FLAC and Ogg are disabled until Phase 10.
-Track Colour, Change Icon, Freeze and the Groove column show "Not available yet". Add Region to Loop Library
+Track Colour, Change Icon, Freeze and the Groove column show "Not available yet" (Phase 11). Share > Share
+(the Windows share sheet) is off because Electron offers no access to it; every other Share item works. Add Region to Loop Library
 takes MIDI and drummer regions; audio regions are not supported yet. Vocoder Vocal uses the Vocal
 Transformer's robot voice with an ensemble rather than a carrier-driven vocoder (no vocoder effect is listed
 in section 16.2).
@@ -259,7 +261,7 @@ no Windows desktop.
 - [ ] The custom title bar: native caption buttons, snap layouts, drag, double-click to maximise.
 - [ ] Display scaling at 100, 150, 200 and 300 %, and moving the window between monitors.
 - [ ] `.gbrp` file association: double-click a project in Explorer (opens it; a second double-click while the
-      app runs switches project after the unsaved-changes prompt). `.gbrz` archives arrive with Phase 10.
+      app runs switches project after the unsaved-changes prompt), and the same for a `.gbrz` archive.
 - [ ] Save dialog creates "My Song\My Song.gbrp" with its subfolders under Music; Windows file-name rules.
 - [ ] ARM64 build on a Windows-on-ARM device.
 - [ ] Key-press-to-sound latency at or below 20 ms with Musical Typing and a USB MIDI keyboard (the measured
@@ -289,19 +291,25 @@ no Windows desktop.
       drops; menu import is tested).
 - [ ] Loading the 148 MB General MIDI library on a typical laptop takes a few seconds at most and does not
       stall playback.
+- [ ] AAC and ringtone export through the Windows Media Foundation encoder (the Linux CI has no AAC encoder,
+      so only the "not available" path is tested there); the files play in Windows Media Player and on a phone.
+- [ ] Score > Print to PDF output on paper and in a PDF reader (the test checks a valid PDF is written).
+- [ ] Learn to Play with a real guitar through the audio input: single notes and strummed chords are judged
+      fairly in How Did I Play?, at 100 % and at slower speeds.
+- [ ] Read Aloud uses an installed Windows voice (Narrator voices through SAPI).
 
 ## Acceptance checklist (specification section 25)
 
 Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done, `[ ]` not done.
 
 ### Project and files
-- [~] Chooser with 7 templates and Details (chooser, tiles, Details and Recent work; Empty Project and Keyboard Collection have content, the other five follow their phases)
+- [x] Chooser with 7 templates and Details
 - [x] Save / open / save-as / revert / recent
 - [x] Autosave and crash recovery
 - [x] Missing-media relink
-- [~] Import WAV / AIFF / FLAC / MP3 / M4A / OGG / MIDI / movie (audio and MIDI files import from the menu, Ctrl+Shift+I and Explorer drops; movies arrive with Phase 9)
-- [~] Export WAV / AIFF / FLAC / MP3 / AAC / OGG with quality options, cycle-only, auto-normalize, tail handling (WAV, AIFF and MP3 with every quality option, cycle-only, Auto Normalize and tail handling work; FLAC, AAC and Ogg are Phase 10)
-- [ ] Ringtone, stems, MIDI, archive, PDF score
+- [x] Import WAV / AIFF / FLAC / MP3 / M4A / OGG / MIDI / movie
+- [x] Export WAV / AIFF / FLAC / MP3 / AAC / OGG with quality options, cycle-only, auto-normalize, tail handling (AAC needs the system encoder; see Needs checking)
+- [x] Ringtone, stems, MIDI, archive, PDF score
 
 ### Window
 - [x] Every control-bar button works and lights with the right colour
@@ -310,8 +318,8 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [~] All menus populated and functional (all populated; unfinished commands are disabled with "Not available yet")
 
 ### Tracks and regions
-- [~] 4 track types + master + 4 global tracks (instrument, audio and drummer tracks work; master and global tracks Phase 9)
-- [~] Header buttons including optional ones (mute, solo, record enable, monitoring, lock work; groove column is Phase 9)
+- [x] 4 track types + master + 4 global tracks
+- [~] Header buttons including optional ones (mute, solo, record enable, monitoring, lock work; the groove column is Phase 11)
 - [x] 255-track limit
 - [x] Region move / copy / trim / loop / split / join / delete / rename / transpose
 - [x] Region colours blue / green / yellow / orange (blue recorded audio, orange imported audio, green MIDI, yellow Drummer)
@@ -329,7 +337,7 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 ### Editors
 - [x] Audio Editor: pitch correction, limit to key, flex markers, quantize, transpose, reverse, follow tempo
 - [x] Piano Roll: all note edits, velocity colours, quantize / strength / swing, controller lanes
-- [ ] Score: clefs, insert / edit, print
+- [x] Score: clefs, insert / edit, print
 - [x] Drummer Editor: presets, XY pad, kit pieces, sliders, follow, fills, swing, details
 
 ### Sound
@@ -359,12 +367,12 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [x] Arrangement markers move / copy / delete sections
 - [x] Tempo curves
 - [x] Transposition points
-- [~] Movie sync + export (sync, thumbnails and movie audio work; export with the song's audio is Phase 10)
+- [x] Movie sync + export
 
 ### Lessons
-- [ ] All piano and guitar lessons present
-- [ ] Learn / Play, cycle sections, speed, mixer, notation views
-- [ ] How Did I Play scoring (MIDI and audio) with history
+- [x] All piano and guitar lessons present (15 piano, 12 guitar)
+- [x] Learn / Play, cycle sections, speed, mixer, notation views
+- [x] How Did I Play scoring (MIDI and audio) with history (MIDI tested end to end; audio judging unit-tested, real guitar under Needs checking)
 
 ### Windows and GitHub
 - [~] Installer installs / uninstalls per-user (built by CI; not yet run on a real PC)

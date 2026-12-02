@@ -228,3 +228,37 @@ Every question therefore takes its default, applied with judgment as recorded he
   movie window that follows the playhead (and plays with the song); the movie's soundtrack, when the system
   can decode it, becomes a "Movie Audio" track. Exporting a movie with the song's audio is part of sharing
   (Phase 10).
+- Sharing (Phase 10). FLAC uses the app's own encoder (verified bit-exact by decoding with ffmpeg in tests).
+  Ogg Opus and AAC come from Chromium's WebCodecs encoders, wrapped in the app's own Ogg and MP4 muxers;
+  Opus is always available, AAC only where the operating system provides an encoder (Windows does, through
+  Media Foundation; Linux CI does not, so there the dialog says AAC is unavailable instead of writing a
+  broken file). Ringtones are AAC in an .m4r capped at 40 seconds. Stems are one WAV per track, rendered the
+  same way as the song. A project archive (.gbrz) is an uncompressed ZIP of the project folder that File >
+  Open and Explorer accept; it unpacks next to itself. The movie export plays the movie and records its
+  picture with the rendered song as the soundtrack into WebM (VP9 and Opus), in real time. Share > Share (the Windows share sheet) stays off: Electron gives no
+  access to it.
+- Score (Phase 10). Notation is drawn by the app (SVG) from the region's notes: quantized to sixteenths,
+  split at bar lines with ties, rests in the gaps, spelled in the project key with accidentals reset per bar,
+  grand staff split at middle C. Clicking a staff enters a note of the chosen value, dragging moves it by
+  lines and spaces in the key, arrow keys move semitones. PDF printing loads the score into a hidden,
+  script-free window and uses Chromium's printer (A4, black on white).
+- Learn to Play (Phase 10). There are no videos: each lesson is data (chapters and steps of original text,
+  fingered arrangements, chord symbols, sections, a generated band) and the instructor panel shows the step
+  text, reads it aloud with the system voices (Web Speech API, which uses the Windows SAPI voices) and draws
+  chord grids or fingered keys and frets. The four classical pieces are public-domain compositions (Bach's
+  Prelude in C, 1722; Beethoven's Ode to Joy theme, 1824, and Für Elise, 1810; Satie's Gymnopédie No. 1,
+  1888, Satie died 1925) in arrangements written for the app; every other lesson's music is original.
+- A lesson opens as an ordinary project (Teacher, Bass, Drums, Pad and a record-armed "Me" track), so the
+  engine, mixer, recording and export all work unchanged, and Open in GarageBand Replica simply shows it in
+  the studio. Speed (50 to 100 %) lowers the project tempo; because the lesson parts are MIDI, pitch is
+  unaffected. The lesson mixer sets the track volumes, mutes and solos; voice narration has its own level.
+- How Did I Play? matches each played note to the nearest unplayed lesson note of the same pitch: within
+  110 ms it is correct, within 280 ms a timing error (half a point), otherwise it is a wrong note (counted
+  against you once); lesson notes nobody played are missed. With audio input (guitar) single notes are read
+  by the YIN pitch detector in any octave, and chords by comparing the input's chroma vector with the chord's
+  notes (cosine 0.7 or better). Whole-song attempts are saved in History (the last 100 per lesson, with date
+  and speed); "Review" loops the two lowest-scoring bars at a quarter less speed. Swung parts are written as
+  straight eighths, as shuffle music usually is.
+- My Songs are stored in settings (up to 30 songs, 20,000 notes per part): from a MIDI file the busiest
+  non-drum part becomes yours and the other parts the band (with General MIDI sounds); from a project track
+  the other instrument tracks are the band. Sections fall every four bars.
