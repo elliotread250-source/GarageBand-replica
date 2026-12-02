@@ -304,3 +304,30 @@ export function moveRegionAutomation(p: Project, ids: readonly string[], delta: 
     }
   }
 }
+
+/**
+ * Edit > Cut Section: removes a span of the song (regions, automation, markers, tempo and transposition points
+ * inside it) and closes the gap, so everything after moves left.
+ */
+export function cutTimeRange(p: Project, start: number, end: number): void {
+  const s = Math.max(0, Math.round(Math.min(start, end)));
+  const e = Math.round(Math.max(start, end));
+  const len = e - s;
+  if (len <= 0) return;
+  takeSection(p, s, e);
+  p.globals.arrangement = p.globals.arrangement.flatMap((m) => {
+    const mEnd = m.start + m.length;
+    if (m.start >= s && mEnd <= e) return [];
+    if (m.start < s && mEnd > s) m.length -= Math.min(mEnd, e) - s;
+    else if (m.start >= s && m.start < e) {
+      m.length = mEnd - e;
+      m.start = e;
+    }
+    return [m];
+  });
+  shiftFrom(p, e, -len);
+  const keep = <T extends { tick: number }>(pts: T[]) => pts.filter((pt) => pt.tick === 0 || pt.tick < s || pt.tick >= e).map((pt) => (pt.tick >= e ? { ...pt, tick: pt.tick - len } : pt));
+  p.tempo = keep(p.tempo);
+  p.globals.transposition = keep(p.globals.transposition);
+  sortMarkers(p);
+}

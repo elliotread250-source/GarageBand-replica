@@ -136,7 +136,7 @@ export function startTransportPolling(): void {
 let pendingTick: number | null = null;
 let pendingAt = 0;
 
-function currentTick(): number {
+export function currentTick(): number {
   if (pendingTick !== null && performance.now() - pendingAt < 150) return pendingTick;
   return Math.max(0, audio.transport('positionTicks'));
 }

@@ -103,3 +103,26 @@ describe('tempo and transposition points', () => {
     expect(p.globals.transposition).toEqual([{ tick: 4 * BAR, semitones: 12 }]);
   });
 });
+
+describe('cut section', () => {
+  it('removes a span with everything in it and closes the gap', async () => {
+    const { createProject, addTrack, addRegion, createMidiRegion, addArrangementMarker, setTempoPoint, setTranspositionPoint, cutTimeRange } = await import('./index');
+    const p = createProject();
+    const tr = addTrack(p, 'instrument');
+    const bar = 3840;
+    addRegion(p, tr.id, createMidiRegion(0, bar * 4));
+    addRegion(p, tr.id, createMidiRegion(bar * 6, bar * 2));
+    addArrangementMarker(p, 'Intro', 0, bar * 2);
+    addArrangementMarker(p, 'Verse', bar * 2, bar * 2);
+    addArrangementMarker(p, 'Chorus', bar * 4, bar * 4);
+    setTempoPoint(p, bar * 3, 100);
+    setTempoPoint(p, bar * 6, 140);
+    setTranspositionPoint(p, bar * 7, 2);
+    cutTimeRange(p, bar * 2, bar * 4);
+    const regions = p.tracks[0]!.regions.map((r) => [r.start, r.length]);
+    expect(regions).toEqual([[0, bar * 2], [bar * 4, bar * 2]]);
+    expect(p.globals.arrangement.map((m) => [m.name, m.start, m.length])).toEqual([['Intro', 0, bar * 2], ['Chorus', bar * 2, bar * 4]]);
+    expect(p.tempo.map((t) => t.tick)).toEqual([0, bar * 4]);
+    expect(p.globals.transposition.map((t) => t.tick)).toEqual([bar * 5]);
+  });
+});

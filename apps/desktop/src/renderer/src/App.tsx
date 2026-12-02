@@ -1,5 +1,6 @@
 import { installShareCommands } from './commands/install-share';
 import { MovieWindow } from './automation/Movie';
+import { installNavigationCommands } from './commands/install-navigation';
 import { installAutomationCommands } from './commands/install-automation';
 import { AddLoopDialog, SoundPacksDialog } from './loops/LoopDialogs';
 import type { AppInfo } from '@gbr/shared';
@@ -48,6 +49,7 @@ installShellCommands();
 installTransportCommands();
 installEditCommands();
 installAutomationCommands();
+installNavigationCommands();
 installShareCommands();
 trackEditedState();
 

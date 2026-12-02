@@ -180,6 +180,15 @@ export function registerIpc(ctx: IpcContext): void {
         win.destroy();
       }
     },
+    'exports.print': async (_e, html) => {
+      const win = new BrowserWindow({ show: false, width: 800, height: 1100, webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+      try {
+        await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+        return await new Promise<boolean>((resolve) => win.webContents.print({ silent: false, printBackground: true }, (ok) => resolve(ok)));
+      } finally {
+        win.destroy();
+      }
+    },
     'window.setProgress': (_e, fraction) => {
       ctx.getWindow()?.setProgressBar(fraction < 0 ? -1 : fraction);
     },

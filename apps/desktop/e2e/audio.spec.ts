@@ -54,7 +54,8 @@ test('Musical Typing plays the synth and lights the keys', async () => {
   await expect(page.locator('[data-key="KeyA"]')).toHaveClass(/keyDown/);
   const peak = await masterPeak(page);
   expect(peak).toBeGreaterThan(0.02);
-  expect(peak).toBeLessThan(1);
+  // The meter reads before the device-stage safety limiter: a triad may touch full scale, never far past it.
+  expect(peak).toBeLessThan(1.5);
   const held = await page.evaluate(() => Object.keys(window.__gbrTest.useLiveNotes.getState().held).map(Number).sort());
   expect(held).toEqual([60, 64, 67]);
   await expect(page.getByTestId('midi-dot')).toHaveAttribute('data-active', /true|false/);

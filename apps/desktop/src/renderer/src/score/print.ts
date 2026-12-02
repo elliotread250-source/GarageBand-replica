@@ -34,6 +34,15 @@ export async function exportScorePdf(region: MidiRegion, trackName: string): Pro
   }
 }
 
+/** File > Print Score: the system print dialog for the region's score. */
+export async function printScore(region: MidiRegion, trackName: string): Promise<void> {
+  try {
+    await window.gbr.exports.print(scoreHtml(region, trackName));
+  } catch (err) {
+    useUi.getState().toast(err instanceof Error ? err.message : String(err), 'error');
+  }
+}
+
 /** The region Export Score as PDF prints: the selected MIDI region, else the first on the selected track. */
 export function scoreTarget(): { region: MidiRegion; trackName: string } | null {
   const doc = useProject.getState().doc;

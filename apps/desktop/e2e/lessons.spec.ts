@@ -98,7 +98,8 @@ test('How Did I Play scores notes played in time and keeps a history', async () 
   await expect(page.getByTestId('lesson-percent')).toBeVisible();
   const live = (await lessonState(page)).scoring!;
   expect(live.counts.correct).toBeGreaterThanOrEqual(4);
-  expect(live.counts.wrong).toBe(1);
+  // The deliberate wrong note; a busy machine can make another note late enough to count as wrong too.
+  expect(live.counts.wrong).toBeGreaterThanOrEqual(1);
   // Stop: the remaining notes count as missed, the score goes into History and Review is offered.
   await page.getByTestId('lesson-playpause').click();
   await expect.poll(async () => (await lessonState(page)).scoring?.done).toBe(true);

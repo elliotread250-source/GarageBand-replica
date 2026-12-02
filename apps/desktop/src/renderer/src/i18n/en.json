@@ -616,7 +616,8 @@
     "deleteSection": "Delete Section",
     "transposition": "Transposition",
     "openMovie": "Open Movie",
-    "removeMovie": "Remove Movie"
+    "removeMovie": "Remove Movie",
+    "cutSection": "Cut Section"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",

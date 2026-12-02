@@ -127,9 +127,10 @@ test('menus list every command and mark unfinished ones as not available', async
   }
   await page.click('[data-menu="share"]');
   await expect(page.locator('[role="menu"] [data-command="share.exportSong"]')).toHaveAttribute('aria-disabled', 'false');
-  const stems = page.locator('[role="menu"] [data-command="share.exportStems"]');
-  await expect(stems).toHaveAttribute('aria-disabled', 'true');
-  await expect(stems).toHaveAttribute('title', 'Not available yet');
+  // The Windows share sheet is the one Share item Electron cannot offer.
+  const share = page.locator('[role="menu"] [data-command="share.share"]');
+  await expect(share).toHaveAttribute('aria-disabled', 'true');
+  await expect(share).toHaveAttribute('title', 'Not available yet');
   await page.keyboard.press('Escape');
 });
 

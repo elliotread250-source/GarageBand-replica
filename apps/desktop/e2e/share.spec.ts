@@ -101,6 +101,6 @@ test('exports MIDI, stems and an archive that opens again', async () => {
   await stubOpenDialog(ctx.app, archive);
   await command(page, 'file', 'file.open');
   await page.click('[data-answer="discard"]', { timeout: 3000 }).catch(() => undefined);
-  await expect.poll(async () => page.evaluate(() => window.__gbrTest.useProject.getState().path ?? '')).toMatch(/Song Archive\.gbrp$/);
+  await expect.poll(async () => page.evaluate(() => window.__gbrTest.useProject.getState().path ?? '')).toMatch(/Song Archive( \d+)?\.gbrp$/);
   expect(await page.evaluate(() => window.__gbrTest.useProject.getState().doc.tracks.length)).toBe(2);
 });

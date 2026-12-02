@@ -1,3 +1,4 @@
+import { create } from 'zustand';
 import type { Settings, SettingsPatch } from '@gbr/shared';
 import { useEffect, useState } from 'react';
 import { audio } from '../audio/engine-client';
@@ -29,9 +30,13 @@ function Check({ label, checked, onChange, disabled, title }: { label: string; c
   );
 }
 
+/** The open Settings tab (Record > Metronome Settings opens it on Metronome). */
+export const useSettingsTab = create<{ tab: Tab }>(() => ({ tab: 'general' }));
+
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const settings = useUi((s) => s.settings);
-  const [tab, setTab] = useState<Tab>('general');
+  const tab = useSettingsTab((s) => s.tab);
+  const setTab = (id: Tab) => useSettingsTab.setState({ tab: id });
   const devices = useAudioDevices();
   const midi = useMidi();
   const [latency, setLatency] = useState(audio.getLatency());

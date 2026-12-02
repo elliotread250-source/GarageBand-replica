@@ -115,18 +115,24 @@ const tickAt = (x: number) => (x + useView.getState().scrollX) / pxPerTick(doc()
 
 // ---------------------------------------------------------------- arrangement
 
+/** Adds the next arrangement marker (Intro, Verse, Chorus...) after the last one, eight bars long. */
+export function addNextMarker(): void {
+  const d = doc();
+  const bar = ticksPerBar(d.timeSignature);
+  const last = d.globals.arrangement[d.globals.arrangement.length - 1];
+  const start = last ? last.start + last.length : 0;
+  const used = new Map<string, number>();
+  for (const m of d.globals.arrangement) used.set(m.name.replace(/ \d+$/, ''), (used.get(m.name.replace(/ \d+$/, '')) ?? 0) + 1);
+  const base = MARKER_NAMES[d.globals.arrangement.length % MARKER_NAMES.length]!;
+  const n = used.get(base) ?? 0;
+  edit(t('undo.addMarker'), (draft) => {
+    addArrangementMarker(draft, n ? `${base} ${n + 1}` : base, start, 8 * bar);
+    draft.globals.showArrangement = true;
+  });
+}
+
 function ArrangementRow() {
-  const add = () => {
-    const d = doc();
-    const bar = ticksPerBar(d.timeSignature);
-    const last = d.globals.arrangement[d.globals.arrangement.length - 1];
-    const start = last ? last.start + last.length : 0;
-    const used = new Map<string, number>();
-    for (const m of d.globals.arrangement) used.set(m.name.replace(/ \d+$/, ''), (used.get(m.name.replace(/ \d+$/, '')) ?? 0) + 1);
-    const base = MARKER_NAMES[d.globals.arrangement.length % MARKER_NAMES.length]!;
-    const n = used.get(base) ?? 0;
-    edit(t('undo.addMarker'), (draft) => addArrangementMarker(draft, n ? `${base} ${n + 1}` : base, start, 8 * bar));
-  };
+  const add = addNextMarker;
   const markerAt = (x: number) => {
     const tick = tickAt(x);
     return doc().globals.arrangement.find((m) => tick >= m.start && tick < m.start + m.length) ?? null;

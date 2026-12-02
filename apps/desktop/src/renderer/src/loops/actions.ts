@@ -18,7 +18,7 @@ import { useUi } from '../state/ui';
 /** Loops the user added with Add Region to Loop Library. */
 export const useUserLoops = create<{ loops: LoopDef[] }>(() => ({ loops: [] }));
 /** The loop being previewed, the preview volume (0..1) and loops being added (rendering audio). */
-export const usePreview = create<{ id: string | null; volume: number; adding: string | null }>(() => ({ id: null, volume: 0.8, adding: null }));
+export const usePreview = create<{ id: string | null; volume: number; adding: string | null; selected: string | null }>(() => ({ id: null, volume: 0.8, adding: null, selected: null }));
 
 export const USER_PACK = 'My Loops';
 

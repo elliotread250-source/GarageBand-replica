@@ -61,6 +61,7 @@ export function LoopBrowser() {
   const toggle = (k: string) => useLoopBrowser.setState((s) => ({ keywords: s.keywords.includes(k) ? s.keywords.filter((x) => x !== k) : [...s.keywords, k] }));
   const click = (l: LoopDef) => {
     setSelected(l.id);
+    usePreview.setState({ selected: l.id });
     previewLoop(previewing === l.id ? null : l);
   };
   const addAtPlayhead = (l: LoopDef) => {
