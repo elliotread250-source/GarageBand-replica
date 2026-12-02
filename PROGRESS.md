@@ -70,7 +70,8 @@ arrangement markers and Cut Section (with undo), Metronome Settings and Sound Li
 frozen track plays its render and unfreezes; the groove track pulls a follower's notes and lets go; F1 guide
 search and pictures; the six-step tour; remapping, conflicts and Reset All; Check for Updates; Quick Help on
 an unlabelled-in-help control; axe-core finds no serious or critical problem in the main views and the lesson
-window. Unit tests for Cut Section, groove matching and version comparison. What is next: publishing (owner token) and the real-PC checks.
+window. Unit tests for Cut Section, groove matching and version comparison. The whole UI suite also passes at
+a 1024x768 screen like the Windows CI runner's. What is next: publishing (owner token) and the real-PC checks.
 
 ## What Phase 10 verified
 

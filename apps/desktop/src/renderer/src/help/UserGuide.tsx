@@ -24,7 +24,7 @@ export function UserGuide() {
             </button>
           ))}
         </nav>
-        <div ref={body} className={styles.page} data-testid="guide-page">
+        <div ref={body} className={styles.page} data-testid="guide-page" tabIndex={0} aria-label={shown?.title ?? t('guide.title')}>
           {shown ? (
             <article>
               <h2>{shown.title}</h2>

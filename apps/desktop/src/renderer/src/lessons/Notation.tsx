@@ -109,7 +109,7 @@ function StaffView({ lesson, notes, view, colours, tick }: { lesson: Lesson; not
   }
   useFollow(box, head?.top ?? null, head?.bottom ?? null);
   return (
-    <div ref={box} className={styles.notation} data-testid="lesson-notation" data-view={view}>
+    <div ref={box} className={styles.notation} tabIndex={0} data-testid="lesson-notation" data-view={view}>
       <div className={styles.sheet} style={{ width: render.width, height: render.height }}>
         <div dangerouslySetInnerHTML={{ __html: render.svg }} />
         {head ? <div className={styles.playhead} style={{ left: head.x, top: head.top, height: head.bottom - head.top }} /> : null}
@@ -132,7 +132,7 @@ function TabView({ lesson, notes, colours, tick }: { lesson: Lesson; notes: read
   const head = tab.at(tick);
   useFollow(box, head?.top ?? null, head?.bottom ?? null);
   return (
-    <div ref={box} className={styles.notation} data-testid="lesson-tab">
+    <div ref={box} className={styles.notation} tabIndex={0} data-testid="lesson-tab">
       <div className={styles.sheet} style={{ width, height: tab.height }}>
         <div dangerouslySetInnerHTML={{ __html: tab.svg }} />
         {head ? <div className={styles.playhead} style={{ left: head.x, top: head.top, height: head.bottom - head.top }} /> : null}
@@ -149,7 +149,7 @@ function ChordsView({ lesson, bar, playing }: { lesson: Lesson; bar: number; pla
   }, [bar, playing]);
   if (lesson.chords.length === 0) return <div className={styles.notationEmpty}>{t('lesson.noChords')}</div>;
   return (
-    <div ref={ref} className={`${styles.notation} ${styles.chordBars}`} data-testid="lesson-chords">
+    <div ref={ref} className={`${styles.notation} ${styles.chordBars}`} tabIndex={0} data-testid="lesson-chords">
       {Array.from({ length: lesson.bars }, (_, b) => {
         const inBar = lesson.chords.filter((c) => c.tick >= b * barTicks && c.tick < (b + 1) * barTicks);
         return (
@@ -171,7 +171,7 @@ function GridsView({ lesson, tick }: { lesson: Lesson; tick: number }) {
   const now = lesson.chords.find((c) => c.tick <= tick && tick < c.tick + c.length)?.symbol;
   if (order.length === 0) return <div className={styles.notationEmpty}>{t('lesson.noChords')}</div>;
   return (
-    <div className={`${styles.notation} ${styles.grids}`} data-testid="lesson-grids">
+    <div className={`${styles.notation} ${styles.grids}`} tabIndex={0} data-testid="lesson-grids">
       {order.map((s) => <ChordGrid key={s} symbol={s} active={s === now} scale={1.15} leftHanded={leftHanded} />)}
     </div>
   );
@@ -185,7 +185,7 @@ function EasyView({ lesson, notes, colours, bar }: { lesson: Lesson; notes: read
     ref.current?.querySelector('[data-current]')?.scrollIntoView({ block: 'nearest' });
   }, [bar]);
   return (
-    <div ref={ref} className={`${styles.notation} ${styles.easy}`} data-testid="lesson-easy">
+    <div ref={ref} className={`${styles.notation} ${styles.easy}`} tabIndex={0} data-testid="lesson-easy">
       {Array.from({ length: lesson.bars }, (_, b) => {
         const inBar = notes.filter((n) => n.tick >= b * barTicks && n.tick < (b + 1) * barTicks);
         // Notes struck together share a column.
