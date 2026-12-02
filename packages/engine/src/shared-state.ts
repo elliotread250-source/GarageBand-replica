@@ -41,6 +41,8 @@ export const TRANSPORT = {
   captureOverruns: 17,
   /** Engine sample (engineSamples clock) where the calibration burst starts; -1 when not calibrating. */
   calibrateAt: 18,
+  /** Plug-in delay compensation in samples (slowest track chain plus master inserts). */
+  pdcLatency: 19,
 } as const;
 const TRANSPORT_FIELDS = 24;
 

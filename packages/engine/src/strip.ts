@@ -1,5 +1,6 @@
 import { BLOCK_SIZE, EV } from '@gbr/shared';
 import type { AudioPlayer } from './audio-player';
+import { DelayLine } from './dsp/delay-line';
 import type { InputStage } from './input';
 import type { Effect, Instrument, ProcessContext } from './types';
 
@@ -22,6 +23,17 @@ export class TrackStrip {
   audio: AudioPlayer | null = null;
   /** Live audio input (audio tracks that listen to the interface), or null. */
   input: InputStage | null = null;
+  /** Plug-in delay compensation: extra samples of delay so every track lines up with the slowest chain. */
+  compDelay = 0;
+  private compL: DelayLine | null = null;
+  private compR: DelayLine | null = null;
+
+  /** Latency of the insert chain in samples (bypassed effects do not count). */
+  latency(): number {
+    let n = 0;
+    for (const slot of this.effects) if (!slot.bypass) n += slot.effect.latency;
+    return n;
+  }
   effects: EffectSlot[] = [];
   /** Sorted scheduled events: [tick, kind, d1, d2] per event. */
   events: Int32Array = new Int32Array(0);
@@ -179,7 +191,7 @@ export class TrackStrip {
     const sourceIdle = (!inst || (count === 0 && inst.isIdle())) && !hasAudio;
     if (sourceIdle) {
       // Keep rendering until the insert effects have rung out; strips that never sounded skip at once.
-      if (this.silentSamples > tail * ctx.sampleRate + 2048 || (!inst && !this.active)) {
+      if (this.silentSamples > tail * ctx.sampleRate + 2048 + this.compDelay || (!inst && !this.active)) {
         this.blockEventCount = 0;
         this.active = false;
         return false;
@@ -226,6 +238,17 @@ export class TrackStrip {
     }
 
     for (const slot of this.effects) if (!slot.bypass) slot.effect.process(l, r, frames, ctx);
+    if (this.compDelay > 0) {
+      this.compL ??= new DelayLine(16384);
+      this.compR ??= new DelayLine(16384);
+      const d = Math.min(this.compDelay, 16380) + 1;
+      for (let i = 0; i < frames; i++) {
+        this.compL.write(l[i]!);
+        this.compR.write(r[i]!);
+        l[i] = this.compL.tap(d);
+        r[i] = this.compR.tap(d);
+      }
+    }
     this.active = true;
     return true;
   }

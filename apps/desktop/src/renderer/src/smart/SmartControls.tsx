@@ -1,17 +1,18 @@
 import { defaultSmart } from '@gbr/content';
 import { RecordingSettings } from './RecordingSettings';
-import { processorSpecs } from '@gbr/engine';
+import { channelEqResponseDb, processorSpecs } from '@gbr/engine';
 import { type Track } from '@gbr/model';
 import { Icon, Knob } from '@gbr/ui-kit';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { FloatingWindow } from '../components/FloatingWindow';
 import { showContextMenu } from '../components/Menu';
 import { t } from '../i18n';
+import { prompt } from '../state/dialogs';
 import { useCompare } from '../state/compare';
 import { defForPatch, setSmart } from '../state/patches';
 import { endGesture, useProject } from '../state/project';
-import { AVAILABLE_EFFECTS, MAX_EFFECT_SLOTS, addEffect, moveEffect, pluginName, removeEffect, setPluginParam, setSend, toggleBypass, usePluginEditor } from './plugins';
+import { MAX_EFFECT_SLOTS, addEffect, applyPreset, pluginMenu, presetsFor, moveEffect, pluginName, removeEffect, setPluginParam, setSend, toggleBypass, usePluginEditor } from './plugins';
 import styles from './Smart.module.css';
 
 const useInspector = create<{ open: boolean }>(() => ({ open: true }));
@@ -160,7 +161,7 @@ function Inspector({ track }: { track: Track }) {
             className={styles.addSlot}
             data-testid="add-plugin"
             onClick={(e) => {
-              showContextMenu(e, AVAILABLE_EFFECTS.map((id) => ({ kind: 'action' as const, label: pluginName(id, 'effect'), run: () => addEffect(track.id, id) })));
+              showContextMenu(e, pluginMenu((id) => addEffect(track.id, id)));
               force((n) => n + 1);
             }}
           >
@@ -203,6 +204,8 @@ export function PluginEditorWindow() {
   const title = `${track.name}: ${pluginName(proc.typeId, target === 'instrument' ? 'instrument' : 'effect')}`;
   return (
     <FloatingWindow title={title} onClose={() => usePluginEditor.setState({ trackId: null, target: null })} initial={{ x: Math.max(20, window.innerWidth / 2 - 210), y: 140 }} testId="plugin-editor">
+      {typeof target === 'number' ? <EffectHeader key={`${track.id}:${target}:${proc.typeId}`} trackId={track.id} index={target} typeId={proc.typeId} state={proc.state} bypass={Boolean(proc.bypass)} /> : null}
+      {proc.typeId === 'channel-eq' ? <EqCurve state={proc.state} /> : null}
       <div className={styles.editor}>
         {specs.map((spec) => {
           const value = proc.state[spec.id] ?? spec.default;
@@ -243,11 +246,132 @@ export function PluginEditorWindow() {
             <div key={spec.id} style={{ display: 'contents' }}>
               <label>{spec.name}</label>
               {control}
-              <span className={styles.editorValue}>{shown}</span>
+              {shown ? <ValueEntry text={shown} onSet={(v) => set(Math.max(spec.min, Math.min(spec.max, v)))} param={spec.id} /> : <span />}
             </div>
           );
         })}
       </div>
     </FloatingWindow>
+  );
+}
+
+/** A parameter's value; double-click to type a new one. */
+function ValueEntry({ text, onSet, param }: { text: string; onSet: (v: number) => void; param: string }) {
+  const [editing, setEditing] = useState(false);
+  if (!editing) {
+    return (
+      <span className={styles.editorValue} onDoubleClick={() => setEditing(true)} title={t('smart.typeValue')} data-value={param}>
+        {text}
+      </span>
+    );
+  }
+  return (
+    <input
+      className={styles.editorValue}
+      autoFocus
+      defaultValue={parseFloat(text)}
+      data-value-input={param}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') {
+          const v = Number((e.target as HTMLInputElement).value);
+          if (Number.isFinite(v)) onSet(v);
+          setEditing(false);
+        } else if (e.key === 'Escape') setEditing(false);
+      }}
+      onBlur={() => setEditing(false)}
+    />
+  );
+}
+
+/** Effect editor header: power, preset menu (factory and user), Save, Compare. */
+function EffectHeader({ trackId, index, typeId, state, bypass }: { trackId: string; index: number; typeId: string; state: Record<string, number>; bypass: boolean }) {
+  const [lists, setLists] = useState<Awaited<ReturnType<typeof presetsFor>> | null>(null);
+  const [preset, setPreset] = useState('');
+  // Compare toggles between the edited settings and those of the last loaded preset (or as opened).
+  const saved = useRef<Record<string, number>>({ ...state });
+  const edited = useRef<Record<string, number> | null>(null);
+  const [comparing, setComparing] = useState(false);
+  useEffect(() => {
+    void presetsFor(typeId).then(setLists);
+  }, [typeId]);
+  const load = (name: string) => {
+    const all = [...(lists?.factory ?? []), ...(lists?.user ?? [])];
+    const p = all.find((x) => x.name === name);
+    if (!p) return;
+    applyPreset(trackId, index, p.values, p.name);
+    saved.current = { ...p.values };
+    edited.current = null;
+    setComparing(false);
+    setPreset(name);
+  };
+  return (
+    <div className={styles.editorHeader}>
+      <button className={styles.power} aria-pressed={!bypass} aria-label={bypass ? t('smart.off') : t('smart.on')} onClick={() => toggleBypass(trackId, index)} data-testid="editor-bypass">
+        <Icon name="power" size={11} />
+      </button>
+      <select value={preset} onChange={(e) => load(e.target.value)} aria-label={t('smart.presets')} data-testid="editor-presets">
+        <option value="" disabled>{t('smart.presets')}</option>
+        <optgroup label={t('smart.factoryPresets')}>
+          {(lists?.factory ?? []).map((p) => <option key={`f:${p.name}`} value={p.name}>{p.name}</option>)}
+        </optgroup>
+        {lists?.user.length ? (
+          <optgroup label={t('smart.userPresets')}>
+            {lists.user.map((p) => <option key={`u:${p.name}`} value={p.name}>{p.name}</option>)}
+          </optgroup>
+        ) : null}
+      </select>
+      <button
+        className={styles.btn}
+        onClick={() =>
+          void prompt(t('smart.savePreset'), t('smart.presetName'), preset || pluginName(typeId, 'effect'), t('common.save')).then(async (name) => {
+            if (!name) return;
+            await window.gbr.presets.save(typeId, name.replace(/[\\/:*?"<>|]/g, '_').slice(0, 80), JSON.stringify({ name, values: state }));
+            setLists(await presetsFor(typeId));
+            setPreset(name);
+            saved.current = { ...state };
+          })
+        }
+        data-testid="editor-save-preset"
+      >
+        {t('smart.savePreset')}
+      </button>
+      <button
+        className={styles.btn}
+        aria-pressed={comparing}
+        onClick={() => {
+          if (!comparing) {
+            edited.current = { ...state };
+            applyPreset(trackId, index, saved.current, t('smart.compare'));
+          } else if (edited.current) applyPreset(trackId, index, edited.current, t('smart.compare'));
+          setComparing(!comparing);
+        }}
+        data-testid="editor-compare"
+      >
+        {t('smart.compare')}
+      </button>
+    </div>
+  );
+}
+
+/** Channel EQ response curve (20 Hz to 20 kHz, ±24 dB). */
+function EqCurve({ state }: { state: Record<string, number> }) {
+  const w = 400;
+  const h = 110;
+  const points: string[] = [];
+  for (let x = 0; x <= w; x += 2) {
+    const f = 20 * Math.pow(1000, x / w);
+    const db = Math.max(-24, Math.min(24, channelEqResponseDb(state, f)));
+    points.push(`${x},${(h / 2 - (db / 24) * (h / 2 - 4)).toFixed(1)}`);
+  }
+  return (
+    <svg className={styles.eqCurve} viewBox={`0 0 ${w} ${h}`} width="100%" height={h} aria-label="EQ curve" data-testid="eq-curve">
+      <line x1="0" x2={w} y1={h / 2} y2={h / 2} stroke="var(--separator)" />
+      {[100, 1000, 10000].map((f) => {
+        const x = (Math.log(f / 20) / Math.log(1000)) * w;
+        return <line key={f} x1={x} x2={x} y1="0" y2={h} stroke="var(--separator)" strokeDasharray="2 3" />;
+      })}
+      <polyline points={points.join(' ')} fill="none" stroke="var(--accent)" strokeWidth="2" />
+    </svg>
   );
 }

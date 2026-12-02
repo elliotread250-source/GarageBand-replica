@@ -77,20 +77,24 @@ export function renderSong(engine: Engine, options: SongRenderOptions): RenderRe
   const maxTail = options.includeTail === false ? 0 : Math.ceil(((options.maxTailSeconds ?? 10) * sr) / BLOCK_SIZE) * BLOCK_SIZE;
   const silence = Math.pow(10, (options.silenceDb ?? -90) / 20);
   const holdBlocks = Math.ceil(((options.silenceSeconds ?? 0.5) * sr) / BLOCK_SIZE);
-  const left = new Float32Array(main + maxTail);
-  const right = new Float32Array(main + maxTail);
+  // Plug-in delay compensation delays everything by the same amount: render it, then drop it.
+  const latency = engine.outputLatency();
+  const latencyBlocks = Math.ceil(latency / BLOCK_SIZE) * BLOCK_SIZE;
+  const left = new Float32Array(main + latencyBlocks + maxTail);
+  const right = new Float32Array(main + latencyBlocks + maxTail);
   engine.metronome.volume = 0;
   engine.queue.push(CMD.setMetronome, 0, 0, 0, 0);
   engine.queue.push(CMD.locate, 0, options.startTick);
   engine.queue.push(CMD.play);
   let pos = 0;
   let quietBlocks = 0;
-  const total = main + maxTail;
+  const total = main + latencyBlocks + maxTail;
+  const settled = main + latencyBlocks;
   for (; pos < total; pos += BLOCK_SIZE) {
     if (options.isCancelled?.()) throw new RenderCancelled();
     if (pos === main) engine.queue.push(CMD.stop);
     engine.process(left, right, pos, BLOCK_SIZE);
-    if (pos >= main) {
+    if (pos >= settled) {
       let p = 0;
       for (let i = pos; i < pos + BLOCK_SIZE; i++) p = Math.max(p, Math.abs(left[i]!), Math.abs(right[i]!));
       quietBlocks = p < silence ? quietBlocks + 1 : 0;
@@ -102,9 +106,9 @@ export function renderSong(engine: Engine, options: SongRenderOptions): RenderRe
     if (options.onProgress && (pos / BLOCK_SIZE) % 256 === 0) options.onProgress(Math.min(1, pos / main));
   }
   // Trim the trailing silence the tail detector waited through.
-  const length = pos >= main ? Math.max(main, pos - quietBlocks * BLOCK_SIZE) : pos;
+  const length = pos >= settled ? Math.max(settled, pos - quietBlocks * BLOCK_SIZE) : pos;
   options.onProgress?.(1);
-  return { left: left.slice(0, length), right: right.slice(0, length), sampleRate: sr };
+  return { left: left.slice(latency, Math.max(latency, length)), right: right.slice(latency, Math.max(latency, length)), sampleRate: sr };
 }
 
 /** Auto Normalize: raises the level so the peak is -0.1 dBFS. Never lowers it, never clips. Returns the gain applied. */

@@ -4,6 +4,7 @@ import { Reverb } from './effects/reverb';
 import { SafetyLimiter } from './effects/safety-limiter';
 import { Metronome } from './metronome';
 import { type ClipData, AudioPlayer } from './audio-player';
+import { DelayLine } from './dsp/delay-line';
 import type { CaptureRing } from './capture';
 import { type InputConfig, InputStage } from './input';
 import { CMD, CommandQueue, METRO, RECORD_SIZE, STRIP, TARGET } from './queue';
@@ -106,6 +107,12 @@ export class Engine {
   private cycleEnd = 0;
   private cyclePass = 0;
   private recordStartTick = 0;
+  /** Delay of the slowest track's insert chain plus the master inserts (plug-in delay compensation). */
+  private totalLatency = 0;
+  private readonly clickL = new Float32Array(BLOCK_SIZE);
+  private readonly clickR = new Float32Array(BLOCK_SIZE);
+  private readonly clickDelayL = new DelayLine(16384);
+  private readonly clickDelayR = new DelayLine(16384);
   private countInEndTick = -1;
   private numerator = 4;
   private denominator = 4;
@@ -164,6 +171,30 @@ export class Engine {
   // ---------------------------------------------------------------- structure
 
   handleMessage(msg: EngineMessage): void {
+    this.applyMessage(msg);
+    this.updateLatency();
+  }
+
+  /** Delays every track to match the slowest insert chain, so all tracks stay in time. */
+  private updateLatency(): void {
+    let max = 0;
+    for (const slot of this.slots) max = Math.max(max, this.tracks[slot]!.latency());
+    for (const slot of this.slots) {
+      const strip = this.tracks[slot]!;
+      strip.compDelay = max - strip.latency();
+    }
+    let master = 0;
+    for (const slot of this.masterEffects) if (!slot.bypass) master += slot.effect.latency;
+    this.totalLatency = max + master;
+    this.shared.transport[TRANSPORT.pdcLatency] = this.totalLatency;
+  }
+
+  /** Samples between the timeline and what leaves the master (for exports and recording placement). */
+  outputLatency(): number {
+    return this.totalLatency;
+  }
+
+  private applyMessage(msg: EngineMessage): void {
     switch (msg.type) {
       case 'setTrack': {
         if (msg.slot < 0 || msg.slot >= MAX_TRACKS) return;
@@ -586,8 +617,25 @@ export class Engine {
     this.masterGainCur = this.masterGain;
     shared.writeMeter(MASTER_SLOT, pL, pR, Math.sqrt(qL / frames), Math.sqrt(qR / frames));
 
-    // The click joins after the master so it is never part of the mix itself.
-    this.renderClicks(mL, mR, frames);
+    // The click joins after the master so it is never part of the mix itself, delayed like the music.
+    const cl = this.clickL;
+    const cr = this.clickR;
+    cl.fill(0, 0, frames);
+    cr.fill(0, 0, frames);
+    this.renderClicks(cl, cr, frames);
+    const lat = this.totalLatency;
+    for (let i = 0; i < frames; i++) {
+      let a = cl[i]!;
+      let b = cr[i]!;
+      if (lat > 0) {
+        this.clickDelayL.write(a);
+        this.clickDelayR.write(b);
+        a = this.clickDelayL.tap(Math.min(lat, 16380) + 1);
+        b = this.clickDelayR.tap(Math.min(lat, 16380) + 1);
+      }
+      mL[i] = mL[i]! + a;
+      mR[i] = mR[i]! + b;
+    }
 
     let og = this.outputGainCur;
     const ogStep = (this.outputGain - og) / frames;

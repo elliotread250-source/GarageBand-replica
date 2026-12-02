@@ -286,3 +286,20 @@
   align-items: center;
   gap: 6px;
 }
+.editorHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 0;
+}
+.editorHeader select {
+  flex: 1;
+  min-width: 0;
+}
+.eqCurve {
+  display: block;
+  margin: 8px 12px 0;
+  width: calc(100% - 24px);
+  background: #1d1d1f;
+  border-radius: 6px;
+}

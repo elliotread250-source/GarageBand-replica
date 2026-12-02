@@ -194,3 +194,22 @@ describe('effect behaviour', () => {
     }
   });
 });
+
+describe('plug-in delay compensation', () => {
+  it('delays tracks without latency to line up with a track that has it, and exports drop the delay', async () => {
+    const { Engine } = await import('../engine');
+    const { renderSong, notesToEvents } = await import('../offline');
+    const { PPQ } = await import('@gbr/shared');
+    const e = new Engine({ sampleRate: SR });
+    const synth = { typeId: 'analog', state: { osc1Wave: 0, ampAttack: 0.0005, ampSustain: 1, ampRelease: 0.005, drift: 0, velAmp: 0, level: -6 } };
+    e.handleMessage({ type: 'setTrack', slot: 0, config: { instrument: synth, events: notesToEvents([{ tick: PPQ, length: PPQ, note: 69, velocity: 127 }]) } });
+    e.handleMessage({ type: 'setTrack', slot: 1, config: { instrument: synth, effects: [{ typeId: 'limiter', state: { gain: 0, ceiling: 0 } }], events: notesToEvents([{ tick: PPQ, length: PPQ, note: 69, velocity: 127 }]) } });
+    const lim = make('limiter');
+    expect(e.outputLatency()).toBe(lim.latency);
+    const out = renderSong(e, { startTick: 0, endTick: PPQ * 4, includeTail: false });
+    // Both notes start at beat 2 (0.5 s) in the export: the first sound is there, not a latency later or earlier.
+    const first = out.left.findIndex((v) => Math.abs(v) > 0.01);
+    expect(first).toBeGreaterThanOrEqual(SR / 2 - 2);
+    expect(first).toBeLessThan(SR / 2 + 40);
+  });
+});

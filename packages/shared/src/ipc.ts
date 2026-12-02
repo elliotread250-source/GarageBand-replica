@@ -97,6 +97,12 @@ export interface GbrApi {
     /** The disk path of a file dropped from Explorer (no IPC; empty if unknown). */
     pathForFile(file: File): string;
   };
+  /** User presets for effects, kept per effect type as JSON ({ name, values }). */
+  presets: {
+    list(typeId: string): Promise<string[]>;
+    save(typeId: string, name: string, json: string): Promise<void>;
+    delete(typeId: string, name: string): Promise<void>;
+  };
   patches: {
     /** User patches saved with Library > Save, as JSON strings. */
     listUser(): Promise<string[]>;
@@ -132,6 +138,8 @@ export interface GbrApi {
 /** Absolute path ending in .gbrp (Windows or POSIX). Re-checked in the main process. */
 /** File types File > Import accepts. */
 export const IMPORT_EXTENSIONS = /\.(wav|wave|aif|aiff|aifc|flac|mp3|m4a|aac|ogg|oga|opus|mid|midi|smf)$/i;
+const presetType = z.string().regex(/^[a-z0-9-]{1,40}$/);
+const presetName = z.string().min(1).max(80).regex(/^[^\\/:*?"<>|]+$/);
 const mediaRoot = z.string().min(3).max(4000);
 const mediaRel = z.string().min(3).max(260).regex(/^(Audio Files|Peaks|Freeze|Movie)\/[^\\/:*?"<>|]+$/);
 const projectPath = z
@@ -185,6 +193,9 @@ export const ipcArgSchemas = {
   'media.recordFinish': z.tuple([z.number().int().min(1)]),
   'media.chooseImport': z.tuple([z.enum(['audio', 'midi'])]),
   'media.readExternal': z.tuple([z.string().min(4).max(4000).refine((p) => IMPORT_EXTENSIONS.test(p), 'unsupported import type')]),
+  'presets.list': z.tuple([presetType]),
+  'presets.save': z.tuple([presetType, presetName, z.string().max(200_000)]),
+  'presets.delete': z.tuple([presetType, presetName]),
   'patches.listUser': z.tuple([]),
   'patches.saveUser': z.tuple([patchFile, z.string().max(1_000_000)]),
   'patches.deleteUser': z.tuple([patchFile]),

@@ -10,7 +10,8 @@
     "edited": "Edited",
     "tracks": "Tracks",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "save": "Save"
   },
   "menu": {
     "file": "File",
@@ -587,7 +588,8 @@
     "regionGain": "Region Gain",
     "deleteRange": "Delete Selection",
     "resize": "Resize Region",
-    "flex": "Flex"
+    "flex": "Flex",
+    "loadPreset": "Load Preset “{name}”"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -741,14 +743,16 @@
     "on": "On",
     "off": "Off",
     "presetDefault": "Default",
-    "effectNames": {
-      "echo": "Echo",
-      "reverb": "Room Reverb"
-    },
     "instrumentNames": {
       "analog": "Analog Synth",
       "sampler": "Sampler"
-    }
+    },
+    "presets": "Presets",
+    "factoryPresets": "Factory",
+    "userPresets": "User",
+    "savePreset": "Save…",
+    "presetName": "Preset name",
+    "typeValue": "Double-click to type a value"
   },
   "export": {
     "title": "Export Song to Disk",

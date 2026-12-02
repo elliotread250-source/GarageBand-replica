@@ -1,16 +1,49 @@
+import { EFFECT_CATEGORIES, allEffectInfo, effectInfo, effectPresets } from '@gbr/engine';
 import { type Patch, type Processor, findTrack, setTrack } from '@gbr/model';
+import type { MenuEntry } from '../components/Menu';
 import { create } from 'zustand';
 import { t } from '../i18n';
 import { edit, useProject } from '../state/project';
 
-/** Insert effects that exist so far. The full set arrives in Phase 5. */
-export const AVAILABLE_EFFECTS = ['echo', 'reverb'] as const;
 export const MAX_EFFECT_SLOTS = 15;
 
 export function pluginName(typeId: string, kind: 'instrument' | 'effect'): string {
-  const key = kind === 'instrument' ? `smart.instrumentNames.${typeId}` : `smart.effectNames.${typeId}`;
+  if (kind === 'effect') return effectInfo(typeId)?.name ?? typeId;
+  const key = `smart.instrumentNames.${typeId}`;
   const name = t(key);
   return name === key ? typeId : name;
+}
+
+/** The plug-in menu: one submenu per category (spec 16.1). */
+export function pluginMenu(pick: (typeId: string) => void): MenuEntry[] {
+  const infos = allEffectInfo();
+  return EFFECT_CATEGORIES.map((category) => ({
+    kind: 'submenu' as const,
+    label: category,
+    items: infos.filter((x) => x.category === category).map((x) => ({ kind: 'action' as const, label: x.name, run: () => pick(x.typeId) })),
+  })).filter((m) => m.items.length > 0);
+}
+
+/** Replaces a slot's settings with a preset (one undo step). */
+export function applyPreset(trackId: string, index: number, values: Record<string, number>, name: string): void {
+  withPatch(trackId, t('undo.loadPreset', { name }), (p) => {
+    const fx = p.effects[index];
+    if (fx) fx.state = { ...values };
+  });
+}
+
+/** Factory presets plus the user's own for an effect type. */
+export async function presetsFor(typeId: string): Promise<{ factory: { name: string; values: Record<string, number> }[]; user: { name: string; values: Record<string, number> }[] }> {
+  const factory = effectPresets(typeId);
+  const user = (await window.gbr.presets.list(typeId)).flatMap((json) => {
+    try {
+      const v = JSON.parse(json) as { name: string; values: Record<string, number> };
+      return typeof v.name === 'string' && v.values && typeof v.values === 'object' ? [v] : [];
+    } catch {
+      return [];
+    }
+  });
+  return { factory, user };
 }
 
 /** Which plug-in editor window is open. target: 'instrument' or an effect slot index. */

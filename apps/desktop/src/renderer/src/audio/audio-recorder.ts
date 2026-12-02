@@ -74,7 +74,8 @@ function latencySamples(sampleRate: number): number {
   const key = `${settings?.audio.inputDeviceId ?? 'default'}|${settings?.audio.outputDeviceId ?? 'default'}`;
   const calibrated = settings?.audio.calibration[key];
   const ms = calibrated ?? (audio.getLatency()?.totalMs ?? 0) + audio.getInputLatencyMs();
-  return Math.max(0, Math.round((ms / 1000) * sampleRate));
+  // Plug-in delay compensation delays what the performer hears by the same amount.
+  return Math.max(0, Math.round((ms / 1000) * sampleRate + audio.transport('pdcLatency')));
 }
 
 function nextFileName(trackName: string, taken: Set<string>): string {

@@ -177,6 +177,15 @@ export function registerIpc(ctx: IpcContext): void {
       if (!isAbsolute(path)) throw new Error('Import path must be absolute');
       return new Uint8Array(await readFile(path));
     },
+    'presets.list': async (_e, typeId) => {
+      const dir = join(app.getPath('userData'), 'Presets', typeId);
+      const files = await readdir(dir).catch(() => [] as string[]);
+      const out: string[] = [];
+      for (const f of files.filter((x) => x.endsWith('.json')).sort()) out.push(await readFile(join(dir, f), 'utf8').catch(() => ''));
+      return out.filter(Boolean);
+    },
+    'presets.save': (_e, typeId, name, json) => writeFileAtomic(join(app.getPath('userData'), 'Presets', typeId, `${name}.json`), json),
+    'presets.delete': (_e, typeId, name) => unlink(join(app.getPath('userData'), 'Presets', typeId, `${name}.json`)).catch(() => undefined),
     'patches.listUser': async () => {
       const dir = userPatchDir();
       const files = await readdir(dir).catch(() => [] as string[]);

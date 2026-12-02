@@ -116,8 +116,10 @@ test('plug-in slots: add, edit, bypass, reorder and remove effects', async () =>
   await openEmptyProject(page);
   await page.keyboard.press('b');
   await page.getByTestId('add-plugin').click();
+  await page.click('[role="menu"] >> text=Delay');
   await page.click('[role="menu"] >> text=Echo');
   await page.getByTestId('add-plugin').click();
+  await page.click('[role="menu"] >> text=Reverb');
   await page.click('[role="menu"] >> text=Room Reverb');
   expect((await track0(page)).patch.effects.map((e) => e.typeId)).toEqual(['echo', 'reverb']);
   await page.getByTestId('slot-0').click();
@@ -161,4 +163,41 @@ test('the Keyboard Collection template creates its instrument tracks', async () 
   const names = (await docOf(page)).tracks.map((tr) => tr.name);
   expect(names.slice(0, 4)).toEqual(['Concert Grand', 'Classic Electric Piano', 'Classic Rock Organ', 'Classic Clav']);
   await expect(page.getByTestId('new-track-dialog')).toHaveCount(0);
+});
+
+test('effects: every category in the plug-in menu; presets, Save, Compare and typed values in the editor', async () => {
+  const { page } = ctx;
+  await openEmptyProject(page);
+  await page.keyboard.press('b');
+  await page.getByTestId('add-plugin').click();
+  for (const category of ['Delay', 'Distortion', 'Dynamics', 'EQ', 'Filter', 'Imaging', 'Modulation', 'Pitch', 'Reverb', 'Specialized', 'Utility']) {
+    await expect(page.locator('[role="menu"]').first()).toContainText(category);
+  }
+  await page.click('[role="menu"] >> text=Dynamics');
+  await page.click('[role="menu"] >> text=Compressor');
+  await expect.poll(async () => (await track0(page)).patch.effects.map((e) => e.typeId)).toEqual(['compressor']);
+  await page.getByTestId('slot-0').click();
+  const editor = page.getByTestId('plugin-editor');
+  await expect(editor).toBeVisible();
+  // Factory preset.
+  await editor.getByTestId('editor-presets').selectOption('Vocal Firm');
+  await expect.poll(async () => (await track0(page)).patch.effects[0]!.state.ratio).toBe(4);
+  // Typed value.
+  await editor.locator('[data-value="threshold"]').dblclick();
+  await editor.locator('[data-value-input="threshold"]').fill('-30');
+  await editor.locator('[data-value-input="threshold"]').press('Enter');
+  await expect.poll(async () => (await track0(page)).patch.effects[0]!.state.threshold).toBe(-30);
+  // Compare flips back to the preset as loaded, and again to the edit.
+  await editor.getByTestId('editor-compare').click();
+  await expect.poll(async () => (await track0(page)).patch.effects[0]!.state.threshold).toBe(-24);
+  await editor.getByTestId('editor-compare').click();
+  await expect.poll(async () => (await track0(page)).patch.effects[0]!.state.threshold).toBe(-30);
+  // Save a user preset; it is listed under User.
+  await editor.getByTestId('editor-save-preset').click();
+  await page.getByTestId('prompt-dialog').locator('input').fill('My Squash');
+  await page.getByTestId('prompt-dialog').locator('[data-answer="ok"]').click();
+  await expect(editor.getByTestId('editor-presets').locator('optgroup[label="User"] option')).toHaveText(['My Squash']);
+  // Bypass from the header.
+  await editor.getByTestId('editor-bypass').click();
+  await expect.poll(async () => (await track0(page)).patch.effects[0]!.bypass).toBe(true);
 });

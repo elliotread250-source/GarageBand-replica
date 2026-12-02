@@ -61,6 +61,11 @@ const api: GbrApi = {
       }
     },
   },
+  presets: {
+    list: invoke('presets.list'),
+    save: invoke('presets.save'),
+    delete: invoke('presets.delete'),
+  },
   patches: {
     listUser: invoke('patches.listUser'),
     saveUser: invoke('patches.saveUser'),
