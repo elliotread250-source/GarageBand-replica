@@ -1,6 +1,9 @@
 import { MAX_TRACKS, dbToGain } from '@gbr/shared';
 import { type Project, type Track, trackEvents } from '@gbr/model';
+import { applySmart } from '@gbr/content';
 import type { Patch } from '@gbr/model';
+import { defForPatch } from '../state/patches';
+import { useCompare } from '../state/compare';
 import { useProject } from '../state/project';
 import { audio } from './engine-client';
 import { loadGeneralMidi, useSoundLibrary } from './soundfonts';
@@ -130,6 +133,16 @@ export function startEngineSync(): void {
   if (started) return;
   started = true;
   // When the sample library finishes loading (or turns out to be missing), swap sampler tracks over.
+  // Compare: while on, the selected track plays its patch as saved in the Library.
+  useCompare.subscribe((s, prev) => {
+    for (const id of [prev.trackId, s.trackId]) {
+      const mirror = id ? slots.get(id) : undefined;
+      if (!mirror) continue;
+      const patch = s.trackId === id ? applySmart(defForPatch(mirror.track.patch, mirror.track.type)).patch : mirror.track.patch;
+      audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(patch) });
+      audio.post({ type: 'setEffects', slot: mirror.slot, effects: patch.effects });
+    }
+  });
   useSoundLibrary.subscribe((s, prev) => {
     if (s.gm === prev.gm) return;
     for (const mirror of slots.values()) {

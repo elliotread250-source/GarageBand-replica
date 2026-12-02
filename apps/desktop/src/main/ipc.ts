@@ -1,4 +1,6 @@
-import { access } from 'node:fs/promises';
+import { access, mkdir, readFile, readdir, unlink } from 'node:fs/promises';
+import { join } from 'node:path';
+import { writeFileAtomic } from './atomic';
 import { type BrowserWindow, type IpcMainInvokeEvent, app, dialog, ipcMain, shell } from 'electron';
 import {
   APP_NAME, IPC_EVENTS, IPC_PREFIX, ISSUES_URL, RELEASES_URL, REPO_URL,
@@ -23,6 +25,11 @@ export interface IpcContext {
   takeOpenRequest(): string | null;
   setDocumentEdited(edited: boolean): void;
   forceClose(): void;
+}
+
+/** %APPDATA%/GarageBand Replica/Patches */
+function userPatchDir(): string {
+  return join(app.getPath('userData'), 'Patches');
 }
 
 export function windowState(win: BrowserWindow): WindowState {
@@ -125,6 +132,27 @@ export function registerIpc(ctx: IpcContext): void {
     },
     'project.exists': async (_e, path) => access(path).then(() => true, () => false),
     'project.takeOpenRequest': () => ctx.takeOpenRequest(),
+    'patches.listUser': async () => {
+      const dir = userPatchDir();
+      const files = await readdir(dir).catch(() => [] as string[]);
+      const out: string[] = [];
+      for (const f of files.filter((x) => x.endsWith('.json'))) {
+        const text = await readFile(join(dir, f), 'utf8').catch(() => null);
+        if (text) out.push(text);
+      }
+      return out;
+    },
+    'patches.saveUser': async (_e, fileName, json) => {
+      JSON.parse(json);
+      await writeFileAtomic(join(userPatchDir(), `${fileName}.json`), json);
+    },
+    'patches.deleteUser': async (_e, fileName) => {
+      await unlink(join(userPatchDir(), `${fileName}.json`)).catch(() => undefined);
+    },
+    'patches.revealUserFolder': async () => {
+      await mkdir(userPatchDir(), { recursive: true });
+      if (!ctx.testMode) await shell.openPath(userPatchDir());
+    },
   };
 
   for (const channel of Object.keys(handlers) as IpcChannel[]) {

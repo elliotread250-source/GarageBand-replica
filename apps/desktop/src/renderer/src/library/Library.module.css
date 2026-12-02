@@ -1,0 +1,135 @@
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--bg-pane);
+}
+.hero {
+  flex: none;
+  height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: radial-gradient(circle at 50% 35%, #46464b, #2a2a2c 75%);
+  border-bottom: 1px solid var(--separator);
+  padding: 0 10px;
+  text-align: center;
+}
+.heroArt {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.heroName {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.controls {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--separator);
+}
+.controls select,
+.controls input {
+  width: 100%;
+}
+.notice {
+  font-size: var(--fs-label);
+  color: var(--monitor);
+  line-height: 1.3;
+}
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.column {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.column + .column {
+  border-left: 1px solid var(--separator);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: var(--fs-row);
+  line-height: 1.25;
+}
+.row:hover {
+  background: #343437;
+}
+.row[aria-selected='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.row[data-open='true'] {
+  background: #45454a;
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chevron {
+  flex: none;
+  opacity: 0.7;
+}
+.back {
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+}
+.footer {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--separator);
+}
+.footer button {
+  flex: 1;
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--button);
+  color: #fff;
+}
+.footer button:disabled {
+  color: var(--text-disabled);
+  background: #424245;
+}
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 20px;
+}

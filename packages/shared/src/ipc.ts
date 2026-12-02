@@ -64,6 +64,14 @@ export interface GbrApi {
     takeOpenRequest(): Promise<string | null>;
     onOpenRequest(listener: (path: string) => void): () => void;
   };
+  patches: {
+    /** User patches saved with Library > Save, as JSON strings. */
+    listUser(): Promise<string[]>;
+    /** Saves (or replaces) a user patch. `fileName` is a slug; returns nothing. */
+    saveUser(fileName: string, json: string): Promise<void>;
+    deleteUser(fileName: string): Promise<void>;
+    revealUserFolder(): Promise<void>;
+  };
   settings: {
     get(): Promise<Settings>;
     set(patch: SettingsPatch): Promise<Settings>;
@@ -93,6 +101,9 @@ const projectPath = z
   .max(4000)
   .refine((p) => /\.gbrp$/i.test(p) && (/^[a-zA-Z]:[\\/]/.test(p) || p.startsWith('/') || p.startsWith('\\\\')), 'must be an absolute .gbrp path');
 
+/** A user patch file name: lower-case slug, no path characters. */
+const patchFile = z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/);
+
 /** Argument validators for every invoke channel, keyed "<namespace>.<method>". */
 export const ipcArgSchemas = {
   'app.getInfo': z.tuple([]),
@@ -121,6 +132,10 @@ export const ipcArgSchemas = {
   'project.reveal': z.tuple([z.string().min(1).max(4000)]),
   'project.exists': z.tuple([z.string().min(1).max(4000)]),
   'project.takeOpenRequest': z.tuple([]),
+  'patches.listUser': z.tuple([]),
+  'patches.saveUser': z.tuple([patchFile, z.string().max(1_000_000)]),
+  'patches.deleteUser': z.tuple([patchFile]),
+  'patches.revealUserFolder': z.tuple([]),
 } as const;
 
 export type IpcChannel = keyof typeof ipcArgSchemas;

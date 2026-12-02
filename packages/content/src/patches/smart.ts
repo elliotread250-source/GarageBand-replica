@@ -127,3 +127,36 @@ export function applySmart(def: PatchDef, smartIn?: Record<string, number>): App
 }
 
 export { knob, toggle, inst, send };
+
+/**
+ * Moves Smart Controls on a patch that is already on a track: only the parameters and sends the controls drive
+ * change; everything else (plug-ins added later, other parameters) is kept.
+ */
+export function applySmartToPatch(patch: Patch, def: PatchDef, values: Record<string, number>): AppliedPatch {
+  const instrument = patch.instrument ? { ...patch.instrument, state: { ...patch.instrument.state } } : null;
+  const fallback = patch.fallback ? { ...patch.fallback, state: { ...patch.fallback.state } } : patch.fallback ?? null;
+  const effects = patch.effects.map((e) => ({ ...e, state: { ...e.state } }));
+  let echoSend: number | undefined;
+  let reverbSend: number | undefined;
+  const smart = { ...patch.smart };
+  for (const control of def.layout.controls) {
+    if (!(control.id in values)) continue;
+    const value = Math.max(0, Math.min(1, values[control.id]!));
+    smart[control.id] = value;
+    for (const t of control.targets) {
+      const mapped = mapValue(t, value);
+      if (t.kind === 'instrument') {
+        const original = def.instrument?.state[t.param];
+        const on = original !== undefined && original > t.min ? original : t.max;
+        const v = control.kind === 'switch' ? (value >= 0.5 ? on : t.min) : mapped;
+        if (instrument) instrument.state[t.param] = v;
+        if (fallback && instrument?.typeId === fallback.typeId) fallback.state[t.param] = v;
+      } else if (t.kind === 'effect') {
+        const fx = effects[t.slot];
+        if (fx) fx.state[t.param] = mapped;
+      } else if (t.send === 'echo') echoSend = mapped;
+      else reverbSend = mapped;
+    }
+  }
+  return { patch: { ...patch, instrument, fallback, effects, smart }, echoSend, reverbSend };
+}

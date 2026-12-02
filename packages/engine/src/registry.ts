@@ -2,7 +2,7 @@ import { Echo } from './effects/echo';
 import { Reverb } from './effects/reverb';
 import { AnalogSynth } from './instruments/analog/analog-synth';
 import { Sampler } from './instruments/sampler/sampler';
-import type { Effect, Instrument } from './types';
+import type { Effect, Instrument, ParamSpec } from './types';
 
 type InstrumentFactory = (sampleRate: number) => Instrument;
 type EffectFactory = (sampleRate: number) => Effect;
@@ -38,4 +38,16 @@ export function instrumentTypes(): string[] {
 
 export function effectTypes(): string[] {
   return [...effects.keys()];
+}
+
+const specCache = new Map<string, readonly ParamSpec[]>();
+
+/** Parameter list of an instrument or effect type, for editors and automation menus (cached). */
+export function processorSpecs(typeId: string): readonly ParamSpec[] {
+  const cached = specCache.get(typeId);
+  if (cached) return cached;
+  const proc = createInstrument(typeId, 44100) ?? createEffect(typeId, 44100);
+  const specs = proc?.params ?? [];
+  specCache.set(typeId, specs);
+  return specs;
 }

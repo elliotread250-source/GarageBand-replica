@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { bootAudio } from './audio/boot';
 import { audio } from './audio/engine-client';
 import { useLiveNotes } from './audio/live-notes';
+import { useSoundLibrary } from './audio/soundfonts';
 import { useProject } from './state/project';
 import { useSelection } from './state/selection';
 import { useTransport } from './state/transport';
@@ -15,6 +16,8 @@ import { ContextMenuHost } from './components/Menu';
 import { MenuBar } from './components/MenuBar';
 import { QuickHelp, Toasts } from './components/Overlays';
 import { MusicalTypingWindow } from './components/MusicalTyping';
+import { PluginEditorWindow } from './smart/SmartControls';
+import { loadUserPatches } from './state/patches';
 import { AskDialogHost } from './components/AskDialog';
 import { NewTrackDialog } from './components/NewTrackDialog';
 import { BottomPane, Library, RightPane } from './components/Panes';
@@ -49,7 +52,7 @@ export function App() {
       setAppVersion(appInfo.version);
       // The automated UI tests read engine state through this handle. It does not exist in normal runs.
       if (appInfo.testMode) {
-        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection }, __gbrAutosave: autosave });
+        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary }, __gbrAutosave: autosave });
       }
     });
     void window.gbr.settings.get().then((s) => {
@@ -57,6 +60,7 @@ export function App() {
       if (s.general.showQuickHelpOnLaunch && !useUi.getState().quickHelp) useUi.getState().toggleQuickHelp();
       void bootAudio(s);
       startAutosave(s.advanced.autosaveSeconds);
+      void loadUserPatches();
       // A file opened from Explorer wins over crash recovery.
       void window.gbr.project.takeOpenRequest().then(async (path) => {
         if (path) await openPath(path);
@@ -102,6 +106,7 @@ export function App() {
       {dialog === 'newTrack' ? <NewTrackDialog /> : null}
       <AskDialogHost />
       {view === 'studio' ? <MusicalTypingWindow /> : null}
+      {view === 'studio' ? <PluginEditorWindow /> : null}
       <QuickHelp />
       <Toasts />
       <ContextMenuHost />

@@ -1,0 +1,164 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { type Page, expect, test } from '@playwright/test';
+import { type LaunchedApp, type TestDoc, launchApp, openEmptyProject } from './app';
+
+let ctx: LaunchedApp;
+test.beforeEach(async () => {
+  ctx = await launchApp();
+});
+test.afterEach(async () => {
+  await ctx.app.close().catch(() => undefined);
+});
+
+const docOf = (page: Page): Promise<TestDoc> => page.evaluate(() => window.__gbrTest.useProject.getState().doc);
+const track0 = async (page: Page) => (await docOf(page)).tracks[0]!;
+const gmState = (page: Page) => page.evaluate(() => window.__gbrTest.useSoundLibrary.getState().gm);
+const fontPresent = existsSync(join(import.meta.dirname, '..', 'resources', 'content', 'soundfonts', 'FluidR3_GM.sf2'));
+
+async function masterPeak(page: Page, ms = 500): Promise<number> {
+  return page.evaluate(async (duration) => {
+    const { audio } = window.__gbrTest;
+    const out = [0, 0, 0, 0];
+    let max = 0;
+    const end = performance.now() + duration;
+    while (performance.now() < end) {
+      audio.shared.readMeter(255, out);
+      max = Math.max(max, out[0] ?? 0, out[1] ?? 0);
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    return max;
+  }, ms);
+}
+
+test('new instrument tracks load Classic Electric Piano and the General MIDI library', async () => {
+  const { page } = ctx;
+  await openEmptyProject(page);
+  const tr = await track0(page);
+  expect(tr.name).toBe('Classic Electric Piano');
+  expect(tr.patch.patchId).toBe('electric-piano/classic-electric-piano');
+  expect(tr.patch.instrument?.typeId).toBe('sampler');
+  await expect.poll(() => gmState(page), { timeout: 20000 }).toBe(fontPresent ? 'ready' : 'missing');
+  await expect(page.getByTestId('library-patch-name')).toHaveText('Classic Electric Piano');
+  // Either the sample or its synth stand-in sounds.
+  await page.waitForFunction(() => window.__gbrTest?.audio.getStatus() === 'running');
+  await page.keyboard.press('Control+k');
+  await page.keyboard.down('a');
+  expect(await masterPeak(page)).toBeGreaterThan(0.02);
+  await page.keyboard.up('a');
+});
+
+test('browse, search and step through patches; the track takes the patch name', async () => {
+  const { page } = ctx;
+  await openEmptyProject(page);
+  await page.click('[data-category="Piano"]');
+  await page.click('[data-patch="Concert Grand"]');
+  let tr = await track0(page);
+  expect([tr.patch.patchId, tr.name]).toEqual(['piano/concert-grand', 'Concert Grand']);
+  await expect(page.getByTestId('library-patch-name')).toHaveText('Concert Grand');
+
+  // Sub-categories drill down.
+  await page.click('[data-category="Synthesizer"]');
+  await page.click('[data-folder="Pad"]');
+  await page.click('[data-patch="Dark Pad"]');
+  tr = await track0(page);
+  expect([tr.patch.instrument?.typeId, tr.name]).toEqual(['analog', 'Dark Pad']);
+
+  // ] and [ step through the current list.
+  await page.click('[data-testid="lanes"]', { position: { x: 300, y: 300 } });
+  await page.keyboard.press(']');
+  expect((await track0(page)).name).not.toBe('Dark Pad');
+  await page.keyboard.press('[');
+  expect((await track0(page)).name).toBe('Dark Pad');
+
+  // Search across every category.
+  await page.getByTestId('library-search').fill('harp');
+  await expect(page.locator('[data-patch="Harp"]')).toBeVisible();
+  await page.click('[data-patch="Harp"]');
+  expect((await track0(page)).patch.patchId).toBe('orchestral/harp');
+
+  // The General MIDI bank is under Legacy.
+  await page.getByTestId('library-search').fill('');
+  await page.click('[data-category="Legacy"]');
+  await page.click('[data-folder="General MIDI"]');
+  await expect(page.getByTestId('library-patches').locator('[data-patch]')).toHaveCount(128);
+  // A renamed track keeps its own name when the patch changes.
+  await page.locator('[data-track]').first().getByTestId('track-name').dblclick();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('My Part');
+  await page.keyboard.press('Enter');
+  await page.click('[data-patch="001 Acoustic Grand Piano"]');
+  expect((await track0(page)).name).toBe('My Part');
+});
+
+test('Smart Controls drive parameters and sends; one undo step per gesture; revert', async () => {
+  const { page } = ctx;
+  await openEmptyProject(page);
+  await page.keyboard.press('b');
+  await expect(page.getByTestId('smart-face')).toHaveAttribute('data-skin', 'cream');
+  const brightness = page.getByTestId('smart-knob-brightness');
+  await brightness.focus();
+  for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowDown');
+  const tr = await track0(page);
+  expect(tr.patch.instrument!.state.cutoff).toBeLessThan(-10);
+  await page.getByTestId('smart-knob-ambience').focus();
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp');
+  expect((await track0(page)).reverbSend).toBeGreaterThan(0.2);
+  // Undo once reverts the whole Ambience gesture.
+  await page.keyboard.press('Control+z');
+  expect((await track0(page)).reverbSend).toBeCloseTo(0.15, 2);
+  await page.getByTestId('library-revert').click();
+  expect((await track0(page)).patch.instrument!.state.cutoff).toBeCloseTo(0, 3);
+});
+
+test('plug-in slots: add, edit, bypass, reorder and remove effects', async () => {
+  const { page } = ctx;
+  await openEmptyProject(page);
+  await page.keyboard.press('b');
+  await page.getByTestId('add-plugin').click();
+  await page.click('[role="menu"] >> text=Echo');
+  await page.getByTestId('add-plugin').click();
+  await page.click('[role="menu"] >> text=Room Reverb');
+  expect((await track0(page)).patch.effects.map((e) => e.typeId)).toEqual(['echo', 'reverb']);
+  await page.getByTestId('slot-0').click();
+  await expect(page.getByTestId('plugin-editor')).toBeVisible();
+  await page.getByTestId('plugin-editor').locator('[data-param="mix"]').evaluate((el: HTMLInputElement) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, '0.6');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  expect((await track0(page)).patch.effects[0]!.state.mix).toBeCloseTo(0.6, 2);
+  await page.locator('[data-slot="0"] button[aria-pressed]').click();
+  expect((await track0(page)).patch.effects[0]!.bypass).toBe(true);
+  await page.locator('[data-slot="0"] button[aria-label="Move Down"]').click();
+  expect((await track0(page)).patch.effects.map((e) => e.typeId)).toEqual(['reverb', 'echo']);
+  await page.locator('[data-slot="1"] button[aria-label="No Plug-in"]').click();
+  expect((await track0(page)).patch.effects.map((e) => e.typeId)).toEqual(['reverb']);
+});
+
+test('save a user patch, find it in User Patches, Compare against the saved sound', async () => {
+  const { page, userData } = ctx;
+  await openEmptyProject(page);
+  await page.keyboard.press('b');
+  await page.getByTestId('smart-knob-brightness').focus();
+  for (let i = 0; i < 15; i++) await page.keyboard.press('ArrowDown');
+  await page.getByTestId('smart-compare').click();
+  await expect(page.getByTestId('smart-compare')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('smart-compare').click();
+  await page.getByTestId('library-save').click();
+  await page.getByTestId('prompt-dialog').locator('input').fill('Dark Keys');
+  await page.click('[data-answer="ok"]');
+  await expect.poll(() => (existsSync(join(userData, 'Patches')) ? readdirSync(join(userData, 'Patches')) : [])).toEqual(['dark-keys.json']);
+  await expect.poll(async () => (await track0(page)).patch.patchId).toBe('user/dark-keys');
+  await page.click('[data-category="User Patches"]');
+  await expect(page.locator('[data-patch="Dark Keys"]')).toHaveAttribute('aria-selected', 'true');
+});
+
+test('the Keyboard Collection template creates its instrument tracks', async () => {
+  const { page } = ctx;
+  await page.click('[data-template="keyboard"]');
+  await page.click('[data-testid="chooser-choose"]');
+  await expect(page.locator('[data-track]')).toHaveCount(13);
+  const names = (await docOf(page)).tracks.map((tr) => tr.name);
+  expect(names.slice(0, 4)).toEqual(['Concert Grand', 'Classic Electric Piano', 'Classic Rock Organ', 'Classic Clav']);
+  await expect(page.getByTestId('new-track-dialog')).toHaveCount(0);
+});

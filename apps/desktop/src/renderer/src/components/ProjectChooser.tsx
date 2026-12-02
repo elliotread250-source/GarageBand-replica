@@ -12,7 +12,7 @@ import { TemplateArt } from './TemplateArt';
 
 const TEMPLATES: TemplateId[] = ['empty', 'keyboard', 'amp', 'voice', 'hiphop', 'electronic', 'songwriter'];
 /** Templates whose track content exists yet. The rest are shown disabled until their phase lands. */
-const AVAILABLE = new Set<TemplateId>(['empty']);
+const AVAILABLE = new Set<TemplateId>(['empty', 'keyboard']);
 
 type Section = 'new' | 'learn' | 'recent';
 

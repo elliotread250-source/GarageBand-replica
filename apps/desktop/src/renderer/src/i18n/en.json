@@ -569,7 +569,17 @@
     "transpose": "Transpose",
     "addControllerPoint": "Add Controller Point",
     "moveControllerPoint": "Move Controller Point",
-    "deleteControllerPoint": "Delete Controller Point"
+    "deleteControllerPoint": "Delete Controller Point",
+    "changePatch": "Change Patch",
+    "smartControl": "{name}",
+    "revertPatch": "Revert Patch",
+    "savePatch": "Save Patch",
+    "addPlugin": "Add Plug-in",
+    "removePlugin": "Remove Plug-in",
+    "bypassPlugin": "Plug-in On/Off",
+    "movePlugin": "Move Plug-in",
+    "pluginParameter": "{name}",
+    "send": "Send Level"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -674,6 +684,58 @@
       "aftertouch": "Aftertouch",
       "volume": "Volume",
       "pan": "Pan"
+    }
+  },
+  "library": {
+    "allSounds": "All Sounds",
+    "search": "Search Library",
+    "revert": "Revert",
+    "delete": "Delete",
+    "save": "Save…",
+    "saveTitle": "Save Patch",
+    "saveName": "Patch name",
+    "saveFailed": "The patch could not be saved: {detail}",
+    "noTrack": "Select a track to choose its sound.",
+    "audioLater": "Voice, guitar and bass patches arrive with the effects and amps in a later phase of the build.",
+    "drummerLater": "Drummer kits arrive with the Drummer in a later phase of the build.",
+    "gmMissing": "The General MIDI sound library is not installed. Sampled patches play synthesised stand-ins.",
+    "gmLoading": "Loading the sound library…",
+    "noResults": "No patches match.",
+    "back": "Back",
+    "userPatches": "User Patches",
+    "showInExplorer": "Show in Explorer"
+  },
+  "smart": {
+    "inspector": "Inspector",
+    "track": "Track",
+    "master": "Master",
+    "compare": "Compare",
+    "controls": "Controls",
+    "eq": "EQ",
+    "arpeggiator": "Arpeggiator",
+    "plugins": "Plug-ins",
+    "instrument": "Instrument",
+    "noPlugin": "No Plug-in",
+    "addPlugin": "Add a plug-in",
+    "masterEcho": "Master Echo",
+    "masterReverb": "Master Reverb",
+    "keyboardSensitivity": "Keyboard Sensitivity",
+    "less": "Less",
+    "more": "More",
+    "noControls": "This patch has no screen controls.",
+    "edit": "Edit",
+    "moveUp": "Move Up",
+    "moveDown": "Move Down",
+    "on": "On",
+    "off": "Off",
+    "presetDefault": "Default",
+    "effectNames": {
+      "echo": "Echo",
+      "reverb": "Room Reverb"
+    },
+    "instrumentNames": {
+      "analog": "Analog Synth",
+      "sampler": "Sampler"
     }
   }
 }

@@ -280,6 +280,8 @@ export function installEditCommands(): void {
     },
     'track.deleteUnused': { run: () => edit(t('undo.deleteUnused'), (d) => deleteUnusedTracks(d)), enabled: () => inStudio() && doc().tracks.some((tr) => tr.regions.length === 0) },
     'track.rename': { run: () => void renameSelectedTrack(), enabled: hasTrack },
+    'patch.next': { run: () => void import('../library/LibraryPane').then((m) => m.stepPatch(1)), enabled: hasTrack },
+    'patch.prev': { run: () => void import('../library/LibraryPane').then((m) => m.stepPatch(-1)), enabled: hasTrack },
     'track.selectUp': { run: () => selectTrackBy(-1), enabled: hasTrack },
     'track.selectDown': { run: () => selectTrackBy(1), enabled: hasTrack },
     'track.configureHeader': {

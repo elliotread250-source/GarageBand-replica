@@ -1,24 +1,15 @@
-import { Icon } from '@gbr/ui-kit';
 import { useState } from 'react';
 import { EditorPane } from '../editors/EditorPane';
+import { LibraryPane } from '../library/LibraryPane';
+import { SmartControlsPane } from '../smart/SmartControls';
 import { t } from '../i18n';
 import { useUi } from '../state/ui';
 import styles from './Shell.module.css';
 
 export function Library({ width }: { width: number }) {
   return (
-    <aside className={styles.pane} style={{ width, flex: 'none' }} aria-label={t('cmd.view.library')} data-testid="pane-library" data-qh="library">
-      <div className={styles.libraryHero}>
-        <Icon name="keys" size={44} />
-        <span>{t('cmd.view.library')}</span>
-      </div>
-      <div className={styles.searchRow}>
-        <Icon name="search" size={13} />
-        <input type="search" placeholder={t('panes.search')} aria-label={t('panes.search')} disabled title={t('common.notAvailable')} />
-      </div>
-      <div className={styles.paneBody}>
-        <div className={styles.empty}>{t('panes.libraryEmpty')}</div>
-      </div>
+    <aside className={styles.pane} style={{ width, flex: 'none' }} aria-label={t('cmd.view.library')}>
+      <LibraryPane />
     </aside>
   );
 }
@@ -34,6 +25,13 @@ export function BottomPane({ height }: { height: number }) {
     );
   }
   const isSmart = bottom === 'smartControls';
+  if (isSmart) {
+    return (
+      <section className={styles.pane} style={{ height, flex: 'none' }} aria-label={t('cmd.view.smartControls')}>
+        <SmartControlsPane />
+      </section>
+    );
+  }
   return (
     <section
       className={styles.pane}

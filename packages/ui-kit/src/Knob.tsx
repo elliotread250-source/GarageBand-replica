@@ -6,7 +6,7 @@ export interface KnobProps {
   max: number;
   defaultValue: number;
   onChange: (value: number) => void;
-  /** Called when a drag or wheel gesture ends (for undo grouping). */
+  /** Called when a drag ends (for undo grouping). Keyboard and wheel changes group by time instead. */
   onCommit?: () => void;
   label: string;
   format?: (value: number) => string;
@@ -100,7 +100,6 @@ export function Knob({ value, min, max, defaultValue, onChange, onCommit, label,
         e.preventDefault();
         e.stopPropagation();
       }}
-      onKeyUp={() => onCommit?.()}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle cx={cx} cy={cy} r={r} fill="#2a2a2d" stroke="#151517" strokeWidth="1" />

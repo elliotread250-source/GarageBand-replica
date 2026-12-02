@@ -1,5 +1,5 @@
-import { DEFAULT_INSTRUMENT_PATCH } from '@gbr/content';
-import { InvalidProjectError, NewerVersionError, type Project, createProject, parseProject, serializeProject } from '@gbr/model';
+import { DEFAULT_INSTRUMENT_PATCH, TEMPLATE_PATCHES, applySmart, findPatch } from '@gbr/content';
+import { InvalidProjectError, NewerVersionError, type Project, addTrack, createProject, parseProject, serializeProject } from '@gbr/model';
 import { keyLabel } from '@gbr/shared';
 import { liveAllNotesOff } from '../audio/live-notes';
 import { t } from '../i18n';
@@ -72,6 +72,17 @@ export interface NewProjectRequest {
 export async function newProject(req: NewProjectRequest): Promise<boolean> {
   if (!(await confirmDiscard())) return false;
   const doc = createProject({ tempo: req.tempo, key: req.key, timeSignature: req.timeSignature, appVersion });
+  // Templates: one track per patch, the first selected.
+  const patchIds = TEMPLATE_PATCHES[req.template as keyof typeof TEMPLATE_PATCHES] ?? [];
+  for (const id of patchIds) {
+    const def = findPatch(id);
+    if (!def) continue;
+    const applied = applySmart(def);
+    const track = addTrack(doc, 'instrument', { patch: applied.patch, name: def.name });
+    if (applied.reverbSend !== undefined) track.reverbSend = applied.reverbSend;
+    if (applied.echoSend !== undefined) track.echoSend = applied.echoSend;
+  }
+  if (doc.tracks[0]) doc.ui.selectedTrackId = doc.tracks[0].id;
   adopt(doc, null);
   await window.gbr.project.clearRecovery();
   if (req.template === 'empty') useUi.getState().openNewTrackDialog();

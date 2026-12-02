@@ -37,6 +37,12 @@ const api: GbrApi = {
     takeOpenRequest: invoke('project.takeOpenRequest'),
     onOpenRequest: subscribe(IPC_EVENTS.openRequest),
   },
+  patches: {
+    listUser: invoke('patches.listUser'),
+    saveUser: invoke('patches.saveUser'),
+    deleteUser: invoke('patches.deleteUser'),
+    revealUserFolder: invoke('patches.revealUserFolder'),
+  },
   settings: {
     get: invoke('settings.get'),
     set: invoke('settings.set'),

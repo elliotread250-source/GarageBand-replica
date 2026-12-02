@@ -68,7 +68,19 @@ export interface TestDoc {
   tempo: { bpm: number }[];
   key: { root: number; mode: string };
   timeSignature: { numerator: number; denominator: number };
-  tracks: { id: string; type: string; name: string; mute: boolean; solo: boolean; volumeDb: number; pan: number; regions: TestRegion[] }[];
+  tracks: {
+    id: string;
+    type: string;
+    name: string;
+    mute: boolean;
+    solo: boolean;
+    volumeDb: number;
+    pan: number;
+    echoSend: number;
+    reverbSend: number;
+    regions: TestRegion[];
+    patch: { patchId: string; name: string; smart: Record<string, number>; instrument: { typeId: string; state: Record<string, number> } | null; effects: { typeId: string; state: Record<string, number>; bypass?: boolean }[] };
+  }[];
   ui: { selectedTrackId: string | null; zoom: number };
 }
 
@@ -85,6 +97,7 @@ export interface TestHandle {
   useTransport: { getState(): Record<string, unknown> };
   useProject: { getState(): { doc: TestDoc; revision: number; savedRevision: number; path: string | null } };
   useSelection: { getState(): { regions: string[] } };
+  useSoundLibrary: { getState(): { gm: string; gmPresets: number } };
 }
 
 declare global {
