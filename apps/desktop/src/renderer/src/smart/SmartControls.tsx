@@ -1,4 +1,5 @@
 import { defaultSmart } from '@gbr/content';
+import { RecordingSettings } from './RecordingSettings';
 import { processorSpecs } from '@gbr/engine';
 import { type Track } from '@gbr/model';
 import { Icon, Knob } from '@gbr/ui-kit';
@@ -52,7 +53,7 @@ export function SmartControlsPane() {
       </div>
       {track ? (
         <div className={styles.body}>
-          {inspector ? <Inspector track={track} /> : null}
+          {inspector || track.type === 'audio' ? <Inspector track={track} /> : null}
           <Face track={track} />
         </div>
       ) : (
@@ -106,6 +107,7 @@ function Inspector({ track }: { track: Track }) {
   const [, force] = useState(0);
   return (
     <aside className={styles.inspector} aria-label={t('smart.inspector')}>
+      {track.type === 'audio' ? <RecordingSettings track={track} /> : null}
       {track.type === 'instrument' && inst && sensParam ? (
         <div className={styles.section}>
           <span className={styles.sectionTitle}>{t('smart.keyboardSensitivity')}</span>

@@ -91,7 +91,7 @@ export interface TestHandle {
     transport(field: string): number;
     getLatency(): { baseMs: number; outputMs: number; totalMs: number; sampleRate: number };
     setTempo(bpm: number): void;
-    shared: { readMeter(slot: number, out: number[]): void };
+    shared: { readMeter(slot: number, out: number[]): void; transport: Float64Array };
   };
   useLiveNotes: { getState(): { held: Record<number, number> } };
   useTransport: { getState(): Record<string, unknown> };

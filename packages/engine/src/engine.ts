@@ -4,6 +4,8 @@ import { Reverb } from './effects/reverb';
 import { SafetyLimiter } from './effects/safety-limiter';
 import { Metronome } from './metronome';
 import { type ClipData, AudioPlayer } from './audio-player';
+import type { CaptureRing } from './capture';
+import { type InputConfig, InputStage } from './input';
 import { CMD, CommandQueue, METRO, RECORD_SIZE, STRIP, TARGET } from './queue';
 import { createEffect, createInstrument } from './registry';
 import { MASTER_SLOT, SharedState, TRANSPORT } from './shared-state';
@@ -35,6 +37,8 @@ export interface TrackConfig {
   events?: Int32Array;
   /** Audio regions as timeline segments. */
   audio?: AudioSegment[];
+  /** Live audio input, or null for none. */
+  input?: InputConfig | null;
 }
 
 /** Structural changes. These allocate, so they are applied between blocks, never inside the render loop. */
@@ -49,6 +53,7 @@ export type EngineMessage =
   | { type: 'setMasterSends'; echo?: ParamValues; reverb?: ParamValues }
   | { type: 'loadSoundFont'; id: string; meta: SoundFontMeta; data: Int16Array }
   | { type: 'setAudio'; slot: number; segments: AudioSegment[] }
+  | { type: 'setInput'; slot: number; input: InputConfig | null }
   | { type: 'loadClip'; clip: ClipData }
   | { type: 'unloadClip'; id: string }
   | { type: 'reset' };
@@ -57,6 +62,8 @@ export interface EngineOptions {
   sampleRate?: number;
   queue?: CommandQueue;
   shared?: SharedState;
+  /** Where recorded input goes (real-time host only). */
+  capture?: CaptureRing;
   /** Real-time hosts enable the device-stage safety limiter. Offline renders leave it off. */
   realtime?: boolean;
   /** High-resolution clock in milliseconds, used only for the CPU meter. */
@@ -77,6 +84,9 @@ export class Engine {
   private readonly now: (() => number) | null;
   private readonly tracks: (TrackStrip | null)[] = new Array<TrackStrip | null>(MAX_TRACKS).fill(null);
   private readonly clips = new Map<string, ClipData>();
+  private readonly capture: CaptureRing | null;
+  /** This block's interface input channels (null when no input is connected). */
+  private inputs: readonly Float32Array[] | null = null;
   private readonly clipLookup = (id: string): ClipData | undefined => this.clips.get(id);
   /** Project sample where playback stopped, faded out over the next block; -1 when none. */
   private stopFadeFrom = -1;
@@ -136,6 +146,7 @@ export class Engine {
     this.queue = options.queue ?? new CommandQueue();
     this.shared = options.shared ?? new SharedState();
     this.realtime = options.realtime ?? false;
+    this.capture = options.capture ?? null;
     this.now = options.now ?? null;
     this.metronome = new Metronome(this.sampleRate);
     this.masterEcho = new Echo(this.sampleRate);
@@ -170,6 +181,7 @@ export class Engine {
           if (c.liveInput !== undefined) strip.liveInput = c.liveInput;
           if (c.events) this.assignEvents(strip, c.events);
           if (c.audio) this.assignAudio(strip, c.audio);
+          if (c.input !== undefined) this.assignInput(strip, c.input);
           this.tracks[msg.slot] = strip;
         }
         this.rebuildSlots();
@@ -196,6 +208,11 @@ export class Engine {
         this.pos = Math.round(this.tempoMap.ticksToSeconds(tick) * this.sampleRate);
         this.updateCycleSamples();
         this.retimeAudio();
+        break;
+      }
+      case 'setInput': {
+        const strip = this.tracks[msg.slot];
+        if (strip) this.assignInput(strip, msg.input);
         break;
       }
       case 'setAudio': {
@@ -265,6 +282,15 @@ export class Engine {
     if (segments.length === 0 && !strip.audio) return;
     strip.audio ??= new AudioPlayer();
     strip.audio.set(segments, this.clipLookup, this.tempoMap, this.sampleRate);
+  }
+
+  private assignInput(strip: TrackStrip, config: InputConfig | null): void {
+    if (!config) {
+      strip.input = null;
+      return;
+    }
+    strip.input ??= new InputStage(this.sampleRate);
+    strip.input.config = { ...config, channels: [config.channels[0], config.channels[1]] };
   }
 
   private retimeAudio(): void {
@@ -446,14 +472,17 @@ export class Engine {
   // ---------------------------------------------------------------- render
 
   /** Renders `frames` samples into outL/outR starting at `offset`. Any length; processed in 128-frame blocks. */
-  process(outL: Float32Array, outR: Float32Array, offset = 0, frames = outL.length - offset): void {
+  process(outL: Float32Array, outR: Float32Array, offset = 0, frames = outL.length - offset, inputs: readonly Float32Array[] | null = null): void {
     const t0 = this.now ? this.now() : 0;
     let done = 0;
     while (done < frames) {
       const n = Math.min(BLOCK_SIZE, frames - done);
+      // Inputs are only passed by the real-time host, one 128-frame block at a time.
+      this.inputs = inputs && inputs.length > 0 && done === 0 ? inputs : null;
       this.processBlock(outL, outR, offset + done, n);
       done += n;
     }
+    this.inputs = null;
     if (this.now && frames > 0) {
       const load = (this.now() - t0) / ((frames / this.sampleRate) * 1000);
       this.cpu += (load - this.cpu) * (load > this.cpu ? 0.5 : 0.05);
@@ -471,6 +500,7 @@ export class Engine {
     ctx.beat = startTick / PPQ;
 
     for (const slot of this.slots) this.tracks[slot]!.audio?.begin(frames);
+    this.processInputs(frames);
     if (this.playing) this.advanceTransport(frames);
     else if (this.stopFadeFrom >= 0) {
       // Audio regions fade out over one block after Stop instead of cutting off with a click.
@@ -606,6 +636,7 @@ export class Engine {
           for (const slot of this.slots) this.tracks[slot]!.scheduleUntil(endTick, offset, maxOffset, this.offsetOf);
         }
         for (const slot of this.slots) this.tracks[slot]!.audio?.render(this.pos, n, offset);
+        if (this.recording && this.capture) this.captureInputs(n, offset);
         this.scheduleClicks(this.tempoMap.secondsToTicks(this.pos / sr), endTick, offset, maxOffset);
         this.pos += n;
         offset += n;
@@ -620,6 +651,34 @@ export class Engine {
         }
         this.pos = this.cycleStart;
         this.cyclePass++;
+      }
+    }
+  }
+
+  /** Runs every listening track's input stage; meters it and handles feedback protection. */
+  private processInputs(frames: number): void {
+    const inputs = this.inputs;
+    for (const slot of this.slots) {
+      const strip = this.tracks[slot]!;
+      const input = strip.input;
+      if (!input) continue;
+      if (input.process(inputs, frames)) this.shared.transport[TRANSPORT.feedback] = slot + 1;
+      if (input.hasSignal) this.shared.writeMeter(slot, input.peakL, input.peakR, 0, 0);
+    }
+  }
+
+  /** Sends armed tracks' input to the recorder, tagged with the playhead position (in samples). */
+  private captureInputs(n: number, offset: number): void {
+    const capture = this.capture!;
+    if (this.countInEndTick >= 0 && this.pos < Math.round(this.tempoMap.ticksToSeconds(this.countInEndTick) * this.sampleRate)) return;
+    // Punch in by cycle: with Cycle on, only the cycle range is recorded.
+    if (this.cycleOn && this.cycleEnd > this.cycleStart && (this.pos < this.cycleStart || this.pos >= this.cycleEnd)) return;
+    for (const slot of this.slots) {
+      const input = this.tracks[slot]!.input;
+      if (!input || !input.config.record || !input.hasSignal) continue;
+      const stereo = input.config.channels[1] >= 0;
+      if (!capture.write(slot, this.pos, input.l, stereo ? input.r : null, offset, n)) {
+        this.shared.transport[TRANSPORT.captureOverruns] = capture.overruns();
       }
     }
   }

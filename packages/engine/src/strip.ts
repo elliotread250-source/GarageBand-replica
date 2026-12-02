@@ -1,5 +1,6 @@
 import { BLOCK_SIZE, EV } from '@gbr/shared';
 import type { AudioPlayer } from './audio-player';
+import type { InputStage } from './input';
 import type { Effect, Instrument, ProcessContext } from './types';
 
 export { EV };
@@ -19,6 +20,8 @@ export class TrackStrip {
   instrument: Instrument | null = null;
   /** Audio regions (audio tracks), or null. Mixed in before the insert effects. */
   audio: AudioPlayer | null = null;
+  /** Live audio input (audio tracks that listen to the interface), or null. */
+  input: InputStage | null = null;
   effects: EffectSlot[] = [];
   /** Sorted scheduled events: [tick, kind, d1, d2] per event. */
   events: Int32Array = new Int32Array(0);
@@ -166,7 +169,9 @@ export class TrackStrip {
     const inst = this.instrument;
     const count = this.blockEventCount;
     const audio = this.audio;
-    const hasAudio = audio !== null && audio.wrote;
+    const input = this.input;
+    const monitoring = input !== null && input.hasSignal && input.config.monitor;
+    const hasAudio = (audio !== null && audio.wrote) || monitoring;
     const l = this.bufL;
     const r = this.bufR;
     let tail = 0;
@@ -202,12 +207,21 @@ export class TrackStrip {
       r.fill(0, 0, frames);
     }
     this.blockEventCount = 0;
-    if (hasAudio) {
+    if (audio !== null && audio.wrote) {
       const aL = audio.srcL;
       const aR = audio.srcR;
       for (let i = 0; i < frames; i++) {
         l[i] = l[i]! + aL[i]!;
         r[i] = r[i]! + aR[i]!;
+      }
+    }
+    if (monitoring) {
+      // Monitoring: the input is heard through the track's effects.
+      const iL = input.l;
+      const iR = input.r;
+      for (let i = 0; i < frames; i++) {
+        l[i] = l[i]! + iL[i]!;
+        r[i] = r[i]! + iR[i]!;
       }
     }
 

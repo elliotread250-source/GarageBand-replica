@@ -144,6 +144,16 @@ export const trackSchema = z.object({
   reverbSend: z.number().min(0).max(1),
   /** Audio input channel selection, e.g. "1", "2", "1+2". */
   input: z.string().max(20),
+  /** Smart Controls > Recording Settings (audio tracks). Missing means the defaults. */
+  recording: z
+    .object({
+      levelDb: z.number().min(-96).max(12),
+      alc: z.boolean(),
+      gate: z.boolean(),
+      gateDb: z.number().min(-100).max(0),
+      feedbackProtection: z.boolean(),
+    })
+    .optional(),
   automationOn: z.boolean(),
   automation: z.array(automationLaneSchema),
   regions: z.array(regionSchema),

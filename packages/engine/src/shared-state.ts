@@ -33,8 +33,14 @@ export const TRANSPORT = {
   cycleStartTick: 13,
   cycleEndTick: 14,
   cycleOn: 15,
+  /** Track slot + 1 whose monitoring the feedback detector just switched off (the UI clears it). */
+  feedback: 16,
+  /** Engine sample position where the current recording started (after count-in). */
+  recordStartSamples: 17,
+  /** Capture-ring overruns since start (recorded audio was dropped). */
+  captureOverruns: 18,
 } as const;
-const TRANSPORT_FIELDS = 16;
+const TRANSPORT_FIELDS = 24;
 
 /**
  * Live MIDI the engine actually played, stamped with the playhead position.

@@ -1,5 +1,6 @@
 import { MAX_TRACKS, dbToGain } from '@gbr/shared';
-import { type Project, type Track, audioSegments, trackEvents } from '@gbr/model';
+import { type Project, type Track, audioSegments, inputChannels, recordingSettings, trackEvents } from '@gbr/model';
+import type { InputConfig } from '@gbr/engine';
 import { applySmart } from '@gbr/content';
 import type { Patch } from '@gbr/model';
 import { defForPatch } from '../state/patches';
@@ -26,6 +27,29 @@ interface Mirror {
   slot: number;
   track: Track;
   live: boolean;
+  /** Serialized input config last sent, to post only changes. */
+  input: string;
+}
+
+/**
+ * An audio track listens to the interface while it is selected, armed or monitoring.
+ * It records when armed (Record Enable column shown) or, with the column hidden, when selected.
+ */
+export function inputFor(doc: Project, track: Track): InputConfig | null {
+  if (track.type !== 'audio') return null;
+  const selected = track.id === doc.ui.selectedTrackId;
+  if (!selected && !track.armed && !track.monitor) return null;
+  const rec = recordingSettings(track);
+  return {
+    channels: inputChannels(track.input),
+    gainDb: rec.levelDb,
+    alc: rec.alc,
+    gate: rec.gate,
+    gateDb: rec.gateDb,
+    monitor: track.monitor,
+    feedbackProtection: rec.feedbackProtection,
+    record: doc.ui.header.recordEnable ? track.armed : selected,
+  };
 }
 
 const slots = new Map<string, Mirror>();
@@ -70,7 +94,8 @@ function sync(doc: Project): void {
     if (!mirror) {
       const slot = freeSlots.pop();
       if (slot === undefined) continue;
-      slots.set(track.id, { slot, track, live });
+      const input = inputFor(doc, track);
+      slots.set(track.id, { slot, track, live, input: JSON.stringify(input) });
       loadClipsFor(track);
       audio.post({
         type: 'setTrack',
@@ -81,6 +106,7 @@ function sync(doc: Project): void {
           liveInput: live,
           events: trackEvents(doc, track),
           audio: audioSegments(track),
+          input,
           gain: dbToGain(track.volumeDb),
           pan: panToEngine(track.pan),
           mute: track.mute,
@@ -105,6 +131,12 @@ function sync(doc: Project): void {
       loadClipsFor(track);
     }
     if (mirror.live !== live) audio.setStrip(mirror.slot, 'liveInput', live ? 1 : 0);
+    const input = inputFor(doc, track);
+    const inputKey = JSON.stringify(input);
+    if (inputKey !== mirror.input) {
+      audio.post({ type: 'setInput', slot: mirror.slot, input });
+      mirror.input = inputKey;
+    }
     mirror.track = track;
     mirror.live = live;
   }
@@ -165,4 +197,10 @@ export function startEngineSync(): void {
   useProject.subscribe((state, prev) => {
     if (state.doc !== prev.doc) sync(state.doc);
   });
+}
+
+/** The track playing in an engine slot. */
+export function trackIdForSlot(slot: number): string | undefined {
+  for (const [id, mirror] of slots) if (mirror.slot === slot) return id;
+  return undefined;
 }

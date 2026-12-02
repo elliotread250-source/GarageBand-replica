@@ -776,5 +776,28 @@
     "tempoMessage": "Import the tempo and time signature from the MIDI file?",
     "tempoYes": "Import Tempo",
     "tempoNo": "Keep Project Tempo"
+  },
+  "input": {
+    "title": "Recording Settings",
+    "input": "Input",
+    "channel": "Input {n}",
+    "pair": "Input {a} + {b}",
+    "mono": "Mono",
+    "stereo": "Stereo",
+    "level": "Record Level",
+    "alc": "Automatic Level Control",
+    "monitoring": "Monitoring",
+    "feedbackProtection": "Feedback Protection",
+    "gate": "Noise Gate",
+    "gateThreshold": "Noise Gate threshold",
+    "blocked": "Windows is blocking the microphone. Allow access in Settings > Privacy & security > Microphone.",
+    "none": "No audio input is available. Connect a microphone or audio interface.",
+    "deniedTitle": "Microphone Access",
+    "deniedMessage": "Windows is not letting GarageBand Replica use the microphone. Turn on microphone access for desktop apps in Settings > Privacy & security > Microphone, then try again.",
+    "openSettings": "Open Windows Settings",
+    "feedbackTitle": "Feedback Protection",
+    "feedbackMessage": "Feedback detected — Monitoring was turned off. Use headphones to avoid feedback.",
+    "monitoringOff": "Monitoring Off",
+    "monitoringOn": "Monitoring On"
   }
 }

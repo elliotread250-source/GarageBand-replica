@@ -270,3 +270,19 @@
   font-size: 10px;
   color: var(--text-primary);
 }
+.note {
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+  line-height: 1.35;
+}
+.value {
+  min-width: 52px;
+  text-align: right;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

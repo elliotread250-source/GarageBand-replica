@@ -10,6 +10,8 @@ export * from './strip';
 export * from './analysis';
 export * from './wav';
 export * from './audio-player';
+export * from './input';
+export * from './capture';
 export * from './util/sync';
 export { AnalogSynth } from './instruments/analog/analog-synth';
 export { ANALOG_PARAMS } from './instruments/analog/params';

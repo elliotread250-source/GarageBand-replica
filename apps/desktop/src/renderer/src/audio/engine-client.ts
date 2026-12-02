@@ -1,4 +1,4 @@
-import { CMD, CommandQueue, type EngineMessage, MASTER_SLOT, METRO, STRIP, SharedState, TARGET, TRANSPORT } from '@gbr/engine';
+import { CMD, CaptureRing, CommandQueue, type EngineMessage, MASTER_SLOT, METRO, STRIP, SharedState, TARGET, TRANSPORT } from '@gbr/engine';
 import { SAMPLE_RATE, type Settings } from '@gbr/shared';
 import workletUrl from './worklet?worker&url';
 
@@ -27,7 +27,11 @@ const LATENCY_HINT: Record<Settings['audio']['latencyMode'], AudioContextLatency
 export class AudioEngineClient {
   readonly queue = new CommandQueue(4096);
   readonly shared = new SharedState();
+  /** Recorded input from the audio thread (about 47 s of stereo at 44.1 kHz). */
+  readonly capture = new CaptureRing(undefined, 1 << 22);
   private context: AudioContext | null = null;
+  private inputSource: MediaStreamAudioSourceNode | null = null;
+  private inputStream: MediaStream | null = null;
   private node: AudioWorkletNode | null = null;
   private status: EngineStatus = 'stopped';
   private listeners = new Set<Listener>();
@@ -62,10 +66,14 @@ export class AudioEngineClient {
       const context = new AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: LATENCY_HINT[audio.latencyMode] });
       await context.audioWorklet.addModule(workletUrl);
       const node = new AudioWorkletNode(context, 'gbr-engine', {
-        numberOfInputs: 0,
+        // One input carrying the interface's channels unmixed (Input 1, Input 2, ...).
+        numberOfInputs: 1,
+        channelCount: 8,
+        channelCountMode: 'explicit',
+        channelInterpretation: 'discrete',
         numberOfOutputs: 1,
         outputChannelCount: [2],
-        processorOptions: { queueBuffer: this.queue.buffer, sharedBuffer: this.shared.buffer },
+        processorOptions: { queueBuffer: this.queue.buffer, sharedBuffer: this.shared.buffer, captureBuffer: this.capture.buffer },
       });
       node.port.onmessage = (event: MessageEvent<{ type: string; message?: string }>) => {
         if (event.data.type === 'error') void this.recover(event.data.message ?? 'Unknown audio error');
@@ -78,13 +86,37 @@ export class AudioEngineClient {
       if (context.state !== 'running') await context.resume();
       for (const msg of this.pendingBeforeReady) node.port.postMessage(msg);
       this.pendingBeforeReady = [];
+      if (this.inputStream) this.connectInput(this.inputStream);
       this.setStatus('running');
     } catch (err) {
       this.setStatus('failed', err instanceof Error ? err.message : String(err));
     }
   }
 
+  /** Connects (or, with null, disconnects) the audio interface input. Survives engine rebuilds. */
+  connectInput(stream: MediaStream | null): void {
+    this.inputSource?.disconnect();
+    this.inputSource = null;
+    this.inputStream = stream;
+    if (!stream || !this.context || !this.node) return;
+    this.inputSource = this.context.createMediaStreamSource(stream);
+    this.inputSource.connect(this.node);
+  }
+
+  /** Input latency reported by the device, in milliseconds (0 when unknown). */
+  getInputLatencyMs(): number {
+    const track = this.inputStream?.getAudioTracks()[0];
+    const latency = (track?.getSettings() as MediaTrackSettings & { latency?: number } | undefined)?.latency;
+    return typeof latency === 'number' && latency > 0 ? latency * 1000 : 0;
+  }
+
+  getContext(): AudioContext | null {
+    return this.context;
+  }
+
   async shutdown(): Promise<void> {
+    this.inputSource?.disconnect();
+    this.inputSource = null;
     this.node?.disconnect();
     this.node = null;
     await this.context?.close().catch(() => undefined);

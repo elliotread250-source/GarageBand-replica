@@ -1,4 +1,5 @@
 import type { Settings } from '@gbr/shared';
+import { startInputManager } from './inputs';
 import { t } from '../i18n';
 import { startTransportPolling, useTransport, volumePositionToGain } from '../state/transport';
 import { useUi } from '../state/ui';
@@ -97,6 +98,7 @@ export async function bootAudio(settings: Settings): Promise<void> {
       ]);
     });
     startEngineSync();
+    startInputManager();
     navigator.mediaDevices?.addEventListener?.('devicechange', () => void onDeviceChange());
     lastOutputs = (await outputIds()).map((o) => o.id);
     startTransportPolling();

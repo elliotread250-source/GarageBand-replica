@@ -1,3 +1,4 @@
+import { TRANSPORT } from '@gbr/engine';
 import { PPQ, ticksPerBar } from '@gbr/shared';
 import { create } from 'zustand';
 import { audio } from '../audio/engine-client';
@@ -88,6 +89,11 @@ export function startTransportPolling(): void {
   polling = true;
   const frame = () => {
     pollRecorder();
+    const feedback = audio.transport('feedback');
+    if (feedback > 0) {
+      audio.shared.transport[TRANSPORT.feedback] = 0;
+      void import('../audio/inputs').then((m) => m.handleFeedback(feedback - 1));
+    }
     const now = performance.now();
     const tick = Math.round(audio.transport('positionTicks'));
     const seconds = Math.max(0, audio.transport('positionSamples')) / 44100;

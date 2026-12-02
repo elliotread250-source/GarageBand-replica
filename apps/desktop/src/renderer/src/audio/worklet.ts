@@ -1,8 +1,9 @@
-import { CommandQueue, Engine, type EngineMessage, SharedState } from '@gbr/engine';
+import { CaptureRing, CommandQueue, Engine, type EngineMessage, SharedState } from '@gbr/engine';
 
 interface Options {
   queueBuffer: SharedArrayBuffer;
   sharedBuffer: SharedArrayBuffer;
+  captureBuffer: SharedArrayBuffer;
 }
 
 /**
@@ -15,12 +16,13 @@ class GbrEngineProcessor extends AudioWorkletProcessor {
 
   constructor(options: { processorOptions?: unknown }) {
     super();
-    const { queueBuffer, sharedBuffer } = options.processorOptions as Options;
+    const { queueBuffer, sharedBuffer, captureBuffer } = options.processorOptions as Options;
     const perf = (globalThis as { performance?: { now(): number } }).performance;
     this.engine = new Engine({
       sampleRate,
       queue: new CommandQueue(queueBuffer),
       shared: new SharedState(sharedBuffer),
+      capture: new CaptureRing(captureBuffer),
       realtime: true,
       now: perf ? () => perf.now() : () => Date.now(),
     });
@@ -34,14 +36,14 @@ class GbrEngineProcessor extends AudioWorkletProcessor {
     this.port.postMessage({ type: 'ready' });
   }
 
-  process(_inputs: Float32Array[][], outputs: Float32Array[][]): boolean {
+  process(inputs: Float32Array[][], outputs: Float32Array[][]): boolean {
     const out = outputs[0];
     const left = out?.[0];
     if (!left) return true;
     const right = out[1] ?? left;
     if (this.failed) return true; // output stays silent until the host restarts the engine
     try {
-      this.engine.process(left, right, 0, left.length);
+      this.engine.process(left, right, 0, left.length, inputs[0] ?? null);
     } catch (err) {
       // An exception on the audio thread: mute, tell the UI, and wait to be replaced.
       this.failed = true;

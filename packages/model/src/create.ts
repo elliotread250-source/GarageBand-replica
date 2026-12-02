@@ -138,3 +138,19 @@ export function barTicks(project: Project): number {
 }
 
 export { PPQ };
+
+export type RecordingSettings = NonNullable<Track['recording']>;
+export const DEFAULT_RECORDING: RecordingSettings = { levelDb: 0, alc: false, gate: false, gateDb: -60, feedbackProtection: true };
+
+/** A track's recording settings, with defaults filled in. */
+export function recordingSettings(track: Track): RecordingSettings {
+  return track.recording ?? DEFAULT_RECORDING;
+}
+
+/** "1" -> [0, -1], "1+2" -> [0, 1]: interface channels for an input selection. */
+export function inputChannels(input: string): [number, number] {
+  const m = /^(\d+)(?:\+(\d+))?$/.exec(input.trim());
+  if (!m) return [0, -1];
+  const a = Math.max(0, Number(m[1]) - 1);
+  return [a, m[2] ? Math.max(0, Number(m[2]) - 1) : -1];
+}
