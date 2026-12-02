@@ -96,7 +96,9 @@ describe('patch library', () => {
 
   it('has every patch the templates and new tracks load', () => {
     const ids = [DEFAULT_INSTRUMENT_PATCH_ID, ...Object.values(TEMPLATE_PATCHES).flat()];
-    expect(ids.filter((id) => !findPatch(id))).toEqual([]);
+    expect(ids.filter((id) => !id.startsWith('drummer:') && !findPatch(id))).toEqual([]);
+    const drummers = ids.filter((id) => id.startsWith('drummer:')).map((id) => id.slice(8));
+    expect(drummers).toEqual(['tariq', 'nova', 'grace']);
   });
 
   it('maps knobs to parameters and sends', () => {

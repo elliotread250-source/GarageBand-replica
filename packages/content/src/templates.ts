@@ -1,4 +1,7 @@
-/** New Project templates (spec 4.1): the patches each template's tracks load, top to bottom. */
+/**
+ * New Project templates (spec 4.1): the patches each template's tracks load, top to bottom. `drummer:<id>` adds a
+ * drummer track with that drummer playing from bar 1.
+ */
 export const TEMPLATE_PATCHES: Partial<Record<'keyboard' | 'amp' | 'voice' | 'hiphop' | 'electronic' | 'songwriter', string[]>> = {
   keyboard: [
     'piano/concert-grand',
@@ -32,4 +35,53 @@ export const TEMPLATE_PATCHES: Partial<Record<'keyboard' | 'amp' | 'voice' | 'hi
     'audio/electric-guitar-and-bass/clean-bass/modern-hi-fi-bass',
     'audio/electric-guitar-and-bass/crunch-bass/rock-grit-bass',
   ],
+  // Voice: microphone tracks, each with a different vocal chain.
+  voice: [
+    'audio/voice/natural-vocal',
+    'audio/voice/bright-vocal',
+    'audio/voice/classic-vocal',
+    'audio/voice/compressed-vocal',
+    'audio/voice/dance-vocal',
+    'audio/voice/tube-vocal',
+    'audio/voice/backing-vocals',
+    'audio/voice/narration-vocal',
+  ],
+  hiphop: [
+    'drummer:tariq',
+    'synthesizer/bass/808-sub',
+    'electric-piano/mellow-late-night',
+    'piano/lo-fi-tape-piano',
+    'synthesizer/pad/dark-pad',
+    'synthesizer/lead/west-coast-lead',
+    'synthesizer/bell/music-box-synth',
+    'orchestral/pizzicato-strings',
+    'audio/voice/compressed-vocal',
+  ],
+  electronic: [
+    'drummer:nova',
+    'synthesizer/bass/deep-house-pluck-bass',
+    'synthesizer/classics/house-keys',
+    'synthesizer/pad/warm-analog-pad',
+    'synthesizer/lead/trance-lead',
+    'arpeggiator/classic-up-arp',
+    'synthesizer/plucked/future-pluck',
+    'synthesizer/fx/riser',
+    'audio/voice/dance-vocal',
+  ],
+  songwriter: [
+    'drummer:grace',
+    'audio/acoustic-guitar/natural-acoustic',
+    'piano/studio-grand',
+    'bass/fingerstyle-electric-bass',
+    'orchestral/string-ensemble',
+    'organ/ballad-organ',
+    'audio/voice/natural-vocal',
+  ],
+};
+
+/** Starting tempo of each template (the Details section can change it). */
+export const TEMPLATE_TEMPO: Partial<Record<'keyboard' | 'amp' | 'voice' | 'hiphop' | 'electronic' | 'songwriter', number>> = {
+  hiphop: 90,
+  electronic: 124,
+  songwriter: 96,
 };

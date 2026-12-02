@@ -1,3 +1,4 @@
+import { setUpDrummerTrack } from '../drummer/actions';
 import { DEFAULT_INSTRUMENT_PATCH, TEMPLATE_PATCHES, applySmart, findPatch } from '@gbr/content';
 import { InvalidProjectError, NewerVersionError, type Project, addTrack, createProject, parseProject, recordingSettings, serializeProject } from '@gbr/model';
 import { keyLabel } from '@gbr/shared';
@@ -81,6 +82,11 @@ export async function newProject(req: NewProjectRequest): Promise<boolean> {
   // Templates: one track per patch, the first selected.
   const patchIds = TEMPLATE_PATCHES[req.template as keyof typeof TEMPLATE_PATCHES] ?? [];
   for (const id of patchIds) {
+    if (id.startsWith('drummer:')) {
+      const track = addTrack(doc, 'drummer', { name: 'Drummer' });
+      setUpDrummerTrack(doc, track, id.slice('drummer:'.length));
+      continue;
+    }
     const def = findPatch(id);
     if (!def) continue;
     const applied = applySmart(def);

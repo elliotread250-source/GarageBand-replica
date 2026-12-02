@@ -222,6 +222,28 @@ test('the Keyboard Collection template creates its instrument tracks', async () 
   await expect(page.getByTestId('new-track-dialog')).toHaveCount(0);
 });
 
+test('Hip Hop, Electronic, Songwriter and Voice templates: drummers, instruments and voices at their tempo', async () => {
+  const { page } = ctx;
+  await page.click('[data-template="hiphop"]');
+  await page.click('[data-testid="chooser-choose"]');
+  await expect(page.locator('[data-track]')).toHaveCount(9);
+  let doc = (await docOf(page)) as unknown as { tempo: { bpm: number }[]; tracks: { type: string; name: string; regions: { kind: string }[] }[] };
+  expect(doc.tempo[0]!.bpm).toBe(90);
+  expect(doc.tracks[0]).toMatchObject({ type: 'drummer', name: 'Tariq' });
+  expect(doc.tracks[0]!.regions[0]!.kind).toBe('drummer');
+  expect(doc.tracks.slice(1).map((tr) => tr.type)).toEqual(['instrument', 'instrument', 'instrument', 'instrument', 'instrument', 'instrument', 'instrument', 'audio']);
+  // The others open from the File menu's New, each with its own tempo and tracks.
+  for (const [template, first, count, bpm] of [['electronic', 'Nova', 9, 124], ['songwriter', 'Grace', 7, 96], ['voice', 'Natural Vocal', 8, 120]] as const) {
+    await page.keyboard.press('Control+n');
+    await page.click('[data-answer="discard"]', { timeout: 1500 }).catch(() => undefined);
+    await page.click(`[data-template="${template}"]`);
+    await page.click('[data-testid="chooser-choose"]');
+    await expect(page.locator('[data-track]')).toHaveCount(count);
+    doc = (await docOf(page)) as unknown as typeof doc;
+    expect([doc.tracks[0]!.name, doc.tempo[0]!.bpm]).toEqual([first, bpm]);
+  }
+});
+
 test('effects: every category in the plug-in menu; presets, Save, Compare and typed values in the editor', async () => {
   const { page } = ctx;
   await openEmptyProject(page);

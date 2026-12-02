@@ -15,8 +15,8 @@
   3,359 generated loops in eleven packs, the Loop Browser (buttons and columns, scale, packs, search,
   favourites), in-key and in-sync preview, green, blue and yellow loops added by drag or double-click,
   seamless audio rendering for blue loops, sound pack install and remove, and Add Region to Loop Library.
-- Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items, the
-  Voice, Hip Hop, Electronic and Songwriter templates follow their phases. Performance: typical
+- Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items follow
+  their phases. All seven templates work (Voice, Hip Hop, Electronic and Songwriter arrived with Phase 8). Performance: typical
   32-track sessions fit in one core even on this sandbox's slow vCPU; 16 guitar rigs need about 1.1 cores here
   (see "What Phase 5 verified"), so more engine speed work is planned for Phase 11.
 - Next three steps: (1) Phase 9: automation lanes and global tracks (arrangement, tempo, transposition,
@@ -237,13 +237,12 @@
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Everything after Phase 5. In the current build that means: the dedicated instrument engines (patches use the
-General MIDI SoundFont or the analog synth until Phase 6), the arpeggiator, Drummer, loops and the Loop Browser
-content, automation and global tracks, Score, lessons, and the Share items other than Export Song to Disk. In
-the Export dialog AAC, FLAC and Ogg are disabled until Phase 10. Four template tiles (Voice, Hip Hop,
-Electronic, Songwriter) stay disabled until Drummer and their content exist. Track Colour, Change Icon, Freeze
-and the Groove column show "Not available yet". Vocoder Vocal uses the Vocal Transformer's robot voice with an
-ensemble rather than a carrier-driven vocoder (no vocoder effect is listed in section 16.2).
+Everything after Phase 8. In the current build that means: automation lanes and global tracks (arrangement,
+tempo, transposition, movie), Score, lessons, and the Share items other than Export Song to Disk. In the Export
+dialog AAC, FLAC and Ogg are disabled until Phase 10. Track Colour, Change Icon, Freeze and the Groove column
+show "Not available yet". Add Region to Loop Library takes MIDI and drummer regions; audio regions are not
+supported yet. Vocoder Vocal uses the Vocal Transformer's robot voice with an ensemble rather than a
+carrier-driven vocoder (no vocoder effect is listed in section 16.2).
 
 ## Needs checking on a real Windows 11 PC
 

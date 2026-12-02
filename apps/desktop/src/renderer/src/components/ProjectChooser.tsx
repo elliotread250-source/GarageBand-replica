@@ -1,3 +1,4 @@
+import { TEMPLATE_TEMPO } from '@gbr/content';
 import { DEFAULT_TEMPO, type KeyMode, NOTE_NAMES_SHARP, TEMPO_MAX, TEMPO_MIN, TIME_SIGNATURES } from '@gbr/shared';
 import { Icon } from '@gbr/ui-kit';
 import { useRef, useState } from 'react';
@@ -12,7 +13,7 @@ import { TemplateArt } from './TemplateArt';
 
 const TEMPLATES: TemplateId[] = ['empty', 'keyboard', 'amp', 'voice', 'hiphop', 'electronic', 'songwriter'];
 /** Templates whose track content exists yet. The rest are shown disabled until their phase lands. */
-const AVAILABLE = new Set<TemplateId>(['empty', 'keyboard', 'amp']);
+const AVAILABLE = new Set<TemplateId>(['empty', 'keyboard', 'amp', 'voice', 'hiphop', 'electronic', 'songwriter']);
 
 type Section = 'new' | 'learn' | 'recent';
 
@@ -97,7 +98,12 @@ export function ProjectChooser() {
                     title={available ? undefined : na}
                     data-template={id}
                     data-autofocus={i === 0 ? '' : undefined}
-                    onClick={() => setTemplate(id)}
+                    onClick={() => {
+                      setTemplate(id);
+                      // Templates suggest a tempo that suits them; Details can still change it.
+                      const suggested = TEMPLATE_TEMPO[id as keyof typeof TEMPLATE_TEMPO];
+                      setTempo(suggested ?? DEFAULT_TEMPO);
+                    }}
                     onDoubleClick={choose}
                   >
                     <TemplateArt id={id} className={styles.tileArt} />
