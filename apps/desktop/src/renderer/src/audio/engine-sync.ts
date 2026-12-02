@@ -1,5 +1,6 @@
 import { MAX_TRACKS, dbToGain } from '@gbr/shared';
 import { type Project, type Track, audioSegments, inputChannels, recordingSettings, trackEvents } from '@gbr/model';
+import { isDrumPatch } from './drums';
 import { type InputConfig, MASTER_SLOT } from '@gbr/engine';
 import { applySmart } from '@gbr/content';
 import type { Patch } from '@gbr/model';
@@ -13,6 +14,8 @@ import { clipForRegion, useVariants } from './variants';
 
 /** Engines that play the sample library (the acoustic kit has its own drum-synth fallback). */
 const LIBRARY_ENGINES = new Set(['sampler', 'tapekeys', 'studio-strings', 'studio-horns']);
+/** Engines that play from the sample library when it is there (so loading one fetches it). */
+const USES_LIBRARY = new Set([...LIBRARY_ENGINES, 'drumkit']);
 
 /** The instrument the engine should run: the sampled engine when its library is loaded, otherwise the synth fallback. */
 export function playableInstrument(patch: Patch): Patch['instrument'] {
@@ -109,7 +112,7 @@ function loadClipsFor(track: Track): void {
 
 function sync(doc: Project): void {
   // The 148 MB General MIDI library loads the first time any track needs it.
-  if (useSoundLibrary.getState().gm === 'idle' && doc.tracks.some((tr) => tr.patch.instrument?.typeId === 'sampler')) void loadGeneralMidi();
+  if (useSoundLibrary.getState().gm === 'idle' && doc.tracks.some((tr) => USES_LIBRARY.has(tr.patch.instrument?.typeId ?? '') || USES_LIBRARY.has(tr.patch.layer?.typeId ?? ''))) void loadGeneralMidi();
   const prevDoc = lastDoc;
   lastDoc = doc;
   const seen = new Set<string>();
@@ -134,7 +137,7 @@ function sync(doc: Project): void {
           arp: arpFor(track.patch),
           layer: playableLayer(track.patch),
           liveInput: live,
-          events: trackEvents(doc, track),
+          events: trackEvents(doc, track, isDrumPatch(track.patch)),
           audio: segments,
           input,
           gain: dbToGain(track.volumeDb),
@@ -157,7 +160,7 @@ function sync(doc: Project): void {
       if (prev.patch.layer !== track.patch.layer) audio.post({ type: 'setLayer', slot: mirror.slot, layer: playableLayer(track.patch) });
       sendStrip(mirror.slot, track, prev);
     }
-    if (prev.regions !== track.regions || transpositionChanged) audio.post({ type: 'setEvents', slot: mirror.slot, events: trackEvents(doc, track) });
+    if (prev.regions !== track.regions || transpositionChanged) audio.post({ type: 'setEvents', slot: mirror.slot, events: trackEvents(doc, track, isDrumPatch(track.patch)) });
     if (track.type === 'audio' || prev.type === 'audio') {
       // Regions, tempo, key and the track's pitch settings all shape what plays.
       const segments = segmentsFor(doc, track);
@@ -230,7 +233,7 @@ export function startEngineSync(): void {
   useSoundLibrary.subscribe((s, prev) => {
     if (s.gm === prev.gm) return;
     for (const mirror of slots.values()) {
-      if (LIBRARY_ENGINES.has(mirror.track.patch.instrument?.typeId ?? '')) audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(mirror.track.patch) });
+      if (USES_LIBRARY.has(mirror.track.patch.instrument?.typeId ?? '')) audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(mirror.track.patch) });
       if (LIBRARY_ENGINES.has(mirror.track.patch.layer?.typeId ?? '')) audio.post({ type: 'setLayer', slot: mirror.slot, layer: playableLayer(mirror.track.patch) });
     }
   });

@@ -2,18 +2,21 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 to 5. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
+- Finished: Phases 0 to 6. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
   Windows by CI. Phase 4 added audio tracks, recording, the Audio Editor, Tuner and time-stretch. Phase 5 added
   51 effects with editors and presets, plug-in delay compensation, the EQ view and Master tab, Amp Designer,
   Bass Amp Designer, the Pedalboard (39 pedals, A/B router, macros), 113 audio-track patches, 16 master
-  patches, the Amp Collection template and a 32-track performance benchmark.
+  patches, the Amp Collection template and a 32-track performance benchmark. Phase 6 added the instrument
+  engines E2 to E14 (FM, wavetable, organ, electric piano, clav, tape keys, acoustic kit, drum machine,
+  plucked string, studio strings and horns, vocal synth, arpeggiator, layers) and the 591-patch library of
+  section 13, every patch loudness-calibrated through its own effects.
 - Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items, the
   Voice, Hip Hop, Electronic and Songwriter templates and Drummer follow their phases. Performance: typical
   32-track sessions fit in one core even on this sandbox's slow vCPU; 16 guitar rigs need about 1.1 cores here
   (see "What Phase 5 verified"), so more engine speed work is planned for Phase 11.
-- Next three steps: (1) Phase 6: the dedicated instrument engines of section 12 (E2..E14), starting with the
-  electric piano, organ and drum-machine engines. (2) The full instrument patch library of section 13 on those
-  engines, with audition gates. (3) The arpeggiator and remaining Smart Controls faces.
+- Next three steps: (1) Phase 7: Drummer (31 drummers with 8 presets each, the pattern generator, the
+  Drummer Editor, drummer tracks and regions). (2) Phase 8: loops and the Loop Browser. (3) Phase 9:
+  automation and global tracks.
 - Release v0.1.0 is blocked on one owner action. GitHub refuses every release this repository's Actions
   token tries to create (HTTP 403 "Resource not accessible by integration"), drafts included, although the
   token has `contents: write` and the owner set Workflow permissions to read and write (re-run on
@@ -23,6 +26,10 @@
   anything; `.github/release-request` asks for v0.1.0 to be built from e15df72 and published. Remove that
   file once the release exists. Meanwhile the 0.1.0 installer is the artifact of Release run 46843723036
   (kept until 2027-03-02); README > Install has a command for it.
+- Phase 6 notes: patch definitions are in `packages/content/src/patches/cat-*.ts`; instrument patch levels
+  come from `levels.json` (regenerate twice with `CALIBRATE=1 npx vitest run packages/content/src/patches/patches.test.ts -t calibrates`).
+  The sample library now loads for any engine that uses it (sampler, acoustic kit, tape keys, studio
+  strings and horns, layers), and drum tracks no longer follow the transposition track.
 - Phase 5 notes: pedals reuse the effects' own DSP inside one Pedalboard effect; live MIDI reaches the
   selected audio track when it has a Pedalboard, so an expression pedal (CC 11) drives Macro 1. Monitoring
   sounds only on the selected or record-enabled track. Amp patch levels come from `audio-levels.json`
@@ -47,7 +54,7 @@
 | 3 | MIDI recording, Piano Roll, Library, Smart Controls, sampler, first 80 patches, export (v0.1.0) | Done (v0.1.0) |
 | 4 | Audio tracks, recording, Audio Editor, tuner, time-stretch and pitch | Done |
 | 5 | Effects, Amp Designer, Bass Amp Designer, Pedalboard | Done |
-| 6 | All instrument engines and the full patch library | Not started |
+| 6 | All instrument engines and the full patch library | Done |
 | 7 | Drummer | Not started |
 | 8 | Loops and the Loop Factory | Not started |
 | 9 | Automation and global tracks | Not started |

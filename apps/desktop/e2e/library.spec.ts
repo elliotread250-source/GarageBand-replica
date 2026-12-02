@@ -38,11 +38,18 @@ test('new instrument tracks load Classic Electric Piano (the electric piano engi
   expect(tr.name).toBe('Classic Electric Piano');
   expect(tr.patch.patchId).toBe('electric-piano/classic-electric-piano');
   expect(tr.patch.instrument?.typeId).toBe('epiano');
-  await expect.poll(() => gmState(page), { timeout: 20000 }).toBe(fontPresent ? 'ready' : 'missing');
   await expect(page.getByTestId('library-patch-name')).toHaveText('Classic Electric Piano');
-  // Either the sample or its synth stand-in sounds.
   await page.waitForFunction(() => window.__gbrTest?.audio.getStatus() === 'running');
   await page.keyboard.press('Control+k');
+  await page.keyboard.down('a');
+  expect(await masterPeak(page)).toBeGreaterThan(0.02);
+  await page.keyboard.up('a');
+  // A sampled patch loads the General MIDI library; either the sample or its synth stand-in sounds.
+  await page.click('[data-category="Piano"]');
+  await page.click('[data-patch="Concert Grand"]');
+  await expect.poll(() => gmState(page), { timeout: 20000 }).toBe(fontPresent ? 'ready' : 'missing');
+  // Clicking the Library handed the keys back to the app; clicking Musical Typing takes them again.
+  await page.getByTestId('musical-typing').click({ position: { x: 200, y: 12 } });
   await page.keyboard.down('a');
   expect(await masterPeak(page)).toBeGreaterThan(0.02);
   await page.keyboard.up('a');
@@ -133,19 +140,20 @@ test('Smart Controls drive parameters and sends; one undo step per gesture; reve
   await openEmptyProject(page);
   await page.keyboard.press('b');
   await expect(page.getByTestId('smart-face')).toHaveAttribute('data-skin', 'cream');
-  const brightness = page.getByTestId('smart-knob-brightness');
-  await brightness.focus();
+  await expect(page.getByTestId('smart-plate')).toHaveText('Electric Piano');
+  const before = await track0(page);
+  const treble = before.patch.instrument!.state.eqHigh ?? 0;
+  await page.getByTestId('smart-knob-treble').focus();
   for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowDown');
-  const tr = await track0(page);
-  expect(tr.patch.instrument!.state.cutoff).toBeLessThan(-10);
-  await page.getByTestId('smart-knob-ambience').focus();
+  expect((await track0(page)).patch.instrument!.state.eqHigh).toBeLessThan(treble - 3);
+  await page.getByTestId('smart-knob-reverb').focus();
   for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp');
-  expect((await track0(page)).reverbSend).toBeGreaterThan(0.2);
-  // Undo once reverts the whole Ambience gesture.
+  expect((await track0(page)).reverbSend).toBeGreaterThan(before.reverbSend + 0.05);
+  // Undo once reverts the whole Reverb gesture.
   await page.keyboard.press('Control+z');
-  expect((await track0(page)).reverbSend).toBeCloseTo(0.15, 2);
+  expect((await track0(page)).reverbSend).toBeCloseTo(before.reverbSend, 2);
   await page.getByTestId('library-revert').click();
-  expect((await track0(page)).patch.instrument!.state.cutoff).toBeCloseTo(0, 3);
+  expect((await track0(page)).patch.instrument!.state.eqHigh ?? 0).toBeCloseTo(treble, 3);
 });
 
 test('plug-in slots: add, edit, bypass, reorder and remove effects', async () => {
@@ -178,7 +186,7 @@ test('save a user patch, find it in User Patches, Compare against the saved soun
   const { page, userData } = ctx;
   await openEmptyProject(page);
   await page.keyboard.press('b');
-  await page.getByTestId('smart-knob-brightness').focus();
+  await page.getByTestId('smart-knob-treble').focus();
   for (let i = 0; i < 15; i++) await page.keyboard.press('ArrowDown');
   await page.getByTestId('smart-compare').click();
   await expect(page.getByTestId('smart-compare')).toHaveAttribute('aria-pressed', 'true');

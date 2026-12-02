@@ -1,5 +1,6 @@
 import type { EngineMessage } from '@gbr/engine';
 import { type Project, audioSegments, projectContentEnd, regionEnd, trackEvents } from '@gbr/model';
+import { isDrumPatch } from './drums';
 import { dbToGain } from '@gbr/shared';
 import type { ExportFormat } from '@gbr/shared';
 import { create } from 'zustand';
@@ -86,7 +87,7 @@ export function engineMessages(doc: Project): EngineMessage[] {
         arp: track.patch.arp ?? null,
         layer: playableLayer(track.patch),
         liveInput: false,
-        events: trackEvents(doc, track),
+        events: trackEvents(doc, track, isDrumPatch(track.patch)),
         audio: audioSegments(track, (r) => clipForRegion(doc, track, r)),
         gain: dbToGain(track.volumeDb),
         pan: panToEngine(track.pan),
