@@ -1,6 +1,7 @@
 import { useExport } from '../audio/export';
 import { useTuner } from '../components/Tuner';
 import { useProject } from '../state/project';
+import { usePluginEditor } from '../smart/plugins';
 import { type LcdMode, useUi } from '../state/ui';
 import { registerCommands } from './registry';
 
@@ -11,6 +12,29 @@ export function installShellCommands(): void {
   const selectedIsAudio = () => {
     const doc = useProject.getState().doc;
     return doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId)?.type === 'audio';
+  };
+  /** Window > Show Amp Designer / Show Pedalboard: the selected track's plug-in window. */
+  const pluginWindow = (types: string[]) => {
+    const slotOf = () => {
+      const doc = useProject.getState().doc;
+      const track = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId);
+      const index = track ? track.patch.effects.findIndex((fx) => types.includes(fx.typeId)) : -1;
+      return track && index >= 0 ? { trackId: track.id, index } : null;
+    };
+    const isOpen = () => {
+      const at = slotOf();
+      const open = usePluginEditor.getState();
+      return at !== null && open.trackId === at.trackId && open.target === at.index;
+    };
+    return {
+      run: () => {
+        const at = slotOf();
+        if (!at) return;
+        usePluginEditor.setState(isOpen() ? { trackId: null, target: null } : { trackId: at.trackId, target: at.index });
+      },
+      enabled: () => inStudio() && slotOf() !== null,
+      checked: isOpen,
+    };
   };
   const lcd = (mode: LcdMode) => ({ run: () => ui().setLcdMode(mode), checked: () => ui().lcdMode === mode });
 
@@ -34,6 +58,8 @@ export function installShellCommands(): void {
       enabled: () => inStudio() && (useTuner.getState().open || selectedIsAudio()),
       checked: () => useTuner.getState().open,
     },
+    'window.ampDesigner': pluginWindow(['amp-designer', 'bass-amp-designer']),
+    'window.pedalboard': pluginWindow(['pedalboard']),
     'share.exportSong': {
       run: () => ui().openDialog('exportSong'),
       enabled: () => inStudio() && !useExport.getState().running,

@@ -1,5 +1,5 @@
 import { Biquad } from '../dsp/biquad';
-import { type Effect, ParamStore, type ParamSpec, type ParamValues, type ProcessContext, setState } from '../types';
+import { type Effect, ParamStore, type ParamSpec, type ParamValues, type ProcessContext, paramIndex, setState } from '../types';
 import type { EffectInfo } from './catalog';
 
 /** One pedal control: a 0..1 knob mapped onto a parameter of the pedal's engine. */
@@ -10,6 +10,8 @@ interface Control {
   max: number;
   /** 'switch' shows as a toggle; 'enum' steps through min..max. */
   kind?: 'knob' | 'switch' | 'enum';
+  /** Names of a switch's or enum's positions (otherwise taken from the engine's own parameter). */
+  labels?: readonly string[];
   exp?: boolean;
   default?: number;
 }
@@ -24,7 +26,7 @@ export interface PedalDef {
 }
 const k = (name: string, param: string, min: number, max: number, def = 0.5, exp = false): Control => ({ name, param, min, max, default: def, exp });
 const sw = (name: string, param: string, min = 0, max = 1, def = 0): Control => ({ name, param, min, max, kind: 'switch', default: def });
-const en = (name: string, param: string, min: number, max: number, def = 0): Control => ({ name, param, min, max, kind: 'enum', default: def });
+const en = (name: string, param: string, min: number, max: number, def = 0, labels?: readonly string[]): Control => ({ name, param, min, max, kind: 'enum', default: def, ...(labels ? { labels } : {}) });
 
 /** 36 original pedals (spec 17.3). */
 export const PEDALS: readonly PedalDef[] = [
@@ -41,7 +43,7 @@ export const PEDALS: readonly PedalDef[] = [
   { name: 'Tube Burner', category: 'Distortion', engine: 'clip-distortion', controls: [k('Drive', 'drive', 0, 40, 0.5), k('Bias', 'symmetry', 0, 1, 0.3), k('Tone', 'tone', -18, 18, 0.5), k('Filter', 'clipFilter', 1000, 20000, 0.6, true), k('Output', 'output', -30, 6, 0.6)], colour: '#7a5b3a' },
   { name: 'Clean Boost', category: 'Distortion', engine: 'gain', controls: [k('Boost', 'gain', 0, 24, 0.3)], colour: '#e5e5e5' },
   { name: 'Whammer', category: 'Pitch', engine: 'pitch-shifter', fixed: { mode: 0 }, controls: [k('Pedal', 'semitones', -12, 12, 0.5), k('Detune', 'cents', -50, 50, 0.5), k('Mix', 'mix', 0, 1, 1)], colour: '#c72a2a' },
-  { name: 'Doctor Octave', category: 'Pitch', engine: 'sub-bass', fixed: { centre: 150 }, controls: [en('Octaves', 'ratio', 1, 2, 0), k('Octave Level', 'mix', 0, 1, 0.6), k('Tone', 'bandwidth', 0.3, 3, 0.4)], colour: '#3a7fbf' },
+  { name: 'Doctor Octave', category: 'Pitch', engine: 'sub-bass', fixed: { centre: 150 }, controls: [en('Octaves', 'ratio', 1, 2, 0, ['One', 'Two']), k('Octave Level', 'mix', 0, 1, 0.6), k('Tone', 'bandwidth', 0.3, 3, 0.4)], colour: '#3a7fbf' },
   { name: 'Heaven Chorus', category: 'Modulation', engine: 'chorus', controls: [k('Rate', 'rate', 0.05, 5, 0.3, true), k('Depth', 'intensity', 0, 1, 0.6), k('Mix', 'mix', 0, 1, 0.6)], colour: '#7fc3e8' },
   { name: 'Retro Chorus', category: 'Modulation', engine: 'chorus', fixed: { mix: 0.5 }, controls: [k('Rate', 'rate', 0.05, 5, 0.4, true), k('Depth', 'intensity', 0, 1, 0.5)], colour: '#4f9fb8' },
   { name: 'Flange Works', category: 'Modulation', engine: 'flanger', controls: [k('Rate', 'rate', 0.02, 5, 0.3, true), k('Depth', 'intensity', 0, 1, 0.6), k('Feedback', 'feedback', -0.9, 0.9, 0.7), k('Mix', 'mix', 0, 1, 0.5)], colour: '#9b8fd6' },
@@ -65,13 +67,20 @@ export const PEDALS: readonly PedalDef[] = [
   { name: 'Graphic EQ', category: 'Filter', engine: 'graphic-eq', controls: [k('100', 'b125', -12, 12, 0.5), k('200', 'b250', -12, 12, 0.5), k('400', 'b500', -12, 12, 0.5), k('800', 'b1000', -12, 12, 0.5), k('1.6k', 'b2000', -12, 12, 0.5), k('3.2k', 'b4000', -12, 12, 0.5), k('6.4k', 'b8000', -12, 12, 0.5), k('Level', 'output', -12, 12, 0.5)], colour: '#c0c0c0' },
   { name: 'Squash Compressor', category: 'Dynamics', engine: 'compressor', fixed: { ratio: 6, knee: 3, autoGain: 1 }, controls: [k('Sustain', 'threshold', 0, -45, 0.5), k('Level', 'makeup', 0, 15, 0.3), sw('Attack', 'attack', 2, 25)], colour: '#3fa0c0' },
   { name: 'Gate Keeper', category: 'Dynamics', engine: 'noise-gate', controls: [k('Threshold', 'threshold', -90, -20, 0.5), k('Release', 'release', 10, 500, 0.3, true)], colour: '#303a30' },
-  { name: 'Splitter', category: 'Utility', engine: '', controls: [en('Mode', 'mode', 0, 1, 0), k('Crossover', 'crossover', 100, 5000, 0.4, true)], colour: '#777777' },
+  { name: 'Splitter', category: 'Utility', engine: '', controls: [en('Split', 'mode', 0, 1, 0, ['Level', 'Frequency']), k('Crossover', 'crossover', 100, 5000, 0.4, true)], colour: '#777777' },
   { name: 'Mixer', category: 'Utility', engine: '', controls: [k('A Level', 'a', 0, 1, 0.8), k('B Level', 'b', 0, 1, 0.8), k('A/B Pan', 'pan', -1, 1, 0.5), sw('Invert B', 'invert')], colour: '#777777' },
 ];
 
 export const MAX_PEDALS = 20;
-const KNOBS = 8;
-const FIELDS = 3 + KNOBS; // type, on, bus, knob0..7
+export const PEDAL_KNOBS = 8;
+export const MACROS = 8;
+const FIELDS = 3 + PEDAL_KNOBS; // type, on, bus, knob0..7
+/** Index of the first macro parameter. */
+const MACRO_BASE = MAX_PEDALS * FIELDS;
+const MACRO_FIELDS = 4; // slot (0 none, 1..20), knob, cc (0 off), value
+
+/** Pedals with a treadle (mouse wheel and expression pedal). */
+export const TREADLE_PEDALS = new Set(['Whammer', 'Classic Wah', 'Modern Wah']);
 
 function buildParams(): ParamSpec[] {
   const out: ParamSpec[] = [];
@@ -79,7 +88,14 @@ function buildParams(): ParamSpec[] {
     out.push({ id: `s${s}type`, name: `Slot ${s + 1} Pedal`, min: 0, max: PEDALS.length, default: 0, curve: 'enum', options: ['None', ...PEDALS.map((p) => p.name)], automatable: false });
     out.push({ id: `s${s}on`, name: `Slot ${s + 1} On`, min: 0, max: 1, default: 1, curve: 'bool' });
     out.push({ id: `s${s}bus`, name: `Slot ${s + 1} Bus`, min: 0, max: 1, default: 0, curve: 'enum', options: ['A', 'B'], automatable: false });
-    for (let j = 0; j < KNOBS; j++) out.push({ id: `s${s}k${j}`, name: `Slot ${s + 1} Control ${j + 1}`, min: 0, max: 1, default: 0.5 });
+    for (let j = 0; j < PEDAL_KNOBS; j++) out.push({ id: `s${s}k${j}`, name: `Slot ${s + 1} Control ${j + 1}`, min: 0, max: 1, default: 0.5 });
+  }
+  for (let m = 0; m < MACROS; m++) {
+    out.push({ id: `m${m}slot`, name: `Macro ${m + 1} Pedal`, min: 0, max: MAX_PEDALS, default: 0, curve: 'int', automatable: false });
+    out.push({ id: `m${m}knob`, name: `Macro ${m + 1} Control`, min: 0, max: PEDAL_KNOBS - 1, default: 0, curve: 'int', automatable: false });
+    // Macro 1 listens to the expression pedal (CC 11) by default, the others to CC 21..27.
+    out.push({ id: `m${m}cc`, name: `Macro ${m + 1} MIDI Controller`, min: 0, max: 127, default: m === 0 ? 11 : 20 + m, curve: 'int', automatable: false });
+    out.push({ id: `m${m}value`, name: `Macro ${m + 1}`, min: 0, max: 1, default: 0.5 });
   }
   return out;
 }
@@ -93,17 +109,22 @@ const map = (c: Control, x: number) => {
 interface Slot {
   type: number;
   effect: Effect | null;
-  applied: string;
+  /** Engine parameter index for each control. */
+  index: Int16Array;
+  /** Knob values last applied (NaN = not yet). */
+  applied: Float64Array;
 }
 
 /** Pedalboard: up to 20 pedals in a row; a Splitter starts a parallel Bus B and a Mixer ends it. */
 export class Pedalboard extends ParamStore implements Effect {
   readonly typeId = 'pedalboard';
-  private readonly slots: Slot[] = Array.from({ length: MAX_PEDALS }, () => ({ type: 0, effect: null, applied: '' }));
+  private readonly slots: Slot[] = Array.from({ length: MAX_PEDALS }, () => ({ type: 0, effect: null, index: new Int16Array(PEDAL_KNOBS), applied: new Float64Array(PEDAL_KNOBS) }));
   private readonly bL = new Float32Array(128);
   private readonly bR = new Float32Array(128);
   private readonly xLow = [new Biquad(), new Biquad()];
   private readonly xHigh = [new Biquad(), new Biquad()];
+  /** Knob values after macros, per slot and control. */
+  private readonly knobs = new Float64Array(MAX_PEDALS * PEDAL_KNOBS);
   private structureDirty = true;
   private create: ((typeId: string, sr: number) => Effect | null) | null = null;
   constructor(private readonly sampleRate = 44100) {
@@ -121,8 +142,21 @@ export class Pedalboard extends ParamStore implements Effect {
   protected override paramChanged(): void {
     this.structureDirty = true;
   }
+  /** A MIDI controller moves every macro listening to it. */
+  controlChange(controller: number, value: number): void {
+    for (let m = 0; m < MACROS; m++) {
+      const base = MACRO_BASE + m * MACRO_FIELDS;
+      if (this.values[base + 2] === controller && controller > 0) this.setParam(base + 3, value / 127);
+    }
+  }
   private sync(): void {
     const v = this.values;
+    for (let i = 0; i < MAX_PEDALS * PEDAL_KNOBS; i++) this.knobs[i] = v[Math.floor(i / PEDAL_KNOBS) * FIELDS + 3 + (i % PEDAL_KNOBS)]!;
+    for (let m = 0; m < MACROS; m++) {
+      const base = MACRO_BASE + m * MACRO_FIELDS;
+      const slot = v[base]! | 0;
+      if (slot > 0) this.knobs[(slot - 1) * PEDAL_KNOBS + (v[base + 1]! | 0)] = v[base + 3]!;
+    }
     for (let s = 0; s < MAX_PEDALS; s++) {
       const slot = this.slots[s]!;
       const type = v[s * FIELDS]! | 0;
@@ -130,17 +164,19 @@ export class Pedalboard extends ParamStore implements Effect {
       if (type !== slot.type) {
         slot.type = type;
         slot.effect = def && def.engine && this.create ? this.create(def.engine, this.sampleRate) : null;
-        slot.applied = '';
-        if (slot.effect && def?.fixed) setState(slot.effect, def.fixed);
+        slot.applied.fill(Number.NaN);
+        if (slot.effect && def) {
+          if (def.fixed) setState(slot.effect, def.fixed);
+          def.controls.forEach((c, j) => (slot.index[j] = paramIndex(slot.effect!, c.param)));
+        }
       }
       if (slot.effect && def) {
-        const knobs = def.controls.map((_, j) => v[s * FIELDS + 3 + j]!);
-        const key = knobs.join(',');
-        if (key !== slot.applied) {
-          slot.applied = key;
-          const values: ParamValues = { ...def.fixed };
-          def.controls.forEach((c, j) => (values[c.param] = map(c, knobs[j]!)));
-          setState(slot.effect, values);
+        const controls = def.controls;
+        for (let j = 0; j < controls.length; j++) {
+          const x = this.knobs[s * PEDAL_KNOBS + j]!;
+          if (x === slot.applied[j]) continue;
+          slot.applied[j] = x;
+          slot.effect.setParam(slot.index[j]!, map(controls[j]!, x));
         }
       }
     }
@@ -155,7 +191,7 @@ export class Pedalboard extends ParamStore implements Effect {
       if (slot.type === 0) continue;
       const def = PEDALS[slot.type - 1]!;
       const on = v[s * FIELDS + 1]! >= 0.5;
-      const knob = (j: number) => map(def.controls[j]!, v[s * FIELDS + 3 + j]!);
+      const knob = (j: number) => map(def.controls[j]!, this.knobs[s * PEDAL_KNOBS + j]!);
       if (def.name === 'Splitter') {
         parallel = true;
         const byFreq = on && knob(0) === 1;

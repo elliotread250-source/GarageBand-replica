@@ -33,6 +33,14 @@ export function applyPreset(trackId: string, index: number, values: Record<strin
   });
 }
 
+/** Replaces a slot's whole settings (one undo step, or one per gesture with `coalesce`). */
+export function setEffectState(trackId: string, index: number, values: Record<string, number>, label: string, coalesce?: string): void {
+  withPatch(trackId, label, (p) => {
+    const fx = p.effects[index];
+    if (fx) fx.state = { ...values };
+  }, coalesce);
+}
+
 /** Factory presets plus the user's own for an effect type. */
 export async function presetsFor(typeId: string): Promise<{ factory: { name: string; values: Record<string, number> }[]; user: { name: string; values: Record<string, number> }[] }> {
   const factory = effectPresets(typeId);

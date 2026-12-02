@@ -60,6 +60,8 @@ export interface Effect extends Processor {
   readonly latency: number;
   /** How long the effect keeps sounding after its input stops, in seconds. */
   tailSeconds(): number;
+  /** MIDI controllers played to the track (Pedalboard macros). */
+  controlChange?(controller: number, value: number): void;
 }
 
 export type ParamValues = Record<string, number>;

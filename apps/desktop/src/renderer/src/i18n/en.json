@@ -866,5 +866,32 @@
     "compact": "Compact view",
     "micPlacement": "Microphone placement",
     "micHint": "Drag the white dot: left to right is the centre of the speaker cone to its edge (brighter to darker); top to bottom is close to far (more bass close up, more room further away)."
+  },
+  "pedalboard": {
+    "edit": "Edit Pedalboard",
+    "add": "Add {name}",
+    "remove": "Remove Pedal",
+    "replace": "Replace Pedal",
+    "move": "Move Pedal",
+    "presets": "Presets",
+    "count": "{n} of {max} pedals",
+    "macros": "Macros",
+    "bus": "Bus {bus}",
+    "switchBus": "Move to the other bus",
+    "busNeedsSplitter": "Only pedals between a Splitter and a Mixer can move to Bus B.",
+    "empty": "Double-click a pedal in the browser, or drag it here.",
+    "treadle": "Treadle: drag up and down, or use the mouse wheel.",
+    "footswitch": "Footswitch (bypass)",
+    "view": "View",
+    "showAll": "Show All",
+    "addHint": "Double-click to add, or drag onto the board. Drop on a pedal to replace it.",
+    "browser": "Show or hide the Pedal Browser",
+    "macro": "Macro {n}",
+    "macroPedal": "Macro {n} pedal",
+    "macroControl": "Macro {n} control",
+    "macroValue": "Macro {n} value",
+    "none": "None",
+    "cc": "CC",
+    "ccHint": "MIDI controller number (0 = off). 11 is the expression pedal."
   }
 }

@@ -157,6 +157,7 @@ export class TrackStrip {
   }
 
   private dispatch(kind: number, d1: number, d2: number): void {
+    if (kind === EV.controlChange) for (const slot of this.effects) slot.effect.controlChange?.(d1, d2);
     const inst = this.instrument;
     if (!inst) return;
     switch (kind) {
@@ -188,6 +189,8 @@ export class TrackStrip {
     const r = this.bufR;
     let tail = 0;
     for (const slot of this.effects) if (!slot.bypass) tail = Math.max(tail, slot.effect.tailSeconds());
+    // Audio tracks: controllers still reach the effects (Pedalboard macros), even while silent.
+    if (!inst) for (let i = 0; i < count; i++) this.dispatch(this.blockEvents[i * FIELDS + 1]!, this.blockEvents[i * FIELDS + 2]!, this.blockEvents[i * FIELDS + 3]!);
     const sourceIdle = (!inst || (count === 0 && inst.isIdle())) && !hasAudio;
     if (sourceIdle) {
       // Keep rendering until the insert effects have rung out; strips that never sounded skip at once.

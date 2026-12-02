@@ -71,6 +71,8 @@ export function panToEngine(pan: number): number {
 }
 
 function isLive(doc: Project, track: Track): boolean {
+  // An expression pedal or controller can play the Pedalboard macros of the selected audio track.
+  if (track.type === 'audio') return track.id === doc.ui.selectedTrackId && track.patch.effects.some((e) => e.typeId === 'pedalboard');
   if (track.type !== 'instrument') return false;
   return track.id === doc.ui.selectedTrackId || track.armed;
 }

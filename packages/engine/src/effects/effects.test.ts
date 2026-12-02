@@ -259,3 +259,16 @@ describe('Pedalboard', () => {
     expect(db(level / 0.1)).toBeCloseTo(db(1 + 2), 0);
   });
 });
+
+describe('Pedalboard macros', () => {
+  it('drives a pedal control from a MIDI controller', async () => {
+    const { pedalboardState } = await import('./pedalboard');
+    // Clean Boost with its Boost knob at 0; macro 1 (expression, CC 11) mapped to slot 1 control 1.
+    const fx = make('pedalboard', { ...pedalboardState([['Clean Boost', [0]]]), m0slot: 1, m0knob: 0, m0value: 0 });
+    expect(db(peak(run(fx, sine(440, 0.2, 0.1)).l, SR / 10) / 0.1)).toBeCloseTo(0, 1);
+    fx.controlChange?.(11, 127);
+    expect(db(peak(run(fx, sine(440, 0.2, 0.1)).l, SR / 10) / 0.1)).toBeCloseTo(24, 0);
+    fx.controlChange?.(12, 0);
+    expect(db(peak(run(fx, sine(440, 0.2, 0.1)).l, SR / 10) / 0.1)).toBeCloseTo(24, 0);
+  });
+});

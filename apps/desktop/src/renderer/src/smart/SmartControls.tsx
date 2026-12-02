@@ -14,6 +14,7 @@ import { MASTER_ID, defForPatch, setSmart } from '../state/patches';
 import { MasterControls } from './MasterControls';
 import { EqView } from './EqView';
 import { AmpEditor } from './AmpEditor';
+import { PedalboardEditor } from './PedalboardEditor';
 import { endGesture, useProject } from '../state/project';
 import { MAX_EFFECT_SLOTS, setMasterSendParam, addEffect, applyPreset, pluginMenu, presetsFor, moveEffect, pluginName, removeEffect, setPluginParam, setSend, toggleBypass, usePluginEditor } from './plugins';
 import styles from './Smart.module.css';
@@ -233,6 +234,8 @@ export function PluginEditorWindow() {
       {proc.typeId === 'channel-eq' ? <EqCurve state={proc.state} /> : null}
       {(proc.typeId === 'amp-designer' || proc.typeId === 'bass-amp-designer') && typeof target === 'number' ? (
         <AmpEditor trackId={track.id} index={target} typeId={proc.typeId} state={proc.state} />
+      ) : proc.typeId === 'pedalboard' && typeof target === 'number' ? (
+        <PedalboardEditor trackId={track.id} index={target} state={proc.state} />
       ) : (
       <div className={styles.editor}>
         {specs.map((spec) => {

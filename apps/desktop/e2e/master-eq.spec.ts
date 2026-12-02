@@ -79,3 +79,43 @@ test('Amp Designer: added from Amps and Pedals, rig presets, gear menus and mic 
   await amp.locator('[data-amp-switch="fxOn"]').click();
   await expect.poll(async () => (await fx()).fxOn).toBe(1);
 });
+
+test('Pedalboard: browser, add, footswitch, router buses, reorder, delete and macros', async () => {
+  const { page } = ctx;
+  await page.getByTestId('add-plugin').click();
+  await page.click('[role="menu"] >> text=Amps and Pedals');
+  await page.click('[role="menu"] >> text=Pedalboard');
+  await page.getByTestId('smart-open-pedalboard').click();
+  const pb = page.getByTestId('pedalboard-editor');
+  await expect(pb).toBeVisible();
+  const fx = async () => (await docOf(page)).tracks[0]!.patch.effects[0]!.state;
+  // Browser filter and double-click to add.
+  await pb.getByTestId('pedalboard-view').selectOption('Dynamics');
+  await expect(pb.getByTestId('pedal-thumb-Blue Echo')).toHaveCount(0);
+  await pb.getByTestId('pedal-thumb-Squash Compressor').dblclick();
+  await pb.getByTestId('pedalboard-view').selectOption('all');
+  await pb.getByTestId('pedal-thumb-Blue Echo').dblclick();
+  await expect(pb.getByTestId('pedal-1')).toHaveAttribute('data-pedal', 'Blue Echo');
+  await expect.poll(async () => (await fx()).s1type).toBe(27);
+  // Footswitch bypasses.
+  await pb.getByTestId('pedal-1-footswitch').click();
+  await expect.poll(async () => (await fx()).s1on).toBe(0);
+  // A preset with a Splitter and Mixer shows the router; a pedal moves between buses.
+  await pb.getByTestId('pedalboard-preset').selectOption('Parallel Clean and Dirt');
+  await expect(pb.getByTestId('pedalboard-router')).toBeVisible();
+  await expect.poll(async () => (await fx()).s1bus).toBe(1);
+  await pb.getByTestId('pedalboard-bus-1').click();
+  await expect.poll(async () => (await fx()).s1bus).toBe(0);
+  // Reorder by drag: the Mixer onto the first pedal.
+  await pb.getByTestId('pedal-2').dragTo(pb.getByTestId('pedal-0'));
+  await expect(pb.getByTestId('pedal-0')).toHaveAttribute('data-pedal', 'Mixer');
+  // Delete removes the selected pedal.
+  await pb.getByTestId('pedal-0').click();
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await fx()).s2type).toBe(0);
+  // Macros: map macro 1 to the remaining distortion's first control.
+  await pb.getByTestId('pedalboard-macros-toggle').click();
+  await pb.getByTestId('macro-0-pedal').selectOption({ index: 1 });
+  await expect.poll(async () => (await fx()).m0slot).toBeGreaterThan(0);
+  await expect(pb.getByTestId('macro-0-cc')).toHaveValue('11');
+});

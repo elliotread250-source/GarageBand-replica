@@ -409,3 +409,235 @@
   font-size: var(--fs-label);
   max-width: 260px;
 }
+.pedalboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 12px;
+  min-width: 760px;
+  max-width: 1100px;
+}
+.pbCount {
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+  margin-left: auto;
+}
+.pbMain {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  min-height: 230px;
+}
+.pbBoardWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pbRouter {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  background: #101012;
+  border-radius: 6px;
+  padding: 4px;
+}
+.pbRouterOn .pbRouter,
+.pbBoardWrap:hover .pbRouter {
+  display: flex;
+}
+.pbBus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid #3a3a40;
+  min-height: 20px;
+}
+.pbBusName {
+  width: 44px;
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+}
+.pbBusCell {
+  width: 120px;
+  flex: none;
+}
+.pbBusPedal {
+  font-size: var(--fs-label);
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid #555;
+  background: #26262a;
+  color: var(--text-primary);
+  max-width: 116px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pbBusPedal:disabled {
+  opacity: 0.5;
+}
+.pbBoard {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, #6b4a2f 0 38px, #5e4128 38px 40px), #6b4a2f;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.pbEmpty {
+  margin: auto;
+  color: #f2efe6;
+  font-size: var(--fs-label);
+  text-shadow: 0 1px 1px #000;
+}
+.pedal {
+  flex: none;
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: grab;
+}
+.pedalSelected {
+  outline: 2px solid var(--accent);
+}
+.pedalBusB {
+  transform: translateY(6px);
+}
+.pedalName {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+}
+.pedalKnobs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.pedalKnob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 10px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+}
+.pedalSwitch {
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+}
+.treadle {
+  width: 70px;
+  height: 64px;
+  border-radius: 6px;
+  background: #111;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.treadleFill {
+  background: linear-gradient(#777, #444);
+}
+.footswitch {
+  margin-top: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #999;
+  background: radial-gradient(#ddd, #888);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: -12px;
+  background: #400;
+}
+.led[data-on='true'] {
+  background: #ff3b30;
+  box-shadow: 0 0 6px #ff3b30;
+}
+.pbBrowser {
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pbThumbs {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pbThumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  text-align: left;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  font-size: var(--fs-label);
+  cursor: grab;
+}
+.pbThumb:hover {
+  background: var(--bg-hover, #2a2a2e);
+}
+.pbSwatch {
+  width: 14px;
+  height: 18px;
+  border-radius: 3px;
+  flex: none;
+}
+.pbDisclosure {
+  align-self: flex-end;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+}
+.pbMacros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  background: #0d0d0d;
+  padding: 6px;
+  border-radius: 6px;
+}
+.pbMacro {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: var(--fs-label);
+  color: var(--text-secondary);
+}
+.pbMacro select {
+  max-width: 130px;
+}
+.pbMacro input[type='number'] {
+  width: 48px;
+}
