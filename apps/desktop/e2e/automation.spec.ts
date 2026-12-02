@@ -121,9 +121,10 @@ test('touch-write, fade-out and the global tracks: arrangement sections, tempo a
   await page.getByTestId('add-marker').click();
   let g = (await docOf(page)).globals;
   expect(g.arrangement.map((m) => [m.name, m.start / (4 * PPQ)])).toEqual([['Intro', 0], ['Verse', 8]]);
-  // Zoom out so both sections fit in any window, then drag Verse to the start.
+  // Zoom all the way out so both sections fit in any window (the Windows CI screen is small), then drag Verse
+  // to the start.
   await page.getByTestId('zoom').evaluate((el: HTMLInputElement) => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, '0.3');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, el.min);
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   const zoom = (await docOf(page)).ui.zoom;

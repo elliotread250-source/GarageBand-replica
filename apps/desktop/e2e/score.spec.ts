@@ -48,12 +48,12 @@ test('shows the region as notation and edits it', async () => {
   await expect.poll(async () => (await notesOf(page)).length).toBe(2);
   await expect(heads).toHaveCount(2);
 
-  // Clicking an empty space in bar 2 enters a quarter note there.
-  const last = (await heads.last().boundingBox())!;
-  await page.mouse.click(last.x + 160, last.y + last.height / 2);
+  // Clicking the empty first beat, on E's line, enters a quarter-note E there (the same bar, so any width works).
+  const e = (await heads.first().boundingBox())!;
+  await page.mouse.click(e.x + e.width / 2 - 3 * 13, e.y + e.height / 2);
   await expect.poll(async () => (await notesOf(page)).length).toBe(3);
-  const added = (await notesOf(page)).find((n) => n.tick >= 3840);
-  expect(added).toBeTruthy();
+  const added = (await notesOf(page)).find((n) => n.tick === 0);
+  expect(added?.pitch).toBe(64);
   await expect(heads).toHaveCount(3);
 
   // Undo takes the new note back out.
