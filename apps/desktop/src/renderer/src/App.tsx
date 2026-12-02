@@ -4,6 +4,7 @@ import { bootAudio } from './audio/boot';
 import { audio } from './audio/engine-client';
 import { useLiveNotes } from './audio/live-notes';
 import { useSoundLibrary } from './audio/soundfonts';
+import { useClips } from './audio/clips';
 import { edit, useProject } from './state/project';
 import { createEmptyMidiRegion, newId, setNotes } from '@gbr/model';
 import { useSelection } from './state/selection';
@@ -56,7 +57,7 @@ export function App() {
       setAppVersion(appInfo.version);
       // The automated UI tests read engine state through this handle. It does not exist in normal runs.
       if (appInfo.testMode) {
-        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary, addNotes: addTestNotes }, __gbrAutosave: autosave });
+        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary, useClips, addNotes: addTestNotes }, __gbrAutosave: autosave });
       }
     });
     void window.gbr.settings.get().then((s) => {

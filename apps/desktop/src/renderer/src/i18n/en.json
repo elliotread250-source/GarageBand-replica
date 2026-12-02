@@ -627,7 +627,8 @@
     "unmute": "Unmute Region"
   },
   "join": {
-    "audioLater": "Audio regions are joined once audio recording is available. Only MIDI regions were joined."
+    "title": "Join Regions",
+    "newFile": "A new audio file will be created."
   },
   "paste": {
     "wrongTrack": "The copied regions do not fit the selected track type."
@@ -659,7 +660,6 @@
     "audioPending": "Audio recording, amps and pedals arrive in later phases of the build. The track is created now so you can arrange around it."
   },
   "record": {
-    "audioLater": "Recording audio arrives in a later phase of the build. Select a software instrument track to record MIDI.",
     "noTrack": "Select or record-enable a software instrument track to record.",
     "nothingToCapture": "There is no recent performance to capture.",
     "take": "Take {n}",
@@ -845,5 +845,9 @@
     "empty": "Record or import audio on this track to edit it here.",
     "resetFlex": "Reset All Flex Edits",
     "processing": "Processing audio…"
+  },
+  "relink": {
+    "missing": "{count} audio file(s) used by this project are missing, starting with “{first}”.",
+    "locate": "Locate…"
   }
 }

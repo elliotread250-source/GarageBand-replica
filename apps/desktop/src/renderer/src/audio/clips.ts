@@ -75,3 +75,13 @@ export function clearClips(): void {
   loaded.clear();
   useClips.setState({ missing: {}, version: 0 });
 }
+
+/** Clears a file's missing mark so it can be loaded again (after relinking). */
+export function forgetMissing(fileId: string): void {
+  loaded.delete(fileId);
+  useClips.setState((s) => {
+    const missing = { ...s.missing };
+    delete missing[fileId];
+    return { missing };
+  });
+}

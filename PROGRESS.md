@@ -9,9 +9,9 @@
   and Share > Export Song to Disk (WAV, AIFF, MP3).
 - Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items, the
   four other non-empty templates and Drummer follow their phases.
-- Next three steps: (1) Phase 4: audio tracks with inputs, monitoring, feedback protection, gate and recording
-  to disk with latency compensation. (2) Waveform peaks, audio regions, import of WAV/AIFF/FLAC/MP3/M4A/OGG and
-  MIDI files. (3) Audio Editor, tuner, then time-stretch and pitch (follow tempo, transpose, flex, reverse).
+- Next three steps: (1) Phase 5: every effect of section 16.2 with editors and presets, the master track's
+  inserts, EQ view, plug-in delay compensation. (2) Amp Designer and Bass Amp Designer. (3) Pedalboard, then
+  the audio-track patch categories of section 16.4 (Voice, guitar and bass patches) in the Library.
 - Release v0.1.0 is blocked on one owner action. The Release workflow (run 46787026992, commit e15df72)
   passed every step on Windows, but GitHub refused the final "create release" call with
   "HTTP 403: Resource not accessible by integration", although the job token had `contents: write` and the
@@ -20,9 +20,11 @@
   save, then re-run that failed Release run (Actions > Release > Re-run failed jobs). It tags v0.1.0 on
   e15df72 and publishes the installer. Until then the 0.1.0 installer is the `installer` artifact of CI run
   46785626285 (commit 22e1636, kept until 2026-12-09); README > Install has a command for it.
-- Phase 4 in progress: audio regions play (engine, waveforms, missing-file hatching), project media folders,
-  import of audio and MIDI files are done; live input, recording, Audio Editor, tuner and time-stretch are next.
-  The branch version is 0.2.0-dev, which the release workflow skips.
+- Phase 4 done: audio regions, project media folders, audio and MIDI import, live input (record level, ALC,
+  gate, monitoring, feedback protection), audio recording with takes and latency compensation, latency
+  calibration, Audio Editor, Tuner, time-stretch and pitch (Follow Tempo, flex, audio quantize, Transpose,
+  Pitch Correction), audio join with bounce, missing-media relink. The branch version is 0.2.0-dev, which the
+  release workflow skips.
 - Model: Opus 5.5 since the Fable usage warning; stay on Opus 5.5.
 - The General MIDI SoundFont is not in git. Fetch it once with `node tools/fetch-soundfont.mjs` (pinned by
   SHA-256; CI caches it). Without it sampler patches fall back to their synth stand-ins.
@@ -36,7 +38,7 @@
 | 1 | Engine core, analog synth, metronome, Musical Typing, MIDI input | Done |
 | 2 | Document model and tracks area | Done (global tracks deferred to Phase 9 as the spec's phase list places them) |
 | 3 | MIDI recording, Piano Roll, Library, Smart Controls, sampler, first 80 patches, export (v0.1.0) | Done (v0.1.0) |
-| 4 | Audio tracks, recording, Audio Editor, tuner, time-stretch and pitch | Not started |
+| 4 | Audio tracks, recording, Audio Editor, tuner, time-stretch and pitch | Done |
 | 5 | Effects, Amp Designer, Bass Amp Designer, Pedalboard | Not started |
 | 6 | All instrument engines and the full patch library | Not started |
 | 7 | Drummer | Not started |
@@ -45,6 +47,41 @@
 | 10 | Score, Learn to Play, sharing | Not started |
 | 11 | Polish, acceptance checklist, v1.0.0 | Not started |
 | 12 | VST3 hosting (optional) | Skipped by decision |
+
+## What Phase 4 verified
+
+- Audio playback (engine tests): sample-exact playback from the region start at unity; 5 ms edge fades; left
+  trims reveal hidden material and loops restart from the trimmed start with region gain; reverse plays the
+  visible span backwards; starting mid-region after a locate; stereo clips; resampling of other rates at the
+  right pitch; seamless cycle wraps; a one-block fade-out after Stop; regions follow tempo changes; silence
+  until a clip loads. Model: segments per loop pass with offset, gain, reverse and mute.
+- Media (unit tests): media paths are confined to the project's media folders; untitled-project folders;
+  copying media on save; streamed 24-bit and 16-bit (dithered) WAV recording whose header is current every
+  two seconds, so a crash keeps what was recorded. AIFF and SMF reading and writing round-trip.
+- Live input (engine tests): monitoring through the track at the record level; metering without monitoring;
+  stereo pairs from the chosen channels; the noise gate; Automatic Level Control near -6 dBFS; feedback
+  protection fires on a building tone and not on vibrato singing or plucked notes; capture is tagged with the
+  playhead and only armed tracks, and only inside the cycle when Cycle is on; latency calibration measures a
+  loopback delay to within two samples.
+- Recording (model tests): one take becomes a region starting where recording started with the latency hidden
+  at the file's head; cycle passes become a take folder; takes switch, delete and unpack to new tracks;
+  recording over audio trims it non-destructively; placement maths for the latency offset.
+- DSP (engine tests): YIN pitch detection within one cent from 27.5 Hz to 2 kHz on pure and harmonic tones;
+  onset detection within 10 ms; WSOLA stretch at 1.5x and 0.75x keeps pitch, level and sharp transients and
+  is transparent at 1x; PSOLA transposition by +5 semitones keeps the vowel's formant (a plain speed-up moves
+  it) and works an octave down; Pitch Correction snaps to the semitone or, with Limit to Key, to the scale;
+  region variants for Follow Tempo, flex markers, audio Time Quantize and Transpose.
+- UI tests (Chromium's fake microphone and the real Web Audio stack): imported WAV and AIFF become orange
+  regions that play, names stay unique, saving copies the audio into the project and reopening plays it from
+  there; MIDI files import as instrument tracks with General MIDI patches, tempo and metre; the selected audio
+  track meters its input and is heard only with Monitoring on; Recording Settings change input, level, ALC and
+  gate (undoable); the feedback dialog turns monitoring off and back on; recording the microphone makes
+  "Audio#1.wav" (24-bit, non-silent) that plays back; cycle recording makes a take folder with the takes menu
+  and Unpack; Calibrate Latency reports and stores its result; the Audio Editor edits gain, reverse, Pitch
+  Correction and Limit to Key, and a marquee deletes a range keeping both sides aligned; the Tuner opens for
+  audio tracks; exported files prove Transpose, Follow Tempo and Pitch Correction; flex markers add and remove;
+  joining contiguous pieces merges them and joining different ones bounces to a new file after confirming; a
+  missing file is reported on open and relinked with Locate.
 
 ## What Phase 3 verified
 
@@ -143,14 +180,13 @@
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Everything after Phase 3. In the current build that means: audio recording and the Audio Editor, the tuner,
-import, the dedicated instrument engines (patches use the General MIDI SoundFont or the analog synth until
-Phase 6), effects other than echo and reverb (the plug-in slots list them disabled), Amp and Bass Amp Designer,
-Pedalboard, Drummer, loops and the Loop Browser content, automation and global tracks, Score, lessons, and
-the Share items other than Export Song to Disk. In the Export dialog AAC, FLAC and Ogg are disabled until
-Phase 10. Five template tiles (Amp Collection, Voice, Hip Hop, Electronic, Songwriter) stay disabled until
-their content exists; Empty Project and Keyboard Collection work. Track Colour, Change Icon,
-Freeze and the Groove column show "Not available yet".
+Everything after Phase 4. In the current build that means: the dedicated instrument engines (patches use the
+General MIDI SoundFont or the analog synth until Phase 6), effects other than echo and reverb (the plug-in slots
+list them disabled), Amp and Bass Amp Designer, Pedalboard and the audio-track patches in the Library (Phase 5),
+Drummer, loops and the Loop Browser content, automation and global tracks, Score, lessons, and the Share items
+other than Export Song to Disk. In the Export dialog AAC, FLAC and Ogg are disabled until Phase 10. Five template
+tiles (Amp Collection, Voice, Hip Hop, Electronic, Songwriter) stay disabled until their content exists. Track
+Colour, Change Icon, Freeze and the Groove column show "Not available yet".
 
 ## Needs checking on a real Windows 11 PC
 
@@ -177,6 +213,12 @@ no Windows desktop.
       pedal is captured.
 - [ ] Export: the Windows save dialog opens in the project's Bounces folder (or Music), the taskbar button shows
       progress, "Show in Explorer" selects the file, and the exported song sounds like playback on real speakers.
+- [ ] A real microphone and a multi-input audio interface: the Windows privacy prompt and the "blocked" sheet,
+      Input 1..N and pairs, record level and ALC on loud singing, the noise gate on a guitar.
+- [ ] Feedback protection with a microphone near speakers (it must trigger) and with headphones (it must not).
+- [ ] Calibrate Latency with a loopback cable, then a recorded take lining up with the click.
+- [ ] Long recordings (10 minutes and more) and disk-full behaviour on a nearly full drive.
+- [ ] The tuner with a guitar and a voice.
 - [ ] Dragging audio and MIDI files from Explorer onto the tracks area (the UI tests cannot create OS file
       drops; menu import is tested).
 - [ ] Loading the 148 MB General MIDI library on a typical laptop takes a few seconds at most and does not
@@ -190,13 +232,13 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [~] Chooser with 7 templates and Details (chooser, tiles, Details and Recent work; Empty Project and Keyboard Collection have content, the other five follow their phases)
 - [x] Save / open / save-as / revert / recent
 - [x] Autosave and crash recovery
-- [ ] Missing-media relink
+- [x] Missing-media relink
 - [~] Import WAV / AIFF / FLAC / MP3 / M4A / OGG / MIDI / movie (audio and MIDI files import from the menu, Ctrl+Shift+I and Explorer drops; movies arrive with Phase 9)
 - [~] Export WAV / AIFF / FLAC / MP3 / AAC / OGG with quality options, cycle-only, auto-normalize, tail handling (WAV, AIFF and MP3 with every quality option, cycle-only, Auto Normalize and tail handling work; FLAC, AAC and Ogg are Phase 10)
 - [ ] Ringtone, stems, MIDI, archive, PDF score
 
 ### Window
-- [~] Every control-bar button works and lights with the right colour (panes, transport, Record, cycle, metronome, count-in and master volume work; the Tuner arrives in Phase 4)
+- [x] Every control-bar button works and lights with the right colour
 - [x] LCD: 4 modes, editable tempo / key / time signature, tap tempo
 - [x] Library, Smart Controls, Editor, Loop Browser, Note Pad, Media Browser, Quick Help toggle by button, menu and shortcut
 - [~] All menus populated and functional (all populated; unfinished commands are disabled with "Not available yet")
@@ -205,21 +247,21 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [~] 4 track types + master + 4 global tracks (instrument and audio tracks work; drummer is Phase 7, master and global tracks Phase 9)
 - [~] Header buttons including optional ones (mute, solo, record enable, monitoring, lock work; groove column is Phase 9)
 - [x] 255-track limit
-- [~] Region move / copy / trim / loop / split / join / delete / rename / transpose (all work for MIDI regions; audio regions arrive in Phase 4)
-- [ ] Region colours blue / green / yellow / orange
+- [x] Region move / copy / trim / loop / split / join / delete / rename / transpose
+- [~] Region colours blue / green / yellow / orange (blue recorded audio, orange imported audio, green MIDI; yellow Drummer regions arrive in Phase 7)
 - [x] Snap, alignment guides, zoom
 
 ### Recording
-- [ ] Audio recording with count-in, metronome, monitoring, feedback protection, gate, level control
-- [ ] Latency-compensated
-- [ ] Multitrack
-- [ ] Audio takes
+- [x] Audio recording with count-in, metronome, monitoring, feedback protection, gate, level control
+- [x] Latency-compensated (measured or calibrated round trip; accuracy on real hardware is listed under Needs checking)
+- [~] Multitrack (every armed audio and instrument track records at once; tested with one fake input, real multi-input interfaces need checking)
+- [x] Audio takes
 - [x] MIDI recording, merge and takes, capture last performance
 - [x] Musical Typing exact key map
-- [ ] Tuner accurate to ±1 cent on test tones
+- [x] Tuner accurate to ±1 cent on test tones
 
 ### Editors
-- [ ] Audio Editor: pitch correction, limit to key, flex markers, quantize, transpose, reverse, follow tempo
+- [x] Audio Editor: pitch correction, limit to key, flex markers, quantize, transpose, reverse, follow tempo
 - [x] Piano Roll: all note edits, velocity colours, quantize / strength / swing, controller lanes
 - [ ] Score: clefs, insert / edit, print
 - [ ] Drummer Editor: presets, XY pad, kit pieces, sliders, follow, fills, swing, details

@@ -4,7 +4,21 @@ All notable changes to GarageBand Replica are recorded here. Versions follow sem
 
 ## Unreleased
 
-Nothing yet.
+### Added
+
+- Audio tracks: audio regions with waveforms, per-project Audio Files folders (untitled projects keep theirs
+  until the first save), missing-file hatching and Locate to relink.
+- Import of WAV, AIFF, FLAC, MP3, M4A and Ogg (copied into the project) and of Standard MIDI Files (tracks per
+  channel with General MIDI patches, tempo and time signature) from File > Import, Ctrl+Shift+I or Explorer.
+- Live input: Input 1..N or pairs, Record Level, Automatic Level Control, Noise Gate, Monitoring, Feedback
+  Protection with Monitoring Off / Monitoring On; a sheet when Windows blocks the microphone.
+- Audio recording streamed to disk at 24 or 16 bit, latency-compensated, with take folders on cycle passes
+  (Take N, Delete, Unpack Takes to New Tracks), multitrack and punch-in by cycle; disk-space guard.
+- Record > Calibrate Latency.
+- Audio Editor: waveform with marquee delete, split and preview, trimming; Gain, Reverse, Transpose, Time
+  Quantize, Follow Tempo & Pitch; Pitch Correction, Limit to Key and Flex (markers on transients).
+- Tuner window (±1 cent, A4 415-466 Hz, optional output mute).
+- Join for audio regions (contiguous pieces merge; anything else is bounced to a new file).
 
 ## 0.1.0 (2026-12-02)
 

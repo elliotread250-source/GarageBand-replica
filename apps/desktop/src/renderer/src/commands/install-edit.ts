@@ -242,7 +242,8 @@ export function installEditCommands(): void {
       run: () => {
         const d = doc();
         const midi = selected().filter((id) => findRegion(d, id)?.region.kind === 'midi');
-        if (midi.length < selected().length) toast(t('join.audioLater'), 'info');
+        const audioIds = selected().filter((id) => findRegion(d, id)?.region.kind === 'audio');
+        if (audioIds.length >= 2) void import('../audio/bounce').then((m) => m.joinAudioRegions(audioIds));
         if (midi.length < 2) return;
         const ids = edit(t('undo.join'), (draft) => joinMidiRegions(draft, midi));
         useSelection.getState().set(ids);

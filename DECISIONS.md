@@ -90,3 +90,33 @@ Every question therefore takes its default, applied with judgment as recorded he
   has none yet: it tests, builds, smoke-installs, then creates the `v<version>` tag on that commit together
   with the release. Bumping the version and pushing is therefore what cuts a release. Pushing a `v*` tag by
   hand still works for the owner.
+- Audio region timing. Audio regions keep the same tick-based start, length and offset as MIDI regions; the
+  engine maps every output sample to a file position from the region's origin (start minus offset) through
+  the tempo map, so seeking, cycling and count-in need no state and all region tools work for audio. Regions
+  without Follow Tempo play at the file's own speed; when the tempo changes their tick length is not refitted
+  yet (the region may end early or late until the tempo track work of Phase 9).
+- Project media. Recordings and imports live in the project's "Audio Files" folder; an untitled project gets a
+  private folder under the user-data folder (kept for crash recovery) whose files are copied into the project
+  folder on its first save. Imports are stored as WAV (WAV files bit for bit, others converted to 24-bit WAV),
+  so playback never depends on a codec. Peaks are computed in memory when a file loads (the Peaks folder stays
+  unused until long-project performance work in Phase 11).
+- Which tracks record. When any track is armed, armed tracks record (audio and MIDI together); otherwise the
+  selected track does. An audio track listens to its input while selected, armed or monitoring.
+- Recording placement. A take's region starts where recording started; the round trip (a stored calibration
+  for this input and output, else the latency Windows reports) is hidden at the head of the file, so the
+  performance lines up with the click. If the input starts a few milliseconds late, the gap is recorded as
+  silence so the take still starts on time.
+- Feedback protection uses a cheap detector on the audio thread (zero-crossing regularity plus a rising or
+  sustained level) rather than a spectral analysis: it fires on a building narrow-band tone within about half
+  a second and ignored vibrato singing and plucked notes in tests. Turning monitoring back on from the dialog
+  switches protection off for that track, as the person chose to accept the risk.
+- Time-stretch and pitch run offline into cached clip variants (WSOLA with attacks copied intact, TD-PSOLA
+  for Transpose and Pitch Correction so voices keep their formants), not in the real-time path. The variant
+  renders in a worker in well under real time; until it is ready the region keeps playing its previous
+  variant (or the file). Flex markers store a source moment and a content tick; audio Time Quantize adds
+  implicit markers at detected transients. Pitch Correction and Flex are per track, as in GarageBand.
+- Audio Join. Contiguous, unprocessed pieces of one file merge into one region; any other combination is
+  rendered (gain, fades, reverse, stretch and pitch included, effects not) into a new file after the
+  confirmation "A new audio file will be created."
+- Voice, guitar and bass patches for audio tracks need the effects, amps and pedals of Phase 5, so the Library
+  shows a note for audio tracks until then; recording and editing audio do not depend on them.
