@@ -27,6 +27,8 @@ export interface BackupInfo {
 export interface RecoveryRecord {
   json: string;
   savedPath: string | null;
+  /** Media folder of an untitled project (its recordings), if it had one. */
+  mediaRoot?: string | null;
   date: string;
 }
 
@@ -58,7 +60,8 @@ export interface GbrApi {
     read(manifestPath: string): Promise<string>;
     writeBackup(manifestPath: string, json: string): Promise<BackupInfo>;
     listBackups(manifestPath: string): Promise<BackupInfo[]>;
-    writeRecovery(json: string, savedPath: string | null): Promise<void>;
+    /** `mediaRoot` keeps an untitled project's recordings findable after a crash. */
+    writeRecovery(json: string, savedPath: string | null, mediaRoot?: string | null): Promise<void>;
     readRecovery(): Promise<RecoveryRecord | null>;
     clearRecovery(): Promise<void>;
     reveal(path: string): Promise<void>;
@@ -71,6 +74,28 @@ export interface GbrApi {
     /** Save dialog for an export. `format` is the file extension. Returns the chosen path or null. */
     chooseSavePath(suggestedName: string, format: ExportFormat, projectPath: string | null): Promise<string | null>;
     write(path: string, bytes: Uint8Array): Promise<void>;
+  };
+  /**
+   * Project media (recordings, imports, peaks). A media root is a saved project's folder,
+   * or a private folder for a project that has not been saved yet. Paths are "Folder/file".
+   */
+  media: {
+    createUntitledRoot(): Promise<string>;
+    read(root: string, rel: string): Promise<Uint8Array>;
+    write(root: string, rel: string, bytes: Uint8Array): Promise<void>;
+    list(root: string, folder: string): Promise<string[]>;
+    copy(fromRoot: string, toRoot: string, rels: string[]): Promise<void>;
+    freeSpace(root: string): Promise<number>;
+    /** Streaming WAV recording: start returns a handle; append takes interleaved samples. */
+    recordStart(root: string, rel: string, channels: number, sampleRate: number, bitDepth: 16 | 24): Promise<number>;
+    recordAppend(id: number, samples: Float32Array): Promise<void>;
+    recordFinish(id: number): Promise<{ frames: number }>;
+    /** Open dialog for audio or MIDI files to import (several at once). */
+    chooseImport(kind: 'audio' | 'midi'): Promise<string[]>;
+    /** Reads a file chosen for import (audio or MIDI extensions only). */
+    readExternal(path: string): Promise<Uint8Array>;
+    /** The disk path of a file dropped from Explorer (no IPC; empty if unknown). */
+    pathForFile(file: File): string;
   };
   patches: {
     /** User patches saved with Library > Save, as JSON strings. */
@@ -105,6 +130,10 @@ export interface GbrApi {
 }
 
 /** Absolute path ending in .gbrp (Windows or POSIX). Re-checked in the main process. */
+/** File types File > Import accepts. */
+export const IMPORT_EXTENSIONS = /\.(wav|wave|aif|aiff|aifc|flac|mp3|m4a|aac|ogg|oga|opus|mid|midi|smf)$/i;
+const mediaRoot = z.string().min(3).max(4000);
+const mediaRel = z.string().min(3).max(260).regex(/^(Audio Files|Peaks|Freeze|Movie)\/[^\\/:*?"<>|]+$/);
 const projectPath = z
   .string()
   .min(6)
@@ -136,7 +165,7 @@ export const ipcArgSchemas = {
   'project.read': z.tuple([projectPath]),
   'project.writeBackup': z.tuple([projectPath, z.string().max(200_000_000)]),
   'project.listBackups': z.tuple([projectPath]),
-  'project.writeRecovery': z.tuple([z.string().max(200_000_000), projectPath.nullable()]),
+  'project.writeRecovery': z.tuple([z.string().max(200_000_000), projectPath.nullable(), mediaRoot.nullable().optional()]),
   'project.readRecovery': z.tuple([]),
   'project.clearRecovery': z.tuple([]),
   'project.reveal': z.tuple([z.string().min(1).max(4000)]),
@@ -145,6 +174,17 @@ export const ipcArgSchemas = {
   'exports.chooseSavePath': z.tuple([z.string().max(300), z.enum(EXPORT_FORMATS), projectPath.nullable()]),
   'exports.write': z.tuple([z.string().min(4).max(4000).refine((p) => /\.(wav|aiff|aif|mp3)$/i.test(p), 'unsupported export type'), z.instanceof(Uint8Array)]),
   'window.setProgress': z.tuple([z.number().min(-1).max(1)]),
+  'media.createUntitledRoot': z.tuple([]),
+  'media.read': z.tuple([mediaRoot, mediaRel]),
+  'media.write': z.tuple([mediaRoot, mediaRel, z.instanceof(Uint8Array)]),
+  'media.list': z.tuple([mediaRoot, z.enum(['Audio Files', 'Peaks', 'Freeze', 'Movie'])]),
+  'media.copy': z.tuple([mediaRoot, mediaRoot, z.array(mediaRel).max(100_000)]),
+  'media.freeSpace': z.tuple([mediaRoot]),
+  'media.recordStart': z.tuple([mediaRoot, mediaRel, z.number().int().min(1).max(2), z.number().int().min(8000).max(192000), z.union([z.literal(16), z.literal(24)])]),
+  'media.recordAppend': z.tuple([z.number().int().min(1), z.instanceof(Float32Array)]),
+  'media.recordFinish': z.tuple([z.number().int().min(1)]),
+  'media.chooseImport': z.tuple([z.enum(['audio', 'midi'])]),
+  'media.readExternal': z.tuple([z.string().min(4).max(4000).refine((p) => IMPORT_EXTENSIONS.test(p), 'unsupported import type')]),
   'patches.listUser': z.tuple([]),
   'patches.saveUser': z.tuple([patchFile, z.string().max(1_000_000)]),
   'patches.deleteUser': z.tuple([patchFile]),

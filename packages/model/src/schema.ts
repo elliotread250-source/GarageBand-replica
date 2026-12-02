@@ -95,6 +95,9 @@ export const audioRegionSchema = z.object({
   imported: z.boolean(),
   /** Tempo of the source material, for follow-tempo stretching. */
   sourceTempo: z.number().positive(),
+  /** Cycle-recording takes (take folder). `fileId` always mirrors the active take. */
+  takes: z.array(z.object({ fileId: z.string().max(200) })).optional(),
+  activeTake: z.number().int().min(0).optional(),
 });
 
 export const drummerRegionSchema = z.object({

@@ -1,7 +1,7 @@
-import { EV, EVENT_FIELDS } from '@gbr/shared';
+import { type AudioSegment, EV, EVENT_FIELDS } from '@gbr/shared';
 import { quantizeTick } from './quantize';
 import { playedNotes, visibleLength } from './regions';
-import type { MidiRegion, Project, Track } from './schema';
+import type { AudioRegion, MidiRegion, Project, Track } from './schema';
 
 interface RawEvent {
   tick: number;
@@ -71,4 +71,25 @@ export function trackEvents(project: Project, track: Track, isDrumKit = false): 
     packed[o + 3] = e.d2;
   });
   return packed;
+}
+
+/**
+ * One track's audio regions as timeline segments for the engine: one per loop pass,
+ * muted regions skipped. `clipFor` picks the clip to play (the region's file, or a
+ * stretched or pitched rendering of it); by default the file itself.
+ */
+export function audioSegments(track: Track, clipFor: (r: AudioRegion) => string = (r) => r.fileId): AudioSegment[] {
+  const out: AudioSegment[] = [];
+  for (const r of track.regions) {
+    if (r.mute || r.kind !== 'audio') continue;
+    const visible = visibleLength(r);
+    const gain = 10 ** (r.gainDb / 20);
+    const clip = clipFor(r);
+    for (let pass = 0; pass * r.length < visible; pass++) {
+      const start = r.start + pass * r.length;
+      const end = Math.min(start + r.length, r.start + visible);
+      out.push({ clip, start, end, origin: start - r.offset, gain, reverse: r.reverse, fadeIn: true, fadeOut: true });
+    }
+  }
+  return out.sort((a, b) => a.start - b.start);
 }

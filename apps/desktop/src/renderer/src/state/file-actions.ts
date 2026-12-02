@@ -5,6 +5,8 @@ import { liveAllNotesOff } from '../audio/live-notes';
 import { t } from '../i18n';
 import { ask } from './dialogs';
 import { edit, history, isEdited, loadDocument, useProject } from './project';
+import { clearClips } from '../audio/clips';
+import { carryMediaTo, resetUntitledRoot, untitledMediaRoot } from '../audio/media';
 import { useSelection } from './selection';
 import { useTransport } from './transport';
 import { type TemplateId, useUi } from './ui';
@@ -35,8 +37,10 @@ async function rememberRecent(path: string, doc: Project): Promise<void> {
 }
 
 /** Applies a freshly loaded or created document to the whole app. */
-function adopt(doc: Project, path: string | null, edited = false): void {
+function adopt(doc: Project, path: string | null, edited = false, untitledMedia: string | null = null): void {
   liveAllNotesOff();
+  clearClips();
+  resetUntitledRoot(path ? null : untitledMedia);
   useSelection.getState().clear();
   loadDocument(doc, path, edited);
   const tr = useTransport.getState();
@@ -111,6 +115,8 @@ async function writeTo(path: string): Promise<boolean> {
     const doc = snapshot();
     // Changes made while the write is in flight stay "edited".
     const savedRevision = useProject.getState().revision;
+    // A project saved somewhere new takes its recordings and imports along.
+    await carryMediaTo(path, doc);
     await window.gbr.project.write(path, serializeProject(doc));
     useProject.setState({ savedRevision, path });
     await window.gbr.project.clearRecovery();
@@ -185,6 +191,8 @@ export async function closeProject(): Promise<void> {
   if (!(await confirmDiscard())) return;
   liveAllNotesOff();
   await window.gbr.project.clearRecovery();
+  clearClips();
+  resetUntitledRoot();
   loadDocument(createProject({ appVersion }), null);
   useUi.setState({ hasProject: false, view: 'chooser' });
 }
@@ -205,7 +213,7 @@ export async function autosave(): Promise<void> {
   lastAutosavedRevision = state.revision;
   const json = serializeProject(snapshot());
   try {
-    await window.gbr.project.writeRecovery(json, state.path);
+    await window.gbr.project.writeRecovery(json, state.path, untitledMediaRoot());
     if (state.path) await window.gbr.project.writeBackup(state.path, json);
   } catch (err) {
     void window.gbr.app.log('warn', `Autosave failed: ${String(err)}`);
@@ -236,7 +244,7 @@ export async function offerRecovery(): Promise<boolean> {
     await window.gbr.project.clearRecovery();
     return false;
   }
-  adopt(doc, record.savedPath, true);
+  adopt(doc, record.savedPath, true, record.mediaRoot ?? null);
   toast(t('file.recovered'));
   return true;
 }

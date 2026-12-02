@@ -194,6 +194,15 @@ export function installEditCommands(): void {
     'file.open': { run: () => void open() },
     'file.close': { run: () => void closeProject(), enabled: () => useUi.getState().hasProject },
     'file.save': { run: () => void save(), enabled: () => useUi.getState().hasProject },
+    'file.importAudio': { run: () => void import('../audio/import').then((m) => m.chooseAndImportAudio()), enabled: inStudio },
+    'file.importMidi': {
+      run: () =>
+        void import('../audio/import-midi').then(async (m) => {
+          const paths = await window.gbr.media.chooseImport('midi');
+          if (paths.length) await m.importMidiFiles(paths);
+        }),
+      enabled: inStudio,
+    },
     'file.saveAs': { run: () => void saveAs(), enabled: () => useUi.getState().hasProject },
     'file.revert': { run: () => void revertToSaved(), enabled: () => Boolean(useProject.getState().path) && useProject.getState().revision !== useProject.getState().savedRevision },
     'file.clearRecent': { run: () => void clearRecent(), enabled: () => (useUi.getState().settings?.recentProjects.length ?? 0) > 0 },

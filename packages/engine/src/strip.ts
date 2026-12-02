@@ -1,4 +1,5 @@
 import { BLOCK_SIZE, EV } from '@gbr/shared';
+import type { AudioPlayer } from './audio-player';
 import type { Effect, Instrument, ProcessContext } from './types';
 
 export { EV };
@@ -16,6 +17,8 @@ export interface EffectSlot {
  */
 export class TrackStrip {
   instrument: Instrument | null = null;
+  /** Audio regions (audio tracks), or null. Mixed in before the insert effects. */
+  audio: AudioPlayer | null = null;
   effects: EffectSlot[] = [];
   /** Sorted scheduled events: [tick, kind, d1, d2] per event. */
   events: Int32Array = new Int32Array(0);
@@ -162,17 +165,17 @@ export class TrackStrip {
   render(frames: number, ctx: ProcessContext): boolean {
     const inst = this.instrument;
     const count = this.blockEventCount;
+    const audio = this.audio;
+    const hasAudio = audio !== null && audio.wrote;
     const l = this.bufL;
     const r = this.bufR;
-    if (!inst) {
-      this.blockEventCount = 0;
-      this.active = false;
-      return false;
-    }
     let tail = 0;
     for (const slot of this.effects) if (!slot.bypass) tail = Math.max(tail, slot.effect.tailSeconds());
-    if (count === 0 && inst.isIdle()) {
-      if (this.silentSamples > tail * ctx.sampleRate + 2048) {
+    const sourceIdle = (!inst || (count === 0 && inst.isIdle())) && !hasAudio;
+    if (sourceIdle) {
+      // Keep rendering until the insert effects have rung out; strips that never sounded skip at once.
+      if (this.silentSamples > tail * ctx.sampleRate + 2048 || (!inst && !this.active)) {
+        this.blockEventCount = 0;
         this.active = false;
         return false;
       }
@@ -181,19 +184,32 @@ export class TrackStrip {
       this.silentSamples = 0;
     }
 
-    const e = this.blockEvents;
-    let pos = 0;
-    for (let i = 0; i < count; i++) {
-      const o = i * FIELDS;
-      const at = e[o]!;
-      if (at > pos) {
-        inst.process(l, r, pos, at - pos, ctx);
-        pos = at;
+    if (inst) {
+      const e = this.blockEvents;
+      let pos = 0;
+      for (let i = 0; i < count; i++) {
+        const o = i * FIELDS;
+        const at = e[o]!;
+        if (at > pos) {
+          inst.process(l, r, pos, at - pos, ctx);
+          pos = at;
+        }
+        this.dispatch(e[o + 1]!, e[o + 2]!, e[o + 3]!);
       }
-      this.dispatch(e[o + 1]!, e[o + 2]!, e[o + 3]!);
+      if (pos < frames) inst.process(l, r, pos, frames - pos, ctx);
+    } else {
+      l.fill(0, 0, frames);
+      r.fill(0, 0, frames);
     }
-    if (pos < frames) inst.process(l, r, pos, frames - pos, ctx);
     this.blockEventCount = 0;
+    if (hasAudio) {
+      const aL = audio.srcL;
+      const aR = audio.srcR;
+      for (let i = 0; i < frames; i++) {
+        l[i] = l[i]! + aL[i]!;
+        r[i] = r[i]! + aR[i]!;
+      }
+    }
 
     for (const slot of this.effects) if (!slot.bypass) slot.effect.process(l, r, frames, ctx);
     this.active = true;

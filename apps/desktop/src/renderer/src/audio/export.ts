@@ -1,5 +1,5 @@
 import type { EngineMessage } from '@gbr/engine';
-import { type Project, projectContentEnd, regionEnd, trackEvents } from '@gbr/model';
+import { type Project, audioSegments, projectContentEnd, regionEnd, trackEvents } from '@gbr/model';
 import { dbToGain } from '@gbr/shared';
 import type { ExportFormat } from '@gbr/shared';
 import { create } from 'zustand';
@@ -12,6 +12,7 @@ import { panToEngine, playableInstrument } from './engine-sync';
 import type { ExportReply, ExportRequest } from './export.worker';
 import ExportWorker from './export.worker?worker';
 import { generalMidiData, loadGeneralMidi, useSoundLibrary } from './soundfonts';
+import { allClips, ensureClip } from './clips';
 
 export type Mp3Quality = 'low' | 'medium' | 'high' | 'highest';
 export const MP3_KBPS: Record<Mp3Quality, number> = { low: 64, medium: 128, high: 192, highest: 256 };
@@ -67,6 +68,8 @@ export function exportRange(doc: Project, rangeOnly: boolean, selected: readonly
 /** Everything the offline engine needs to play the document, as the live engine hears it (minus monitoring). */
 export function engineMessages(doc: Project): EngineMessage[] {
   const messages: EngineMessage[] = [
+    // Audio files, shared with the worker rather than copied.
+    ...allClips().map((clip): EngineMessage => ({ type: 'loadClip', clip })),
     { type: 'setTempoMap', points: doc.tempo.map((p) => ({ tick: p.tick, bpm: p.bpm, ramp: p.ramp })) },
     { type: 'setTimeSignature', numerator: doc.timeSignature.numerator, denominator: doc.timeSignature.denominator },
     { type: 'setMasterSends', echo: doc.master.echo.state, reverb: doc.master.reverb.state },
@@ -80,6 +83,7 @@ export function engineMessages(doc: Project): EngineMessage[] {
         effects: track.patch.effects,
         liveInput: false,
         events: trackEvents(doc, track),
+        audio: audioSegments(track),
         gain: dbToGain(track.volumeDb),
         pan: panToEngine(track.pan),
         mute: track.mute,
@@ -118,6 +122,8 @@ export async function exportSong(options: ExportOptions): Promise<void> {
   try {
     // Sampler tracks need the General MIDI library; without it they render with their synth stand-in.
     if (doc.tracks.some((tr) => tr.patch.instrument?.typeId === 'sampler') && useSoundLibrary.getState().gm !== 'missing') await loadGeneralMidi();
+    // Every audio file the song plays must be in memory.
+    await Promise.all(doc.tracks.flatMap((tr) => tr.regions.flatMap((r) => (r.kind === 'audio' ? [ensureClip(r.fileId)] : []))));
     if (Atomics.load(cancel, 0)) return;
     const info = useUi.getState().settings?.myInfo;
     const request: ExportRequest = {

@@ -1,7 +1,7 @@
 {
   "name": "garageband-replica",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0-dev",
   "description": "Unofficial GarageBand-style music studio for Windows 11",
   "license": "MIT",
   "packageManager": "pnpm@10.28.0",

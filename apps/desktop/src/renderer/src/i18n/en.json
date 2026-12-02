@@ -579,7 +579,9 @@
     "bypassPlugin": "Plug-in On/Off",
     "movePlugin": "Move Plug-in",
     "pluginParameter": "{name}",
-    "send": "Send Level"
+    "send": "Send Level",
+    "importAudio": "Import Audio",
+    "importMidi": "Import MIDI"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -766,5 +768,13 @@
     "done": "Exported {file}",
     "reveal": "Show in Explorer",
     "failed": "The song could not be exported."
+  },
+  "import": {
+    "failed": "Could not import “{file}”: {detail}",
+    "noMidiTracks": "The MIDI file holds no notes.",
+    "tempoTitle": "Import Tempo",
+    "tempoMessage": "Import the tempo and time signature from the MIDI file?",
+    "tempoYes": "Import Tempo",
+    "tempoNo": "Keep Project Tempo"
   }
 }

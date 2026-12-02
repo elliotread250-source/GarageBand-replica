@@ -242,3 +242,62 @@ export function encodeAiff(channels: readonly Float32Array[], sampleRate: number
   }
   return out;
 }
+
+/** Reads an 80-bit IEEE extended float (AIFF sample rate field). */
+function readExtended(view: DataView, offset: number): number {
+  const exponent = view.getUint16(offset, false) & 0x7fff;
+  const hi = view.getUint32(offset + 2, false);
+  const lo = view.getUint32(offset + 6, false);
+  if (exponent === 0 && hi === 0 && lo === 0) return 0;
+  return (hi * 2 ** 32 + lo) * 2 ** (exponent - 16383 - 63);
+}
+
+/** AIFF and uncompressed AIFF-C ("NONE"/"sowt"/"fl32") reader. */
+export function decodeAiff(bytes: Uint8Array): WavData {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tag = (o: number) => String.fromCharCode(view.getUint8(o), view.getUint8(o + 1), view.getUint8(o + 2), view.getUint8(o + 3));
+  if (bytes.byteLength < 12 || tag(0) !== 'FORM' || (tag(8) !== 'AIFF' && tag(8) !== 'AIFC')) throw new Error('Not an AIFF file');
+  let numChannels = 0;
+  let frames = 0;
+  let bitDepth = 16;
+  let sampleRate = 44100;
+  let compression = 'NONE';
+  let dataOffset = -1;
+  for (let o = 12; o + 8 <= bytes.byteLength; ) {
+    const id = tag(o);
+    const size = view.getUint32(o + 4, false);
+    if (id === 'COMM') {
+      numChannels = view.getUint16(o + 8, false);
+      frames = view.getUint32(o + 10, false);
+      bitDepth = view.getUint16(o + 14, false);
+      sampleRate = readExtended(view, o + 16);
+      if (tag(8) === 'AIFC' && size >= 22) compression = tag(o + 26);
+    } else if (id === 'SSND') {
+      dataOffset = o + 16 + view.getUint32(o + 8, false);
+    }
+    o += 8 + size + (size & 1);
+  }
+  if (numChannels < 1 || dataOffset < 0) throw new Error('AIFF file has no audio data');
+  const little = compression === 'sowt';
+  const float = compression === 'fl32' || compression === 'FL32';
+  if (!['NONE', 'none', 'sowt', 'fl32', 'FL32', 'twos'].includes(compression)) throw new Error(`Unsupported AIFF-C compression ${compression}`);
+  const bytesPerSample = float ? 4 : Math.ceil(bitDepth / 8);
+  frames = Math.min(frames, Math.floor((bytes.byteLength - dataOffset) / (bytesPerSample * numChannels)));
+  const channels = Array.from({ length: numChannels }, () => new Float32Array(frames));
+  let o = dataOffset;
+  for (let i = 0; i < frames; i++) {
+    for (let c = 0; c < numChannels; c++) {
+      let x: number;
+      if (float) x = view.getFloat32(o, little);
+      else if (bytesPerSample === 1) x = view.getInt8(o) / 128;
+      else if (bytesPerSample === 2) x = view.getInt16(o, little) / 32768;
+      else if (bytesPerSample === 3) {
+        const b0 = view.getUint8(o), b1 = view.getUint8(o + 1), b2 = view.getUint8(o + 2);
+        x = (little ? (b0 | (b1 << 8) | (b2 << 16)) << 8 : ((b0 << 24) | (b1 << 16) | (b2 << 8))) / 2147483648;
+      } else x = view.getInt32(o, little) / 2147483648;
+      channels[c]![i] = x;
+      o += bytesPerSample;
+    }
+  }
+  return { sampleRate: Math.round(sampleRate), channels, bitDepth: float ? 32 : bitDepth };
+}

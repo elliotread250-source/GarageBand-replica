@@ -98,3 +98,19 @@ describe('file writers', () => {
     expect(v.getInt16(ssnd + 2, false)).toBe(-16383);
   });
 });
+
+describe('AIFF reading', () => {
+  it('decodes what encodeAiff writes, at 16 and 24 bit', async () => {
+    const { decodeAiff } = await import('./wav');
+    const left = new Float32Array(1000).map((_, i) => 0.5 * Math.sin(i / 7));
+    const right = new Float32Array(1000).fill(-0.25);
+    for (const bitDepth of [16, 24] as const) {
+      const back = decodeAiff(encodeAiff([left, right], 48000, { bitDepth, metadata: { title: 'x' } }));
+      expect(back.sampleRate).toBe(48000);
+      expect(back.channels).toHaveLength(2);
+      expect(back.channels[0]![123]).toBeCloseTo(left[123]!, bitDepth === 16 ? 4 : 6);
+      expect(back.channels[1]![999]).toBeCloseTo(-0.25, 4);
+    }
+    expect(() => decodeAiff(new Uint8Array(20))).toThrow();
+  });
+});

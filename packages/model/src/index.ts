@@ -9,3 +9,4 @@ export * from './history';
 export * from './serialize';
 export * from './clone';
 export * from './recording';
+export * from './smf';

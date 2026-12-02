@@ -1,3 +1,5 @@
+import { useClips } from '../audio/clips';
+import { importFiles } from '../audio/import';
 import {
   type Project, type Region, createEmptyMidiRegion, findRegion, moveRegions, regionEnd, resizeRegion, setLoopEnd, visibleLength,
 } from '@gbr/model';
@@ -100,6 +102,10 @@ export function Lanes() {
   const contentWidth = Math.max(viewWidth + 1, contentEndTick(shown) * pxPerTick(shown.ui.zoom));
   const contentHeight = Math.max(viewHeight, shown.tracks.length * h + 120);
 
+  // Waveforms appear as their audio files load.
+  const clipsVersion = useClips((s) => s.version);
+  const missingClips = useClips((s) => s.missing);
+
   // Viewport size.
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -126,7 +132,7 @@ export function Lanes() {
     const v: LaneView = { doc: shown, width: viewWidth, height: viewHeight, scrollX, scrollY, selected: new Set(preview?.selected ?? selection), colors: colors.current };
     drawGrid(ctx, v);
     drawLanes(ctx, v);
-  }, [shown, selection, preview, scrollX, scrollY, viewWidth, viewHeight]);
+  }, [shown, selection, preview, scrollX, scrollY, viewWidth, viewHeight, clipsVersion, missingClips]);
 
   // Overlay: playhead, rubber band, alignment guide. Redrawn every frame while anything moves.
   useEffect(() => {
@@ -398,6 +404,24 @@ export function Lanes() {
       ref={scroller}
       className={styles.scroller}
       onScroll={onScroll}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes('Files')) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+        }
+      }}
+      onDrop={(e) => {
+        const files = [...e.dataTransfer.files];
+        if (files.length === 0) return;
+        e.preventDefault();
+        const paths = files.map((f) => window.gbr.media.pathForFile(f)).filter(Boolean);
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const d = useProject.getState().doc;
+        const v = useView.getState();
+        const tick = snapTick(d, Math.max(0, (e.clientX - rect.left + v.scrollX) / pxPerTick(d.ui.zoom)));
+        const track = d.tracks[Math.floor((e.clientY - rect.top + v.scrollY) / trackHeight(d))];
+        void importFiles(paths, { trackId: track?.id, tick });
+      }}
       data-testid="lanes"
       data-qh="tracksArea"
     >

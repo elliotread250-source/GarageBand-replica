@@ -91,6 +91,8 @@ export interface RecoveryRecord {
   json: string;
   /** Where the project was saved, or null for an untitled project. */
   savedPath: string | null;
+  /** Media folder of an untitled project. */
+  mediaRoot?: string | null;
   date: string;
 }
 
@@ -101,8 +103,8 @@ export class RecoveryStore {
     this.file = join(dir, 'Recovery', 'session.json');
   }
 
-  async write(json: string, savedPath: string | null): Promise<void> {
-    const record: RecoveryRecord = { json, savedPath, date: new Date().toISOString() };
+  async write(json: string, savedPath: string | null, mediaRoot: string | null = null): Promise<void> {
+    const record: RecoveryRecord = { json, savedPath, mediaRoot, date: new Date().toISOString() };
     await writeFileAtomic(this.file, JSON.stringify(record));
   }
 

@@ -1,7 +1,7 @@
 import { clone } from './clone';
 import { DEFAULT_TEMPO, type KeySignature, PPQ, type TimeSignature, ticksPerBar } from '@gbr/shared';
 import { newId } from './ids';
-import { type MidiRegion, type Patch, type Project, SCHEMA_VERSION, type Track, type TrackType } from './schema';
+import { type AudioRegion, type MidiRegion, type Patch, type Project, SCHEMA_VERSION, type Track, type TrackType } from './schema';
 
 export const EMPTY_PATCH: Patch = { patchId: '', name: '', category: '', instrument: null, effects: [], smart: {} };
 
@@ -108,6 +108,27 @@ export function createMidiRegion(start: number, length: number, name = ''): Midi
     transpose: 0,
     velocityOffset: 0,
     quantize: { grid: 'off', strength: 100 },
+  };
+}
+
+/** An audio region playing `fileId` from its first sample. Imported files are orange until they follow tempo. */
+export function createAudioRegion(start: number, length: number, fileId: string, options: { name?: string; imported?: boolean; sourceTempo?: number } = {}): AudioRegion {
+  return {
+    id: newId('r'),
+    kind: 'audio',
+    name: options.name ?? fileId.replace(/\.[^.]+$/, ''),
+    start: Math.max(0, Math.round(start)),
+    length: Math.max(1, Math.round(length)),
+    offset: 0,
+    loopLength: 0,
+    mute: false,
+    fileId,
+    gainDb: 0,
+    transpose: 0,
+    followTempo: false,
+    reverse: false,
+    imported: options.imported ?? false,
+    sourceTempo: options.sourceTempo ?? 120,
   };
 }
 

@@ -275,3 +275,16 @@ export function findPatch(id: string): PatchDef | undefined {
 
 /** Patch used by File > New templates and new software instrument tracks. */
 export const DEFAULT_INSTRUMENT_PATCH_ID = 'electric-piano/classic-electric-piano';
+
+/** The General MIDI patch for a program number (0-127), or the nearest GM drum kit for channel 10. */
+export function generalMidiPatch(program: number, drums = false): PatchDef {
+  const programs = GENERAL_MIDI.length - GM_KITS.length;
+  if (drums) {
+    let kit = 0;
+    GM_KITS.forEach(([p], i) => {
+      if (p <= program) kit = i;
+    });
+    return GENERAL_MIDI[programs + kit]!;
+  }
+  return GENERAL_MIDI[Math.max(0, Math.min(127, program))]!;
+}

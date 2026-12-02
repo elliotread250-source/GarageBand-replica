@@ -1,6 +1,9 @@
 import { ticksPerBar, ticksPerBeat } from '@gbr/shared';
 import { type Project, type Region, playedNotes, visibleLength } from '@gbr/model';
 import { type Colors, REGION_TITLE, autoGridTicks, pxPerTick, trackHeight } from './geometry';
+import type { TempoMap } from '@gbr/engine';
+import { clipData, useClips } from '../audio/clips';
+import { docTempoMap, drawWaveform } from './waveform';
 
 export interface LaneView {
   doc: Project;
@@ -65,6 +68,7 @@ export function drawLanes(ctx: CanvasRenderingContext2D, v: LaneView): void {
   const h = trackHeight(doc);
   ctx.font = '600 10px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
   ctx.textBaseline = 'middle';
+  const tempo = docTempoMap(doc);
   doc.tracks.forEach((track, index) => {
     const y = index * h - scrollY;
     if (y > v.height || y + h < 0) return;
@@ -78,12 +82,12 @@ export function drawLanes(ctx: CanvasRenderingContext2D, v: LaneView): void {
       const x = r.start * ppt - scrollX;
       const w = visibleLength(r) * ppt;
       if (x > width || x + w < 0) continue;
-      drawRegion(ctx, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors);
+      drawRegion(ctx, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors, tempo, width);
     }
   });
 }
 
-function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors): void {
+function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors, tempo: TempoMap, viewWidth: number): void {
   const [body, header] = regionColors(r, c);
   const ppt = w / visibleLength(r);
   ctx.save();
@@ -103,7 +107,7 @@ function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: numb
     ctx.fillRect(x, y, w, titleH);
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
     let textX = x + 5;
-    if (r.kind === 'midi' && r.takes && w > 26) {
+    if ((r.kind === 'midi' || r.kind === 'audio') && r.takes && w > 26) {
       // Take badge: the active take number; click it for the Takes menu.
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
       roundRect(ctx, x + 2, y + 2, 15, titleH - 4, 3);
@@ -150,6 +154,23 @@ function drawRegion(ctx: CanvasRenderingContext2D, r: Region, x: number, y: numb
       const pitch = note.pitch + r.transpose;
       const ny = (top + bottom) / 2 - (pitch - mid) * ((bottom - top - rowH) / span) - rowH / 2;
       ctx.fillRect(nx, ny, nw, rowH);
+    }
+  }
+  if (r.kind === 'audio' && bottom - top > 4) {
+    const clip = clipData(r.fileId);
+    if (clip) {
+      drawWaveform(ctx, r, clip, tempo, x, w, top, bottom, Math.max(0, x), Math.min(viewWidth, x + w), 'rgba(8,28,56,0.78)');
+    } else if (useClips.getState().missing[r.fileId] !== undefined) {
+      // Missing media: hatched, with a label.
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      for (let hx = x - (bottom - top); hx < x + w; hx += 8) {
+        ctx.beginPath();
+        ctx.moveTo(hx, bottom);
+        ctx.lineTo(hx + (bottom - top), top);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      if (w > 60) ctx.fillText('File missing', x + 5, (top + bottom) / 2, w - 10);
     }
   }
   ctx.restore();

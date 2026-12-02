@@ -35,6 +35,9 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             if [ "$GITHUB_REF_NAME" != "$tag" ]; then echo "Tag $GITHUB_REF_NAME does not match app version $version"; exit 1; fi
             echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$version" == *-* ]]; then
+            echo "Version $version is a development version; nothing to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
           elif gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "Release $tag already exists; nothing to publish."
             echo "publish=false" >> "$GITHUB_OUTPUT"

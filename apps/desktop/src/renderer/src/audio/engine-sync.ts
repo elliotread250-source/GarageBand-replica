@@ -1,5 +1,5 @@
 import { MAX_TRACKS, dbToGain } from '@gbr/shared';
-import { type Project, type Track, trackEvents } from '@gbr/model';
+import { type Project, type Track, audioSegments, trackEvents } from '@gbr/model';
 import { applySmart } from '@gbr/content';
 import type { Patch } from '@gbr/model';
 import { defForPatch } from '../state/patches';
@@ -7,6 +7,7 @@ import { useCompare } from '../state/compare';
 import { useProject } from '../state/project';
 import { audio } from './engine-client';
 import { loadGeneralMidi, useSoundLibrary } from './soundfonts';
+import { ensureClip } from './clips';
 
 /** The instrument the engine should run: the sampler when its library is loaded, otherwise the synth fallback. */
 export function playableInstrument(patch: Patch): Patch['instrument'] {
@@ -50,6 +51,11 @@ function sendStrip(slot: number, track: Track, prev: Track | null): void {
   if (!prev || prev.reverbSend !== track.reverbSend) audio.setStrip(slot, 'reverbSend', track.reverbSend);
 }
 
+/** Starts loading every audio file the track's regions play. */
+function loadClipsFor(track: Track): void {
+  for (const r of track.regions) if (r.kind === 'audio') void ensureClip(r.fileId);
+}
+
 function sync(doc: Project): void {
   // The 148 MB General MIDI library loads the first time any track needs it.
   if (useSoundLibrary.getState().gm === 'idle' && doc.tracks.some((tr) => tr.patch.instrument?.typeId === 'sampler')) void loadGeneralMidi();
@@ -65,6 +71,7 @@ function sync(doc: Project): void {
       const slot = freeSlots.pop();
       if (slot === undefined) continue;
       slots.set(track.id, { slot, track, live });
+      loadClipsFor(track);
       audio.post({
         type: 'setTrack',
         slot,
@@ -73,6 +80,7 @@ function sync(doc: Project): void {
           effects: track.patch.effects,
           liveInput: live,
           events: trackEvents(doc, track),
+          audio: audioSegments(track),
           gain: dbToGain(track.volumeDb),
           pan: panToEngine(track.pan),
           mute: track.mute,
@@ -92,6 +100,10 @@ function sync(doc: Project): void {
       sendStrip(mirror.slot, track, prev);
     }
     if (prev.regions !== track.regions || transpositionChanged) audio.post({ type: 'setEvents', slot: mirror.slot, events: trackEvents(doc, track) });
+    if (prev.regions !== track.regions && (track.type === 'audio' || prev.type === 'audio')) {
+      audio.post({ type: 'setAudio', slot: mirror.slot, segments: audioSegments(track) });
+      loadClipsFor(track);
+    }
     if (mirror.live !== live) audio.setStrip(mirror.slot, 'liveInput', live ? 1 : 0);
     mirror.track = track;
     mirror.live = live;

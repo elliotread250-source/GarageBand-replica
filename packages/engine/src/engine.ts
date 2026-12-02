@@ -1,8 +1,9 @@
-import { BLOCK_SIZE, MAX_TRACKS, PPQ } from '@gbr/shared';
+import { type AudioSegment, BLOCK_SIZE, MAX_TRACKS, PPQ } from '@gbr/shared';
 import { Echo } from './effects/echo';
 import { Reverb } from './effects/reverb';
 import { SafetyLimiter } from './effects/safety-limiter';
 import { Metronome } from './metronome';
+import { type ClipData, AudioPlayer } from './audio-player';
 import { CMD, CommandQueue, METRO, RECORD_SIZE, STRIP, TARGET } from './queue';
 import { createEffect, createInstrument } from './registry';
 import { MASTER_SLOT, SharedState, TRANSPORT } from './shared-state';
@@ -32,6 +33,8 @@ export interface TrackConfig {
   liveInput?: boolean;
   /** Sorted [tick, kind, d1, d2] quadruples (see EV in strip.ts). */
   events?: Int32Array;
+  /** Audio regions as timeline segments. */
+  audio?: AudioSegment[];
 }
 
 /** Structural changes. These allocate, so they are applied between blocks, never inside the render loop. */
@@ -45,6 +48,9 @@ export type EngineMessage =
   | { type: 'setMasterEffects'; effects: ProcessorConfig[] }
   | { type: 'setMasterSends'; echo?: ParamValues; reverb?: ParamValues }
   | { type: 'loadSoundFont'; id: string; meta: SoundFontMeta; data: Int16Array }
+  | { type: 'setAudio'; slot: number; segments: AudioSegment[] }
+  | { type: 'loadClip'; clip: ClipData }
+  | { type: 'unloadClip'; id: string }
   | { type: 'reset' };
 
 export interface EngineOptions {
@@ -70,6 +76,10 @@ export class Engine {
   private readonly realtime: boolean;
   private readonly now: (() => number) | null;
   private readonly tracks: (TrackStrip | null)[] = new Array<TrackStrip | null>(MAX_TRACKS).fill(null);
+  private readonly clips = new Map<string, ClipData>();
+  private readonly clipLookup = (id: string): ClipData | undefined => this.clips.get(id);
+  /** Project sample where playback stopped, faded out over the next block; -1 when none. */
+  private stopFadeFrom = -1;
   /** Slots in use, ascending, so the render loop never scans 255 empty entries. */
   private slots: number[] = [];
 
@@ -159,6 +169,7 @@ export class Engine {
           if (c.reverbSend !== undefined) strip.reverbSend = c.reverbSend;
           if (c.liveInput !== undefined) strip.liveInput = c.liveInput;
           if (c.events) this.assignEvents(strip, c.events);
+          if (c.audio) this.assignAudio(strip, c.audio);
           this.tracks[msg.slot] = strip;
         }
         this.rebuildSlots();
@@ -184,8 +195,22 @@ export class Engine {
         this.tempoMap.set(msg.points);
         this.pos = Math.round(this.tempoMap.ticksToSeconds(tick) * this.sampleRate);
         this.updateCycleSamples();
+        this.retimeAudio();
         break;
       }
+      case 'setAudio': {
+        const strip = this.tracks[msg.slot];
+        if (strip) this.assignAudio(strip, msg.segments);
+        break;
+      }
+      case 'loadClip':
+        this.clips.set(msg.clip.id, msg.clip);
+        for (const slot of this.slots) this.tracks[slot]!.audio?.resolve(this.clipLookup);
+        break;
+      case 'unloadClip':
+        this.clips.delete(msg.id);
+        for (const slot of this.slots) this.tracks[slot]!.audio?.resolve(this.clipLookup);
+        break;
       case 'setTimeSignature':
         this.numerator = Math.max(1, msg.numerator | 0);
         this.denominator = Math.max(1, msg.denominator | 0);
@@ -234,6 +259,16 @@ export class Engine {
   private assignEvents(strip: TrackStrip, events: Int32Array): void {
     strip.events = events;
     strip.seek(this.currentTick());
+  }
+
+  private assignAudio(strip: TrackStrip, segments: AudioSegment[]): void {
+    if (segments.length === 0 && !strip.audio) return;
+    strip.audio ??= new AudioPlayer();
+    strip.audio.set(segments, this.clipLookup, this.tempoMap, this.sampleRate);
+  }
+
+  private retimeAudio(): void {
+    for (const slot of this.slots) this.tracks[slot]!.audio?.retime(this.tempoMap, this.sampleRate);
   }
 
   private rebuildSlots(): void {
@@ -286,10 +321,12 @@ export class Engine {
       this.countInEndTick = startTick;
     }
     this.playing = true;
+    this.stopFadeFrom = -1;
     this.locate(from);
   }
 
   private stopPlayback(): void {
+    if (this.pos >= 0) this.stopFadeFrom = this.pos;
     this.playing = false;
     this.recording = false;
     this.countInEndTick = -1;
@@ -335,6 +372,7 @@ export class Engine {
           this.tempoMap.setConstant(a);
           this.pos = Math.round(this.tempoMap.ticksToSeconds(tick) * this.sampleRate);
           this.updateCycleSamples();
+          this.retimeAudio();
           break;
         }
         case CMD.setCycle:
@@ -432,7 +470,13 @@ export class Engine {
     ctx.playing = this.playing;
     ctx.beat = startTick / PPQ;
 
+    for (const slot of this.slots) this.tracks[slot]!.audio?.begin(frames);
     if (this.playing) this.advanceTransport(frames);
+    else if (this.stopFadeFrom >= 0) {
+      // Audio regions fade out over one block after Stop instead of cutting off with a click.
+      for (const slot of this.slots) this.tracks[slot]!.audio?.render(this.stopFadeFrom, frames, 0, true);
+      this.stopFadeFrom = -1;
+    }
 
     const mL = this.masterL, mR = this.masterR;
     const eL = this.echoL, eR = this.echoR;
@@ -561,6 +605,7 @@ export class Engine {
         if (endTick > 0) {
           for (const slot of this.slots) this.tracks[slot]!.scheduleUntil(endTick, offset, maxOffset, this.offsetOf);
         }
+        for (const slot of this.slots) this.tracks[slot]!.audio?.render(this.pos, n, offset);
         this.scheduleClicks(this.tempoMap.secondsToTicks(this.pos / sr), endTick, offset, maxOffset);
         this.pos += n;
         offset += n;

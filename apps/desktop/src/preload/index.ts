@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { IPC_EVENTS, IPC_PREFIX } from '@gbr/shared/ipc-channels';
 import type { GbrApi } from '@gbr/shared';
 
@@ -40,6 +40,26 @@ const api: GbrApi = {
   exports: {
     chooseSavePath: invoke('exports.chooseSavePath'),
     write: invoke('exports.write'),
+  },
+  media: {
+    createUntitledRoot: invoke('media.createUntitledRoot'),
+    read: invoke('media.read'),
+    write: invoke('media.write'),
+    list: invoke('media.list'),
+    copy: invoke('media.copy'),
+    freeSpace: invoke('media.freeSpace'),
+    recordStart: invoke('media.recordStart'),
+    recordAppend: invoke('media.recordAppend'),
+    recordFinish: invoke('media.recordFinish'),
+    chooseImport: invoke('media.chooseImport'),
+    readExternal: invoke('media.readExternal'),
+    pathForFile: (file: File) => {
+      try {
+        return webUtils.getPathForFile(file);
+      } catch {
+        return '';
+      }
+    },
   },
   patches: {
     listUser: invoke('patches.listUser'),

@@ -371,3 +371,24 @@ describe('file format', () => {
     expect(() => parseProject(JSON.stringify(bad))).toThrow(/tempo\.0\.bpm/);
   });
 });
+
+describe('audio segments', () => {
+  it('turns audio regions into one segment per loop pass with offset, gain and reverse', async () => {
+    const { audioSegments } = await import('./events');
+    const p = createProject();
+    const track = addTrack(p, 'audio');
+    track.regions.push(
+      { id: 'r1', kind: 'audio', name: 'Vox', start: 3840, length: 1920, offset: 480, loopLength: 4800, mute: false, fileId: 'Vox#1.wav', gainDb: -6, transpose: 0, followTempo: false, reverse: true, imported: false, sourceTempo: 120 },
+      { id: 'r2', kind: 'audio', name: 'Muted', start: 0, length: 960, offset: 0, loopLength: 0, mute: true, fileId: 'x.wav', gainDb: 0, transpose: 0, followTempo: false, reverse: false, imported: true, sourceTempo: 120 },
+    );
+    const segs = audioSegments(track);
+    expect(segs.map((s) => [s.start, s.end, s.origin])).toEqual([
+      [3840, 5760, 3360],
+      [5760, 7680, 5280],
+      [7680, 8640, 7200],
+    ]);
+    expect(segs[0]!.gain).toBeCloseTo(0.501, 3);
+    expect(segs.every((s) => s.reverse && s.clip === 'Vox#1.wav')).toBe(true);
+    expect(audioSegments(track, (r) => `${r.fileId}@stretched`)[0]!.clip).toBe('Vox#1.wav@stretched');
+  });
+});

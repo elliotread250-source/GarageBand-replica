@@ -8,6 +8,7 @@ import {
 } from '@gbr/shared';
 import type { z } from 'zod';
 import type { Logger } from './logger';
+import { RecordingWriter, copyMedia, createUntitledRoot, freeSpace, listMedia, readMedia, writeMedia } from './media';
 import { type RecoveryStore, listBackups, projectManifestPath, readProject, writeBackup, writeProject } from './project-files';
 import type { SettingsStore } from './settings-store';
 
@@ -48,6 +49,8 @@ function externalUrl(target: ExternalTarget, ctx: IpcContext): { kind: 'url' | '
 }
 
 export function registerIpc(ctx: IpcContext): void {
+  const recordings = new RecordingWriter();
+  app.on('before-quit', () => void recordings.closeAll());
   const handlers: Handlers = {
     'app.getInfo': (): AppInfo => ({
       name: APP_NAME,
@@ -123,7 +126,7 @@ export function registerIpc(ctx: IpcContext): void {
     'project.read': (_e, path) => readProject(path),
     'project.writeBackup': (_e, path, json) => writeBackup(path, json),
     'project.listBackups': (_e, path) => listBackups(path),
-    'project.writeRecovery': (_e, json, savedPath) => ctx.recovery.write(json, savedPath),
+    'project.writeRecovery': (_e, json, savedPath, mediaRoot) => ctx.recovery.write(json, savedPath, mediaRoot ?? null),
     'project.readRecovery': () => ctx.recovery.read(),
     'project.clearRecovery': () => ctx.recovery.clear(),
     'project.reveal': (_e, path) => {
@@ -150,6 +153,29 @@ export function registerIpc(ctx: IpcContext): void {
     },
     'window.setProgress': (_e, fraction) => {
       ctx.getWindow()?.setProgressBar(fraction < 0 ? -1 : fraction);
+    },
+    'media.createUntitledRoot': () => createUntitledRoot(app.getPath('userData')),
+    'media.read': (_e, root, rel) => readMedia(root, rel),
+    'media.write': (_e, root, rel, bytes) => writeMedia(root, rel, bytes),
+    'media.list': (_e, root, folder) => listMedia(root, folder),
+    'media.copy': (_e, from, to, rels) => copyMedia(from, to, rels),
+    'media.freeSpace': (_e, root) => freeSpace(root),
+    'media.recordStart': (_e, root, rel, channels, sampleRate, bitDepth) => recordings.start(root, rel, channels, sampleRate, bitDepth),
+    'media.recordAppend': (_e, id, samples) => recordings.append(id, samples),
+    'media.recordFinish': (_e, id) => recordings.finish(id),
+    'media.chooseImport': async (_e, kind) => {
+      const win = ctx.getWindow();
+      const filters =
+        kind === 'audio'
+          ? [{ name: 'Audio Files', extensions: ['wav', 'aif', 'aiff', 'aifc', 'flac', 'mp3', 'm4a', 'aac', 'ogg', 'opus'] }]
+          : [{ name: 'MIDI Files', extensions: ['mid', 'midi', 'smf'] }];
+      const options = { title: kind === 'audio' ? 'Import Audio File' : 'Import MIDI File', defaultPath: app.getPath('music'), filters, properties: ['openFile', 'multiSelections'] as ('openFile' | 'multiSelections')[] };
+      const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+      return result.canceled ? [] : result.filePaths;
+    },
+    'media.readExternal': async (_e, path) => {
+      if (!isAbsolute(path)) throw new Error('Import path must be absolute');
+      return new Uint8Array(await readFile(path));
     },
     'patches.listUser': async () => {
       const dir = userPatchDir();
