@@ -22,7 +22,7 @@ export interface NewProjectOptions {
 }
 
 interface UiState {
-  view: 'chooser' | 'studio';
+  view: 'chooser' | 'studio' | 'lesson';
   /** Whether a project is open behind the chooser (so Escape can return to it). */
   hasProject: boolean;
   library: boolean;

@@ -11,3 +11,4 @@ import type { Lesson } from './types';
 export { GUITAR_LESSONS, PIANO_LESSONS };
 export const LESSONS: Lesson[] = [...PIANO_LESSONS, ...GUITAR_LESSONS];
 export const findLesson = (id: string): Lesson | undefined => LESSONS.find((l) => l.id === id);
+export * from './mine';

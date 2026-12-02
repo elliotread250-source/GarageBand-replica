@@ -5,7 +5,7 @@ export const LS = 8;
 const STAFF_H = LS * 4;
 const GRAND_GAP = 56;
 const SYSTEM_GAP = 52;
-const SIXTEENTH_PX = 13;
+export const SIXTEENTH_PX = 13;
 
 export interface NoteHit {
   id: string;
@@ -36,7 +36,7 @@ const SHARP_STEPS_TREBLE = [38, 35, 39, 36, 33, 37, 34];
 const FLAT_STEPS_TREBLE = [34, 37, 33, 36, 32, 35, 31];
 
 /** Draws a layout as SVG, wrapping bars into systems that fit `width`. */
-export function renderScore(layout: ScoreLayout, opts: { width: number; title?: string; selected?: ReadonlySet<string>; ink?: string; highlight?: string }): ScoreRender {
+export function renderScore(layout: ScoreLayout, opts: { width: number; title?: string; selected?: ReadonlySet<string>; ink?: string; highlight?: string; colours?: ReadonlyMap<string, string> }): ScoreRender {
   const ink = opts.ink ?? '#111';
   const hi = opts.highlight ?? '#0a84ff';
   const grand = layout.clefs.length === 2;
@@ -101,7 +101,7 @@ export function renderScore(layout: ScoreLayout, opts: { width: number; title?: 
         events.forEach((ev, k) => {
           const x = bx + ev.at * SIXTEENTH_PX;
           if (ev.kind === 'rest') parts.push(rest(ev, x, top, ink));
-          else drawChord(ev, x, yOf, clef, bottom, parts, notes, opts.selected, ink, hi);
+          else drawChord(ev, x, yOf, clef, bottom, parts, notes, opts.selected, ink, hi, opts.colours);
           // Ties: to the next chord on this staff (in this bar or the next).
           if (ev.kind === 'chord' && ev.tie) {
             const next = events.slice(k + 1).find((e) => e.kind === 'chord');
@@ -123,7 +123,7 @@ export function renderScore(layout: ScoreLayout, opts: { width: number; title?: 
   return { svg, width: opts.width, height, notes, staves };
 }
 
-function drawChord(ev: ChordEvent, x: number, yOf: (s: number) => number, clef: Clef, bottom: number, parts: string[], hits: NoteHit[], selected: ReadonlySet<string> | undefined, ink: string, hi: string): void {
+function drawChord(ev: ChordEvent, x: number, yOf: (s: number) => number, clef: Clef, bottom: number, parts: string[], hits: NoteHit[], selected: ReadonlySet<string> | undefined, ink: string, hi: string, colours?: ReadonlyMap<string, string>): void {
   const filled = ev.duration.base <= 4;
   const steps = ev.notes.map((n) => n.step);
   const middle = BOTTOM_LINE[clef] + 4;
@@ -137,7 +137,7 @@ function drawChord(ev: ChordEvent, x: number, yOf: (s: number) => number, clef: 
   void bottom;
   for (const n of ev.notes) {
     const yy = yOf(n.step);
-    const colour = selected?.has(n.id) ? hi : ink;
+    const colour = colours?.get(n.id) ?? (selected?.has(n.id) ? hi : ink);
     parts.push(`<ellipse data-note="${n.id}" cx="${x}" cy="${yy}" rx="4.8" ry="3.5" transform="rotate(-20 ${x} ${yy})" fill="${filled ? colour : 'none'}" stroke="${colour}" stroke-width="${filled ? 0 : 1.4}"/>`);
     if (ev.duration.dotted) parts.push(`<circle cx="${x + 9}" cy="${yy - ((n.step - BOTTOM_LINE[clef]) % 2 === 0 ? 2 : 0)}" r="1.5" fill="${colour}"/>`);
     if (n.accidental) parts.push(`<text x="${x - 15}" y="${yy + 4}" font-size="13" fill="${colour}">${n.accidental === '#' ? '♯' : n.accidental === 'b' ? '♭' : '♮'}</text>`);

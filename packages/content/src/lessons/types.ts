@@ -81,4 +81,6 @@ export interface Lesson {
   defaultView: NotationView;
   /** Lessons made from the user's own MIDI. */
   mine?: boolean;
+  /** My Songs: the other parts of the song, played by the band. */
+  extraParts?: { name: string; patchId: string; drums: boolean; notes: LessonNote[] }[];
 }

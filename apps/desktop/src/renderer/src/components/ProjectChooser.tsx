@@ -2,6 +2,7 @@ import { TEMPLATE_TEMPO } from '@gbr/content';
 import { DEFAULT_TEMPO, type KeyMode, NOTE_NAMES_SHARP, TEMPO_MAX, TEMPO_MIN, TIME_SIGNATURES } from '@gbr/shared';
 import { Icon } from '@gbr/ui-kit';
 import { useRef, useState } from 'react';
+import { create } from 'zustand';
 import { t } from '../i18n';
 import { deviceLabel, useAudioDevices } from '../state/devices';
 import { newProject, open, openPath } from '../state/file-actions';
@@ -10,6 +11,7 @@ import { Dialog } from './Dialog';
 import { showContextMenu } from './Menu';
 import styles from './Dialogs.module.css';
 import { TemplateArt } from './TemplateArt';
+import { LessonTiles } from '../lessons/LessonTiles';
 
 const TEMPLATES: TemplateId[] = ['empty', 'keyboard', 'amp', 'voice', 'hiphop', 'electronic', 'songwriter'];
 /** Templates whose track content exists yet. The rest are shown disabled until their phase lands. */
@@ -17,10 +19,14 @@ const AVAILABLE = new Set<TemplateId>(['empty', 'keyboard', 'amp', 'voice', 'hip
 
 type Section = 'new' | 'learn' | 'recent';
 
+/** The chooser's section and lesson tab, kept while it is closed (leaving a lesson returns to Learn to Play). */
+export const useChooser = create<{ section: Section; lessonTab: 'guitar' | 'piano' | 'mine' }>(() => ({ section: 'new', lessonTab: 'piano' }));
+
 export function ProjectChooser() {
   const hasProject = useUi((s) => s.hasProject);
   const settings = useUi((s) => s.settings);
-  const [section, setSection] = useState<Section>('new');
+  const section = useChooser((s) => s.section);
+  const setSection = (id: Section) => useChooser.setState({ section: id });
   const [template, setTemplate] = useState<TemplateId>('empty');
   const [details, setDetails] = useState(false);
   const [tempo, setTempo] = useState(DEFAULT_TEMPO);
@@ -113,6 +119,8 @@ export function ProjectChooser() {
                 );
               })}
             </div>
+          ) : section === 'learn' ? (
+            <LessonTiles />
           ) : (
             section === 'recent' && recent.length > 0 ? (
               <div className={styles.recentList} role="listbox" aria-label={t('chooser.recent')}>
@@ -140,7 +148,7 @@ export function ProjectChooser() {
                 ))}
               </div>
             ) : (
-              <div className={styles.listEmpty}>{section === 'learn' ? t('chooser.learnSoon') : t('chooser.noRecent')}</div>
+              <div className={styles.listEmpty}>{t('chooser.noRecent')}</div>
             )
           )}
         </div>

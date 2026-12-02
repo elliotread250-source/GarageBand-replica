@@ -20,9 +20,17 @@ export function shapeVelocity(velocity: number): number {
   return Math.pow(v, Math.pow(2, 1 - 2 * sensitivity));
 }
 
+const noteListeners = new Set<(note: number, velocity: number) => void>();
+/** Hears every live note-on (MIDI hardware, computer keyboard, on-screen keys), e.g. for lesson scoring. */
+export function onLiveNote(listener: (note: number, velocity: number) => void): () => void {
+  noteListeners.add(listener);
+  return () => noteListeners.delete(listener);
+}
+
 /** Plays a live note on every live-input track and records it for the on-screen keys. */
 export function liveNoteOn(note: number, velocity: number): void {
   if (note < 0 || note > 127) return;
+  for (const l of noteListeners) l(note, velocity);
   audio.noteOn(note, Math.max(1 / 127, shapeVelocity(velocity)));
   useLiveNotes.setState((s) => ({ held: { ...s.held, [note]: (s.held[note] ?? 0) + 1 } }));
 }

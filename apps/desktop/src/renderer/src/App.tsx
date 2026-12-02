@@ -6,7 +6,9 @@ import type { AppInfo } from '@gbr/shared';
 import { useEffect, useState } from 'react';
 import { bootAudio } from './audio/boot';
 import { audio } from './audio/engine-client';
-import { useLiveNotes } from './audio/live-notes';
+import { liveNoteOff, liveNoteOn, useLiveNotes } from './audio/live-notes';
+import { LessonView } from './lessons/LessonView';
+import { useLesson } from './lessons/store';
 import { useSoundLibrary } from './audio/soundfonts';
 import { useClips } from './audio/clips';
 import { edit, useProject } from './state/project';
@@ -63,7 +65,7 @@ export function App() {
       setAppVersion(appInfo.version);
       // The automated UI tests read engine state through this handle. It does not exist in normal runs.
       if (appInfo.testMode) {
-        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary, useClips, addNotes: addTestNotes }, __gbrAutosave: autosave });
+        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary, useClips, useLesson, liveNoteOn, liveNoteOff, useUi, addNotes: addTestNotes }, __gbrAutosave: autosave });
       }
     });
     void window.gbr.settings.get().then((s) => {
@@ -109,7 +111,7 @@ export function App() {
     <div className={styles.app} data-view={view} data-platform={info?.platform}>
       <TitleBar platform={info?.platform ?? ''} />
       <MenuBar />
-      {view === 'studio' || hasProject ? <Studio /> : <div className={styles.body} />}
+      {view === 'lesson' ? <LessonView /> : view === 'studio' || hasProject ? <Studio /> : <div className={styles.body} />}
       {view === 'chooser' ? <ProjectChooser /> : null}
       {dialog === 'about' ? <AboutDialog info={info} onClose={closeDialog} /> : null}
       {dialog === 'settings' ? <SettingsDialog onClose={closeDialog} /> : null}
@@ -122,9 +124,9 @@ export function App() {
       {dialog === 'addLoop' ? <AddLoopDialog /> : null}
       <ExportProgress />
       <AskDialogHost />
-      {view === 'studio' ? <MusicalTypingWindow /> : null}
+      {view === 'studio' || view === 'lesson' ? <MusicalTypingWindow /> : null}
       {view === 'studio' ? <PluginEditorWindow /> : null}
-      {view === 'studio' ? <TunerWindow /> : null}
+      {view === 'studio' || view === 'lesson' ? <TunerWindow /> : null}
       <QuickHelp />
       <Toasts />
       <ContextMenuHost />

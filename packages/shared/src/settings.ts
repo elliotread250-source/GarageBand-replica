@@ -2,6 +2,24 @@ import { z } from 'zod';
 
 export const SETTINGS_SCHEMA_VERSION = 1;
 
+const songNote = z.object({ tick: z.number().int().min(0), length: z.number().int().min(1), pitch: z.number().int().min(0).max(127), velocity: z.number().int().min(1).max(127) });
+/** A play-along lesson made from the user's own MIDI file or project track. */
+export const mySongSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().max(200),
+  created: z.string().max(40),
+  instrument: z.enum(['piano', 'guitar']),
+  tempo: z.number().min(20).max(300),
+  numerator: z.number().int().min(1).max(16),
+  denominator: z.number().int().min(1).max(16),
+  keyRoot: z.number().int().min(0).max(11),
+  keyMode: z.enum(['major', 'minor']),
+  patchId: z.string().max(200),
+  teacher: z.array(songNote).max(20000),
+  band: z.array(z.object({ name: z.string().max(200), patchId: z.string().max(200), drums: z.boolean(), notes: z.array(songNote).max(20000) })).max(16),
+});
+export type MySong = z.infer<typeof mySongSchema>;
+
 export const settingsSchema = z.object({
   schemaVersion: z.number().int(),
   general: z.object({
@@ -37,6 +55,17 @@ export const settingsSchema = z.object({
     /** Sound packs the user removed from the Loop Browser (spec 15: install and remove packs). */
     removedPacks: z.array(z.string()).default([]),
   }),
+  /** Learn to Play (spec 19): practice history, the user's own song lessons and lesson setup. */
+  lessons: z
+    .object({
+      history: z.record(z.string().max(120), z.array(z.object({ date: z.string().max(40), percent: z.number().min(0).max(100), speed: z.number().min(0.25).max(1) })).max(200)),
+      mySongs: z.array(z.lazy(() => mySongSchema)).max(30),
+      leftHanded: z.boolean(),
+      narration: z.boolean(),
+      input: z.enum(['midi', 'audio']),
+      playerView: z.boolean(),
+    })
+    .default({ history: {}, mySongs: [], leftHanded: false, narration: false, input: 'midi', playerView: false }),
   myInfo: z.object({
     composer: z.string(),
     artist: z.string(),
@@ -92,6 +121,7 @@ export const defaultSettings: Settings = {
     countInBars: 1,
   },
   loops: { filterRelevant: false, showOriginalTempoKey: true, libraryLocation: '', favorites: [], removedPacks: [] },
+  lessons: { history: {}, mySongs: [], leftHanded: false, narration: false, input: 'midi', playerView: false },
   myInfo: { composer: '', artist: '', album: '' },
   advanced: {
     autoNormalize: true,

@@ -99,6 +99,20 @@ export interface TestHandle {
   useSelection: { getState(): { regions: string[]; set(ids: string[]): void } };
   useSoundLibrary: { getState(): { gm: string; gmPresets: number } };
   addNotes(trackIndex: number, start: number, length: number, notes: { tick: number; length: number; pitch: number; velocity: number }[]): string | null;
+  useLesson: {
+    getState(): {
+      mode: string;
+      chapter: number;
+      step: number;
+      view: string;
+      speed: number;
+      notes: { id: string; tick: number; pitch: number }[];
+      scoring: { percent: number; counts: Record<'correct' | 'timing' | 'wrong' | 'missed', number>; done: boolean; bars: (number | null)[] } | null;
+    };
+  };
+  liveNoteOn(note: number, velocity: number): void;
+  liveNoteOff(note: number): void;
+  useUi: { getState(): { settings: { lessons: { history: Record<string, unknown[]>; mySongs: { id: string; title: string }[] } } | null } };
 }
 
 declare global {

@@ -52,6 +52,12 @@ function adopt(doc: Project, path: string | null, edited = false, untitledMedia:
   useUi.getState().enterStudio();
 }
 
+/** Loads a document built by the app (a lesson), as an unsaved project. */
+export function adoptGenerated(doc: Project): void {
+  adopt(doc, null);
+  void window.gbr.project.clearRecovery();
+}
+
 /** Offers to save unsaved changes. Returns false if the user cancelled. */
 export async function confirmDiscard(): Promise<boolean> {
   if (!useUi.getState().hasProject || !isEdited()) return true;

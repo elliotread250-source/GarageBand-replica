@@ -23,6 +23,11 @@ let stream: MediaStream | null = null;
 let holds = 0;
 let refresh: () => void = () => undefined;
 
+/** The open input stream, for analysis outside the engine (lesson scoring). */
+export function inputStream(): MediaStream | null {
+  return stream;
+}
+
 export function holdInput(on: boolean): void {
   holds = Math.max(0, holds + (on ? 1 : -1));
   refresh();
