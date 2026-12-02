@@ -712,7 +712,6 @@
     "saveName": "Patch name",
     "saveFailed": "The patch could not be saved: {detail}",
     "noTrack": "Select a track to choose its sound.",
-    "audioLater": "Voice, guitar and bass patches arrive with the effects and amps in a later phase of the build.",
     "drummerLater": "Drummer kits arrive with the Drummer in a later phase of the build.",
     "gmMissing": "The General MIDI sound library is not installed. Sampled patches play synthesised stand-ins.",
     "gmLoading": "Loading the sound library…",

@@ -1,4 +1,5 @@
 import { MASTER_PATCHES } from './master';
+import { AUDIO_PATCHES } from './audio';
 import type { Processor } from '@gbr/model';
 import { GM_KITS, GM_PROGRAMS } from './gm';
 import levels from './levels.json';
@@ -269,7 +270,9 @@ export const GENERAL_MIDI: PatchDef[] = [
 
 export const ALL_PATCHES: PatchDef[] = [...CURATED, ...GENERAL_MIDI];
 
-const byId = new Map([...ALL_PATCHES, ...MASTER_PATCHES].map((p) => [p.id, p]));
+const byId = new Map([...ALL_PATCHES, ...AUDIO_PATCHES, ...MASTER_PATCHES].map((p) => [p.id, p]));
+// Projects from before the audio patch library named the dry audio patch differently.
+byId.set('audio/no-effects', byId.get('audio/voice/no-effects')!);
 export function findPatch(id: string): PatchDef | undefined {
   return byId.get(id);
 }

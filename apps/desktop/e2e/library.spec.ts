@@ -48,6 +48,43 @@ test('new instrument tracks load Classic Electric Piano and the General MIDI lib
   await page.keyboard.up('a');
 });
 
+test('audio tracks: Natural Vocal and Clean Combo defaults, the audio Library, guitar gate and Smart Controls', async () => {
+  const { page } = ctx;
+  await openEmptyProject(page, { track: false });
+  // A microphone track starts with Natural Vocal; a guitar track with Clean Combo and the input gate on.
+  await page.keyboard.press('Control+Alt+n');
+  await page.click('[data-kind="mic"]');
+  await page.click('[data-testid="new-track-create"]');
+  await page.keyboard.press('Control+Alt+n');
+  await page.click('[data-kind="guitar"]');
+  await page.click('[data-testid="new-track-create"]');
+  const doc = async () => (await docOf(page)) as unknown as { tracks: { patch: { patchId: string; name: string; effects: { typeId: string }[] }; recording?: { gate: boolean; gateDb: number } }[] };
+  await expect.poll(async () => (await doc()).tracks.map((tr) => tr.patch.name)).toEqual(['Natural Vocal', 'Clean Combo']);
+  expect((await doc()).tracks[1]!.recording).toMatchObject({ gate: true, gateDb: -60 });
+  expect((await doc()).tracks[0]!.patch.effects.map((e) => e.typeId)).toEqual(['channel-eq', 'compressor', 'de-esser']);
+  // The Library shows the audio categories for the selected audio track.
+  if (!(await page.getByTestId('pane-library').isVisible())) await page.keyboard.press('y');
+  await expect(page.getByTestId('library-categories')).toContainText('Electric Guitar and Bass');
+  await page.click('[data-category="Electric Guitar and Bass"]');
+  await page.click('[data-folder="Distorted Guitar"]');
+  await page.click('[data-patch="Arena Lead"]');
+  await expect.poll(async () => (await doc()).tracks[1]!.patch.effects.map((e) => e.typeId)).toEqual(['pedalboard', 'amp-designer']);
+  // Smart Controls: amp knobs and a pedal stomp switch; the header opens the Amp Designer and Pedalboard.
+  await page.keyboard.press('b');
+  await expect(page.getByTestId('smart-open-amp-designer')).toBeVisible();
+  await expect(page.getByTestId('smart-open-pedalboard')).toBeVisible();
+  await expect(page.getByTestId('pane-smart-controls')).toContainText('Gain');
+  await expect(page.getByTestId('pane-smart-controls')).toContainText('Blue Echo');
+  // Window > Show Pedalboard opens the track's Pedalboard.
+  await page.click('[data-menu="window"]');
+  await page.click('[role="menu"] [data-command="window.pedalboard"]');
+  await expect(page.getByTestId('pedalboard-editor')).toBeVisible();
+  await expect(page.getByTestId('pedal-0')).toHaveAttribute('data-pedal', 'Blue Echo');
+  // Search finds voice patches.
+  await page.getByTestId('library-search').fill('telephone');
+  await expect(page.getByTestId('library-patches')).toContainText('Telephone Vocal');
+});
+
 test('browse, search and step through patches; the track takes the patch name', async () => {
   const { page } = ctx;
   await openEmptyProject(page);

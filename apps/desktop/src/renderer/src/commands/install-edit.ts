@@ -1,8 +1,8 @@
-import { DEFAULT_AUDIO_PATCH, DEFAULT_DRUMMER_PATCH, DEFAULT_INSTRUMENT_PATCH } from '@gbr/content';
+import { DEFAULT_DRUMMER_PATCH, DEFAULT_GUITAR_PATCH_ID, DEFAULT_INSTRUMENT_PATCH, DEFAULT_VOICE_PATCH_ID, applySmart, findPatch } from '@gbr/content';
 import {
   type Project, type SplitNotePolicy, TrackLimitError, type TrackType, addRegion, addTrack, clearSolos, deleteAndMove, deleteRegions,
   deleteTracks, deleteUnusedTracks, duplicateTrack, findRegion, joinMidiRegions, notesCross, projectContentEnd, regionEnd,
-  setRegions, setTrack, splitRegions, toggleLoop, unmuteAll,
+  recordingSettings, setRegions, setTrack, splitRegions, toggleLoop, unmuteAll,
 } from '@gbr/model';
 import { ticksPerBar } from '@gbr/shared';
 import type { MenuEntry } from '../components/Menu';
@@ -26,12 +26,16 @@ const selectedTrack = () => doc().tracks.find((tr) => tr.id === doc().ui.selecte
 const hasTrack = () => inStudio() && Boolean(selectedTrack());
 const toast = (m: string, kind: 'info' | 'warning' | 'error' = 'info') => useUi.getState().toast(m, kind);
 
-function patchFor(type: TrackType) {
-  return type === 'instrument' ? DEFAULT_INSTRUMENT_PATCH : type === 'audio' ? DEFAULT_AUDIO_PATCH : DEFAULT_DRUMMER_PATCH;
+/** A new track's patch and sends: microphone tracks start with Natural Vocal, guitar or bass tracks with Clean Combo. */
+function patchFor(type: TrackType, guitar = false) {
+  if (type === 'instrument') return { patch: DEFAULT_INSTRUMENT_PATCH };
+  if (type === 'drummer') return { patch: DEFAULT_DRUMMER_PATCH };
+  const def = findPatch(guitar ? DEFAULT_GUITAR_PATCH_ID : DEFAULT_VOICE_PATCH_ID)!;
+  return { ...applySmart(def), inputGate: def.inputGate };
 }
 
 /** Adds `count` tracks below the selected one. Shows the limit message instead of failing silently. */
-export function newTracks(type: TrackType, count = 1, extra: { monitor?: boolean; input?: string } = {}): void {
+export function newTracks(type: TrackType, count = 1, extra: { monitor?: boolean; input?: string; guitar?: boolean } = {}): void {
   try {
     edit(count > 1 ? t('undo.newTracks') : t('undo.newTrack'), (d) => {
       const selectedIndex = d.tracks.findIndex((tr) => tr.id === d.ui.selectedTrackId);
@@ -39,7 +43,12 @@ export function newTracks(type: TrackType, count = 1, extra: { monitor?: boolean
       for (let i = 0; i < count; i++) {
         // Audio and drummer tracks are named by type; instrument tracks by their patch.
         const name = type === 'audio' ? 'Audio' : type === 'drummer' ? 'Drummer' : undefined;
-        const track = addTrack(d, type, { patch: patchFor(type), index: index++, name });
+        const start = patchFor(type, extra.guitar);
+        const track = addTrack(d, type, { patch: start.patch, index: index++, name });
+        if ('echoSend' in start && start.echoSend !== undefined) track.echoSend = start.echoSend;
+        if ('reverbSend' in start && start.reverbSend !== undefined) track.reverbSend = start.reverbSend;
+        // Guitar and bass patches start with the input noise gate on (spec 6.1).
+        if ('inputGate' in start && start.inputGate !== undefined) track.recording = { ...recordingSettings(track), gate: true, gateDb: start.inputGate };
         if (extra.monitor !== undefined) track.monitor = extra.monitor;
         if (extra.input) track.input = extra.input;
       }

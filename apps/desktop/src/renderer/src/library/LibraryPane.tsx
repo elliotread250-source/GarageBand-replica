@@ -16,10 +16,12 @@ const CATEGORY_ICON: Record<string, IconName> = {
   Piano: 'keys', 'Electric Piano': 'keys', Organ: 'keys', 'Harpsichord and Keyboard Oddities': 'keys', Mallet: 'note',
   Bass: 'guitar', Guitar: 'guitar', Orchestral: 'note', 'Woodwind and Solo Reeds': 'note', World: 'note',
   Synthesizer: 'wave', 'Drum Kit': 'drum', 'Electronic Drum Kit': 'drum', Legacy: 'folder', 'User Patches': 'star',
+  Voice: 'mic', 'Acoustic Guitar': 'guitar', 'Electric Guitar and Bass': 'guitar', 'Drums and Percussion': 'drum', 'Studio Instruments': 'note',
 };
 const CATEGORY_COLOR: Record<string, string> = {
   Piano: '#7a5b3a', 'Electric Piano': '#9a6a2e', Organ: '#8a3d2e', Synthesizer: '#2f6fb3', Bass: '#3d6b3a', Guitar: '#7a4a2a',
   Orchestral: '#6b3a5c', 'Drum Kit': '#8a7a20', 'Electronic Drum Kit': '#8a7a20', World: '#3a6b6b', Mallet: '#5c5c8a',
+  Voice: '#2f6f8a', 'Acoustic Guitar': '#8a6a3a', 'Electric Guitar and Bass': '#8a3a3a', 'Drums and Percussion': '#8a7a20', 'Studio Instruments': '#5c4a7a',
 };
 
 /** The list shown for a path prefix: sub-folders first, then the patches that live exactly there. */
@@ -40,22 +42,23 @@ export function LibraryPane() {
   const gm = useSoundLibrary((s) => s.gm);
   const { nav, query } = useLibraryNav();
   const track = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId) ?? null;
-  const defs = useMemo(() => allPatchDefs().filter((d) => d.trackType === 'instrument'), [userPatches]); // eslint-disable-line react-hooks/exhaustive-deps
+  const kind = track?.type === 'audio' ? 'audio' : 'instrument';
+  const defs = useMemo(() => allPatchDefs().filter((d) => d.trackType === kind), [userPatches, kind]); // eslint-disable-line react-hooks/exhaustive-deps
   const current = track ? defs.find((d) => d.id === track.patch.patchId) : undefined;
   const [, setTick] = useState(0);
 
   // Open the category of the track's patch when the selected track changes.
   useEffect(() => {
-    if (current && !query) useLibraryNav.setState({ nav: current.path });
+    if (!query) useLibraryNav.setState({ nav: current ? current.path : [] });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track?.id]);
 
   if (!track) return <div className={styles.empty} data-testid="pane-library">{t('library.noTrack')}</div>;
-  if (track.type !== 'instrument') {
+  if (track.type === 'drummer') {
     return (
       <div className={styles.pane} data-testid="pane-library">
-        <Hero name={track.patch.name || track.name} category={track.type === 'audio' ? 'Voice' : 'Drum Kit'} />
-        <div className={styles.empty}>{track.type === 'audio' ? t('library.audioLater') : t('library.drummerLater')}</div>
+        <Hero name={track.patch.name || track.name} category="Drum Kit" />
+        <div className={styles.empty}>{t('library.drummerLater')}</div>
       </div>
     );
   }
@@ -161,8 +164,8 @@ function Hero({ name, category }: { name: string; category: string }) {
 export function stepPatch(dir: -1 | 1): void {
   const doc = useProject.getState().doc;
   const track = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId);
-  if (!track || track.type !== 'instrument') return;
-  const defs = allPatchDefs().filter((d) => d.trackType === 'instrument');
+  if (!track || track.type === 'drummer') return;
+  const defs = allPatchDefs().filter((d) => d.trackType === track.type);
   const current = defs.find((d) => d.id === track.patch.patchId);
   const siblings = current ? defs.filter((d) => d.path.join('/') === current.path.join('/')) : defs;
   const index = current ? siblings.indexOf(current) : -1;

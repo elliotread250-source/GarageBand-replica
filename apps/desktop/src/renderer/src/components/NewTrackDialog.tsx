@@ -25,7 +25,7 @@ export function NewTrackDialog() {
   const create = () => {
     if (kind === 'instrument') newTracks('instrument', count);
     else if (kind === 'mic') newTracks('audio', count, { monitor, input });
-    else if (kind === 'guitar') newTracks('audio', count, { monitor: true, input });
+    else if (kind === 'guitar') newTracks('audio', count, { monitor: true, input, guitar: true });
     close();
     if (kind === 'instrument' && openLibrary && !useUi.getState().library) useUi.getState().toggleLibrary();
   };

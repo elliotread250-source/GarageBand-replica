@@ -81,6 +81,9 @@ export function defaultSmart(def: PatchDef): Record<string, number> {
     if (t?.kind === 'instrument') {
       const value = def.instrument?.state[t.param];
       if (value !== undefined) v = c.kind === 'switch' ? (value > t.min ? 1 : 0) : unmapValue(t, value);
+    } else if (t?.kind === 'effect') {
+      const value = def.effects[t.slot]?.state[t.param];
+      if (value !== undefined) v = c.kind === 'switch' ? (value > Math.min(t.min, t.max) ? 1 : 0) : unmapValue(t, value);
     } else if (t?.kind === 'send') {
       const value = def.sends?.[t.send];
       if (value !== undefined) v = unmapValue(t, value);

@@ -38,6 +38,8 @@ export interface PatchDef {
   smartDefaults?: Record<string, number>;
   /** Track send levels this patch sets (0..1). */
   sends?: { echo?: number; reverb?: number };
+  /** Audio patches for guitar and bass turn on the track's input noise gate at this threshold (dB). */
+  inputGate?: number;
   /** True for patches the user saved. */
   user?: boolean;
 }

@@ -1,7 +1,7 @@
 import {
-  ALL_PATCHES, MASTER_PATCHES, type PatchDef, applySmart, applySmartToPatch, defaultSmart, findPatch, samplerLayout, synthLayout,
+  ALL_PATCHES, AUDIO_PATCHES, MASTER_PATCHES, type PatchDef, applySmart, applySmartToPatch, audioLayout, defaultSmart, findPatch, samplerLayout, synthLayout,
 } from '@gbr/content';
-import { type Patch, type Track, findTrack, setTrack } from '@gbr/model';
+import { type Patch, type Track, findTrack, recordingSettings, setTrack } from '@gbr/model';
 import { create } from 'zustand';
 import { t } from '../i18n';
 import { prompt } from './dialogs';
@@ -51,7 +51,7 @@ export async function loadUserPatches(): Promise<void> {
 }
 
 export function allPatchDefs(): PatchDef[] {
-  return [...ALL_PATCHES, ...useUserPatches.getState().patches];
+  return [...ALL_PATCHES, ...AUDIO_PATCHES, ...useUserPatches.getState().patches];
 }
 
 /** The definition behind a track's patch. Unknown patches (older projects) get a layout from their engine. */
@@ -70,7 +70,7 @@ export function defForPatch(patch: Patch, trackType: Track['type'] | 'master'): 
     instrument: patch.instrument,
     fallback: patch.fallback ?? null,
     effects: patch.effects,
-    layout: patch.instrument ? layout : { skin: 'rack', controls: [] },
+    layout: patch.instrument ? layout : trackType === 'audio' ? audioLayout(patch.effects, 'console') : { skin: 'rack', controls: [] },
   };
 }
 
@@ -86,6 +86,8 @@ export function loadPatch(trackId: string, def: PatchDef): void {
       ...(applied.echoSend !== undefined ? { echoSend: applied.echoSend } : {}),
       ...(applied.reverbSend !== undefined ? { reverbSend: applied.reverbSend } : {}),
     });
+    // Guitar and bass patches turn the input noise gate on.
+    if (def.inputGate !== undefined && track.type === 'audio') track.recording = { ...recordingSettings(track), gate: true, gateDb: def.inputGate };
     if (rename) {
       const taken = new Set(d.tracks.filter((x) => x.id !== trackId).map((x) => x.name));
       let name = def.name;
