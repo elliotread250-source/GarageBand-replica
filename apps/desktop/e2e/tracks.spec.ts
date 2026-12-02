@@ -225,8 +225,9 @@ test('ruler: drag in the cycle strip creates the cycle area and click moves the 
     return [s.cycleStart, s.cycleEnd];
   });
   expect(cycle).toEqual([BAR * 2, BAR * 4]);
-  await page.mouse.click(ruler.x + BAR_PX * 6 + 1, ruler.y + 26);
-  await expect(page.getByTestId('lcd-position')).toHaveText('0007 . 1 . 1 . 001');
+  // Bar 3 fits inside the ruler at the smallest window size the CI runner's screen allows.
+  await page.mouse.click(ruler.x + BAR_PX * 2 + 1, ruler.y + 26);
+  await expect(page.getByTestId('lcd-position')).toHaveText('0003 . 1 . 1 . 001');
 });
 
 test('save, edit, revert, reopen from Recent, and close with an unsaved-changes prompt', async () => {
