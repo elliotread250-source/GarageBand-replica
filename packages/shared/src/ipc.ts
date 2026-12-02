@@ -91,7 +91,7 @@ export interface GbrApi {
     recordAppend(id: number, samples: Float32Array): Promise<void>;
     recordFinish(id: number): Promise<{ frames: number }>;
     /** Open dialog for audio or MIDI files to import (several at once). */
-    chooseImport(kind: 'audio' | 'midi'): Promise<string[]>;
+    chooseImport(kind: 'audio' | 'midi' | 'movie'): Promise<string[]>;
     /** Reads a file chosen for import (audio or MIDI extensions only). */
     readExternal(path: string): Promise<Uint8Array>;
     /** The disk path of a file dropped from Explorer (no IPC; empty if unknown). */
@@ -143,7 +143,7 @@ export interface GbrApi {
 
 /** Absolute path ending in .gbrp (Windows or POSIX). Re-checked in the main process. */
 /** File types File > Import accepts. */
-export const IMPORT_EXTENSIONS = /\.(wav|wave|aif|aiff|aifc|flac|mp3|m4a|aac|ogg|oga|opus|mid|midi|smf)$/i;
+export const IMPORT_EXTENSIONS = /\.(wav|wave|aif|aiff|aifc|flac|mp3|m4a|aac|ogg|oga|opus|mid|midi|smf|mp4|m4v|mov|webm)$/i;
 const presetType = z.string().regex(/^[a-z0-9-]{1,40}$/);
 const presetName = z.string().min(1).max(80).regex(/^[^\\/:*?"<>|]+$/);
 const mediaRoot = z.string().min(3).max(4000);
@@ -197,7 +197,7 @@ export const ipcArgSchemas = {
   'media.recordStart': z.tuple([mediaRoot, mediaRel, z.number().int().min(1).max(2), z.number().int().min(8000).max(192000), z.union([z.literal(16), z.literal(24)])]),
   'media.recordAppend': z.tuple([z.number().int().min(1), z.instanceof(Float32Array)]),
   'media.recordFinish': z.tuple([z.number().int().min(1)]),
-  'media.chooseImport': z.tuple([z.enum(['audio', 'midi'])]),
+  'media.chooseImport': z.tuple([z.enum(['audio', 'midi', 'movie'])]),
   'media.readExternal': z.tuple([z.string().min(4).max(4000).refine((p) => IMPORT_EXTENSIONS.test(p), 'unsupported import type')]),
   'presets.list': z.tuple([presetType]),
   'presets.save': z.tuple([presetType, presetName, z.string().max(200_000)]),

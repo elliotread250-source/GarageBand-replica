@@ -10,6 +10,7 @@ import { useProject } from '../state/project';
 import { audio } from './engine-client';
 import { loadGeneralMidi, useSoundLibrary } from './soundfonts';
 import { drummerRegionNotes } from '@gbr/content';
+import { automationKey, engineLanes, masterLanes } from './automation-sync';
 import { ensureClip, useClips } from './clips';
 import { clipForRegion, useVariants } from './variants';
 
@@ -51,6 +52,8 @@ interface Mirror {
   input: string;
   /** Serialized audio segments last sent. */
   audio: string;
+  /** What the engine automates for this track (see automationKey). */
+  automation: string;
 }
 
 /** A track's audio regions as engine segments, each playing its rendered variant when one is needed and ready. */
@@ -129,6 +132,21 @@ function drummerInputsChanged(prevDoc: Project | null, doc: Project, track: Trac
   return false;
 }
 
+/** Posts a track's automation when it changes; when it goes away, the static values apply again. */
+function syncAutomation(mirror: Mirror, track: Track): void {
+  const instrument = playableInstrument(track.patch);
+  const key = automationKey(track.automation, track.automationOn, track.patch, instrument?.typeId ?? null);
+  if (key === mirror.automation) return;
+  const had = mirror.automation !== '';
+  mirror.automation = key;
+  audio.post({ type: 'setAutomation', slot: mirror.slot, lanes: key ? engineLanes(track.automation, track.patch, track.type, instrument?.typeId ?? null) : [] });
+  if (!key && had) {
+    sendStrip(mirror.slot, track, null);
+    audio.post({ type: 'setInstrument', slot: mirror.slot, instrument });
+    audio.post({ type: 'setEffects', slot: mirror.slot, effects: track.patch.effects });
+  }
+}
+
 /** Starts loading every audio file the track's regions play. */
 function loadClipsFor(track: Track): void {
   for (const r of track.regions) if (r.kind === 'audio') void ensureClip(r.fileId);
@@ -150,7 +168,7 @@ function sync(doc: Project): void {
       if (slot === undefined) continue;
       const input = inputFor(doc, track);
       const segments = segmentsFor(doc, track);
-      slots.set(track.id, { slot, track, live, input: JSON.stringify(input), audio: JSON.stringify(segments) });
+      slots.set(track.id, { slot, track, live, input: JSON.stringify(input), audio: JSON.stringify(segments), automation: '' });
       loadClipsFor(track);
       audio.post({
         type: 'setTrack',
@@ -172,6 +190,7 @@ function sync(doc: Project): void {
           reverbSend: track.reverbSend,
         },
       });
+      syncAutomation(slots.get(track.id)!, track);
       continue;
     }
     const prev = mirror.track;
@@ -195,6 +214,7 @@ function sync(doc: Project): void {
       }
       if (prev.regions !== track.regions) loadClipsFor(track);
     }
+    syncAutomation(mirror, track);
     if (mirror.live !== live) audio.setStrip(mirror.slot, 'liveInput', live ? 1 : 0);
     const input = inputFor(doc, track);
     const inputKey = JSON.stringify(input);
@@ -210,6 +230,11 @@ function sync(doc: Project): void {
     audio.post({ type: 'setTrack', slot: mirror.slot, config: null });
     freeSlots.push(mirror.slot);
     slots.delete(id);
+  }
+  if (!prevDoc || prevDoc.master.automation !== doc.master.automation) {
+    audio.post({ type: 'setAutomation', slot: MASTER_SLOT, lanes: masterLanes(doc) });
+    // Without master automation the master fader's own level applies again.
+    if (prevDoc && masterLanes(doc).length === 0) audio.setMasterGain(dbToGain(doc.master.volumeDb));
   }
   if (!prevDoc || prevDoc.master !== doc.master) {
     audio.setMasterGain(dbToGain(doc.master.volumeDb));

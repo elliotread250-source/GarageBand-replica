@@ -205,3 +205,26 @@ Every question therefore takes its default, applied with judgment as recorded he
   nothing is deleted from disk) and installing it brings them back; the choice is a setting. User loops (Add
   Region to Loop Library, MIDI and drummer regions) are saved as JSON in the user's Loops folder with their
   notes written out. Audio regions cannot be added to the library yet (the command stays off for them).
+- Automation (Phase 9). A lane stores breakpoints with a per-segment curve; the engine evaluates every lane
+  once per 128-sample block and sets the strip field or processor parameter directly (strip levels every
+  block, so automation always wins over the fader's own level; parameters only when they change). Volume
+  points are in dB and interpolate in dB; pan in header units. Smart Control lanes are stored in knob
+  positions (0..1) and expanded for the engine into the real parameters the knob drives, sampled twelve times
+  per segment so exponential maps (cutoff, release) stay smooth. Instrument lanes apply only while the engine
+  runs the patch's own instrument, not its synth stand-in. Exports render automation exactly as it plays.
+- Automation view (A) replaces each track header's fader and pan with the lane's parameter menu (track,
+  Smart Controls, the instrument's and every effect's automatable parameters) and an on/off switch. Clicking a
+  lane adds a point, dragging moves the selected points (snapped to the grid), Alt-drag bends a segment, Edit >
+  Delete, Copy and Paste work on selected points, and the region title strips still move regions. Mix > Move
+  Automation with Regions (on by default) carries the points under a region along when it moves or is copied.
+  Mix > Record Automation turns on touch-write: while the song plays, moving a fader, pan or Smart Control
+  writes points at the playhead.
+- Global tracks (Track > Show ...) sit above the tracks and scroll and zoom with them. Arrangement sections
+  move (drag to another section boundary), copy (Alt-drag) and delete with everything in them: regions that
+  cross a section edge are split there, and automation moves along. The tempo track's line is drawn from the
+  tempo map itself, so ramps look as they play. The master track shows the master volume automation, which
+  Mix > Create Volume Fade-Out writes over the last ten seconds of the song.
+- The movie track copies the movie into the project's Movie folder, shows thumbnails along the timeline and a
+  movie window that follows the playhead (and plays with the song); the movie's soundtrack, when the system
+  can decode it, becomes a "Movie Audio" track. Exporting a movie with the song's audio is part of sharing
+  (Phase 10).

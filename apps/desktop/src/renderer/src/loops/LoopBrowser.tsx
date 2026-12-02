@@ -35,8 +35,9 @@ export function LoopBrowser() {
   const volume = usePreview((s) => s.volume);
   const projectKey = useProject((s) => s.doc.key.root);
   const favorites = useMemo(() => new Set(settings?.loops.favorites ?? []), [settings?.loops.favorites]);
-  const removed = settings?.loops.removedPacks ?? [];
-  const all = useMemo(() => availableLoops(removed, user), [removed, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  const removedPacks = settings?.loops.removedPacks;
+  const removed = useMemo(() => removedPacks ?? [], [removedPacks]);
+  const all = useMemo(() => availableLoops(removed, user), [removed, user]);
   const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {

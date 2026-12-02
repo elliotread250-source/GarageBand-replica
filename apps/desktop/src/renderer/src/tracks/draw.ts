@@ -1,5 +1,8 @@
 import { ticksPerBar, ticksPerBeat } from '@gbr/shared';
-import { type DrummerRegion, type Project, type Region, playedNotes, visibleLength } from '@gbr/model';
+import { type DrummerRegion, type Project, type Region, type Track, playedNotes, visibleLength } from '@gbr/model';
+import { curveShape } from '@gbr/engine';
+import { shownParam, staticValue, toLane, useAutomation } from '../automation/params';
+import { useView } from '../state/view';
 import { type DrummerNote, drummerRegionNotes } from '@gbr/content';
 import { type Colors, REGION_TITLE, autoGridTicks, pxPerTick, trackHeight } from './geometry';
 import type { TempoMap } from '@gbr/engine';
@@ -98,7 +101,66 @@ export function drawLanes(ctx: CanvasRenderingContext2D, v: LaneView): void {
       const clipId = r.kind === 'audio' ? clipForRegion(doc, track, r) : '';
       drawRegion(ctx, doc, r, x, y + 1, w, h - 3, selected.has(r.id), track.locked, colors, tempo, width, clipId);
     }
+    if (useView.getState().automation) drawAutomation(ctx, track, y, h, width, scrollX, ppt);
   });
+}
+
+/** Lane geometry for automation: the value band inside a track row. */
+export function automationBand(y: number, h: number): { top: number; bottom: number } {
+  return { top: y + REGION_TITLE + 2, bottom: y + h - 5 };
+}
+
+/** Automation view: regions dimmed, the shown parameter's envelope drawn over them with its points. */
+function drawAutomation(ctx: CanvasRenderingContext2D, track: Track, y: number, h: number, width: number, scrollX: number, ppt: number): void {
+  const param = shownParam(track.id);
+  const lane = track.automation.find((l) => l.param === param);
+  const points = lane?.points ?? [];
+  const { top, bottom } = automationBand(y, h);
+  const yOf = (value: number) => bottom - toLane(param, value, track.patch) * (bottom - top);
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.fillRect(0, y, width, h - 1);
+  const colour = track.automationOn ? '#f5c542' : 'rgba(245,197,66,0.45)';
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if (points.length === 0) {
+    // No points yet: the parameter's own setting, dashed.
+    ctx.setLineDash([4, 3]);
+    const ly = yOf(staticValue(param, track));
+    ctx.moveTo(0, ly);
+    ctx.lineTo(width, ly);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else {
+    const xOf = (tick: number) => tick * ppt - scrollX;
+    ctx.moveTo(0, yOf(points[0]!.value));
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i]!;
+      ctx.lineTo(xOf(p.tick), yOf(p.value));
+      const next = points[i + 1];
+      if (next && p.curve !== 0) {
+        // Curved segment: sampled.
+        for (let k = 1; k < 24; k++) {
+          const f = k / 24;
+          ctx.lineTo(xOf(p.tick + (next.tick - p.tick) * f), yOf(p.value + (next.value - p.value) * curveShape(f, p.curve)));
+        }
+      }
+    }
+    ctx.lineTo(width, yOf(points[points.length - 1]!.value));
+    ctx.stroke();
+    const sel = useAutomation.getState().selection;
+    const chosen = sel && sel.owner === track.id && sel.param === param ? new Set(sel.ticks) : null;
+    for (const p of points) {
+      const px = xOf(p.tick);
+      if (px < -6 || px > width + 6) continue;
+      ctx.beginPath();
+      ctx.arc(px, yOf(p.value), 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = chosen?.has(p.tick) ? '#ffffff' : colour;
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 
 function drawRegion(ctx: CanvasRenderingContext2D, doc: Project, r: Region, x: number, y: number, w: number, h: number, isSelected: boolean, locked: boolean, c: Colors, tempo: TempoMap, viewWidth: number, clipId: string): void {

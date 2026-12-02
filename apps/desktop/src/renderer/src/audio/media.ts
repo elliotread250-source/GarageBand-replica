@@ -44,7 +44,10 @@ export function referencedMedia(doc: Project): string[] {
       for (const take of r.takes ?? []) files.add(take.fileId);
     }
   }
-  return [...files].map((f) => `Audio Files/${f}`);
+  const out = [...files].map((f) => `Audio Files/${f}`);
+  // The movie travels with the project too.
+  if (doc.globals.movie) out.push(`Movie/${doc.globals.movie.fileId}`);
+  return out;
 }
 
 /** Before saving to `manifestPath`: copies media from the current folder if the project is moving. */

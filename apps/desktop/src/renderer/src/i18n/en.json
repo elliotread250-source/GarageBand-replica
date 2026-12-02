@@ -196,7 +196,8 @@
     "nav.prevRegion": "Select Previous Region",
     "nav.nextRegion": "Select Next Region",
     "edit.renderArpeggio": "Render Arpeggio to Region",
-    "edit.convertToMidi": "Convert to MIDI Region"
+    "edit.convertToMidi": "Convert to MIDI Region",
+    "mix.recordAutomation": "Record Automation"
   },
   "group": {
     "projects": "Projects",
@@ -600,7 +601,22 @@
     "drummerSettings": "Drummer Settings",
     "drummerPreset": "Drummer Preset {name}",
     "convertDrummer": "Convert to MIDI Region",
-    "addLoop": "Add Loop {name}"
+    "addLoop": "Add Loop {name}",
+    "automation": "Edit Automation",
+    "automationOn": "Automation On/Off",
+    "deleteAutomation": "Delete Automation",
+    "pasteAutomation": "Paste Automation",
+    "recordAutomation": "Record Automation",
+    "fadeOut": "Volume Fade-Out",
+    "addMarker": "Add Arrangement Marker",
+    "resizeMarker": "Resize Section",
+    "copySection": "Copy Section",
+    "moveSection": "Move Section",
+    "renameMarker": "Rename Section",
+    "deleteSection": "Delete Section",
+    "transposition": "Transposition",
+    "openMovie": "Open Movie",
+    "removeMovie": "Remove Movie"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -1026,5 +1042,39 @@
     "descriptors": "Descriptors",
     "addNeedsRegion": "Select a MIDI or Drummer region first.",
     "saved": "{name} is in My Loops."
+  },
+  "automation": {
+    "volume": "Volume",
+    "pan": "Pan",
+    "echo": "Echo",
+    "reverb": "Reverb",
+    "track": "Track",
+    "smart": "Smart Controls",
+    "on": "Automation on",
+    "parameter": "automation parameter",
+    "deletePoint": "Delete Point",
+    "straighten": "Straight Line"
+  },
+  "global": {
+    "arrangement": "Arrangement",
+    "tempo": "Tempo",
+    "transposition": "Transposition",
+    "movie": "Movie",
+    "master": "Master",
+    "addMarker": "Add arrangement marker",
+    "renameMarker": "Rename Section",
+    "markerName": "Name",
+    "deleteSection": "Delete Section",
+    "tempoRamp": "Ramp to Next Point",
+    "tempoStep": "Hold Until Next Point",
+    "deletePoint": "Delete Point",
+    "songEnd": "End"
+  },
+  "movie": {
+    "open": "Open Movie…",
+    "window": "Movie",
+    "audioTrack": "Movie Audio",
+    "unreadable": "The movie could not be read.",
+    "missing": "The movie {file} is missing from the project folder."
   }
 }

@@ -60,7 +60,7 @@ export const MENUS: MenuDef[] = [
   {
     id: 'mix', label: 'menu.mix',
     items: [
-      c('mix.showAutomation'), c('mix.fadeOut'), c('mix.deleteAutomation'), c('mix.moveAutomationWithRegions'), sep,
+      c('mix.showAutomation'), c('mix.fadeOut'), c('mix.deleteAutomation'), c('mix.moveAutomationWithRegions'), c('mix.recordAutomation'), sep,
       c('mix.resetSolos'), c('mix.unmuteAll'),
     ],
   },

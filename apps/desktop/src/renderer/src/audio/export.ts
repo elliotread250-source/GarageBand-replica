@@ -1,4 +1,5 @@
-import type { EngineMessage } from '@gbr/engine';
+import { type EngineMessage, MASTER_SLOT } from '@gbr/engine';
+import { automationKey, engineLanes, masterLanes } from './automation-sync';
 import { type Project, audioSegments, projectContentEnd, regionEnd } from '@gbr/model';
 import { dbToGain } from '@gbr/shared';
 import type { ExportFormat } from '@gbr/shared';
@@ -96,7 +97,14 @@ export function engineMessages(doc: Project): EngineMessage[] {
         reverbSend: track.reverbSend,
       },
     });
+    // Automation renders exactly as it plays.
+    const instrument = playableInstrument(track.patch);
+    if (automationKey(track.automation, track.automationOn, track.patch, instrument?.typeId ?? null)) {
+      messages.push({ type: 'setAutomation', slot, lanes: engineLanes(track.automation, track.patch, track.type, instrument?.typeId ?? null) });
+    }
   });
+  const master = masterLanes(doc);
+  if (master.length > 0) messages.push({ type: 'setAutomation', slot: MASTER_SLOT, lanes: master });
   return messages;
 }
 

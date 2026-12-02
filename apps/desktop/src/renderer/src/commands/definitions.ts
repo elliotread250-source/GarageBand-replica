@@ -66,6 +66,7 @@ export const COMMAND_DEFS: CommandDef[] = [
   def('editing', 'mix.fadeOut'),
   def('editing', 'mix.deleteAutomation', 'Ctrl+Alt+Shift+Backspace'),
   def('editing', 'mix.moveAutomationWithRegions'),
+  def('editing', 'mix.recordAutomation'),
   // Tracks
   def('tracks', 'track.new', 'Ctrl+Alt+N'),
   def('tracks', 'track.newAudio', 'Ctrl+Alt+A'),

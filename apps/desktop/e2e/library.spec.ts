@@ -111,9 +111,9 @@ test('browse, search and step through patches; the track takes the patch name', 
   // ] and [ step through the current list.
   await page.click('[data-testid="lanes"]', { position: { x: 300, y: 300 } });
   await page.keyboard.press(']');
-  expect((await track0(page)).name).not.toBe('Dark Pad');
+  await expect.poll(async () => (await track0(page)).name).not.toBe('Dark Pad');
   await page.keyboard.press('[');
-  expect((await track0(page)).name).toBe('Dark Pad');
+  await expect.poll(async () => (await track0(page)).name).toBe('Dark Pad');
 
   // Search across every category.
   await page.getByTestId('library-search').fill('harp');

@@ -1,3 +1,7 @@
+import { touchWrite } from '../commands/install-automation';
+import { AutomationRow } from '../automation/AutomationRow';
+import { dbToFader, faderToDb } from '../automation/params';
+import { useView } from '../state/view';
 import { type Track, setTrack } from '@gbr/model';
 import { Icon, type IconName, Knob } from '@gbr/ui-kit';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
@@ -10,14 +14,7 @@ import { edit, endGesture, useProject, view } from '../state/project';
 import styles from './Tracks.module.css';
 
 /** Fader position (0..1) <-> dB. 0.8 is 0 dB, the top is +6 dB, the bottom is silence. */
-export function faderToDb(position: number): number {
-  if (position <= 0.001) return -96;
-  return Math.max(-96, Math.min(6, 60 * Math.log10(position / 0.8)));
-}
-export function dbToFader(db: number): number {
-  if (db <= -95.9) return 0;
-  return Math.min(1, 0.8 * Math.pow(10, db / 60));
-}
+export { faderToDb, dbToFader };
 
 const TYPE_COLORS: Record<Track['type'], string> = { instrument: 'var(--region-midi)', audio: 'var(--region-audio)', drummer: 'var(--region-drummer)' };
 const TYPE_ICONS: Record<Track['type'], IconName> = { instrument: 'keys', audio: 'mic', drummer: 'drum' };
@@ -35,6 +32,7 @@ interface TrackHeaderProps {
 
 export function TrackHeader({ track, index, top, height, selected, anySolo, onReorderStart, dragging }: TrackHeaderProps) {
   const header = useProject((s) => s.doc.ui.header);
+  const automationShown = useView((s) => s.automation);
   const [renaming, setRenaming] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const size = height <= 44 ? 'small' : 'normal';
@@ -104,7 +102,8 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
           {header.monitoring && track.type === 'audio' ? <HeaderButton label={t('track.monitoring')} pressed={track.monitor} lit="var(--monitor)" onClick={() => set(t('undo.monitoring'), { monitor: !track.monitor })} icon="monitor" testId="monitor" /> : null}
           {header.lock ? <HeaderButton label={t('track.lock')} pressed={track.locked} lit="#8e8e93" onClick={() => set(t('undo.lock'), { locked: !track.locked })} icon="lock" testId="lock" /> : null}
         </div>
-        <div className={styles.mixRow}>
+        {automationShown ? <AutomationRow track={track} /> : null}
+        <div className={styles.mixRow} hidden={automationShown}>
           <div className={styles.fader} title={`${t('track.volume')}: ${track.volumeDb <= -95.9 ? '−∞' : track.volumeDb.toFixed(1)} dB`}>
             <div className={styles.faderTrack}>{slot !== undefined ? <LevelMeter slot={slot} /> : null}</div>
             <div className={styles.faderHandle} style={{ left: `${dbToFader(track.volumeDb) * 100}%` }} />
@@ -117,7 +116,11 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
               aria-label={`${track.name} ${t('track.volume')}`}
               aria-valuetext={`${track.volumeDb <= -95.9 ? '−∞' : track.volumeDb.toFixed(1)} dB`}
               data-testid="volume"
-              onChange={(e) => set(t('undo.volume'), { volumeDb: Math.round(faderToDb(Number(e.target.value)) * 10) / 10 }, `vol:${track.id}`)}
+              onChange={(e) => {
+                const db = Math.round(faderToDb(Number(e.target.value)) * 10) / 10;
+                set(t('undo.volume'), { volumeDb: db }, `vol:${track.id}`);
+                touchWrite(track.id, 'volume', db);
+              }}
               onPointerUp={endGesture}
               onKeyUp={endGesture}
               onDoubleClick={() => set(t('undo.volume'), { volumeDb: 0 })}
@@ -133,7 +136,10 @@ export function TrackHeader({ track, index, top, height, selected, anySolo, onRe
             bipolar
             label={`${track.name} ${t('track.pan')}`}
             format={(v) => (v === 0 ? 'C' : v < 0 ? `L${-v}` : `R${v}`)}
-            onChange={(v) => set(t('undo.pan'), { pan: v }, `pan:${track.id}`)}
+            onChange={(v) => {
+              set(t('undo.pan'), { pan: v }, `pan:${track.id}`);
+              touchWrite(track.id, 'pan', v);
+            }}
             onCommit={endGesture}
             testId="pan"
             size={20}

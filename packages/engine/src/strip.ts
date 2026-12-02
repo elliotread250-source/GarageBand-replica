@@ -283,6 +283,9 @@ export class TrackStrip {
         r[i] = this.compR.tap(d);
       }
     }
+    // Waking from silence: start at the current fader, pan and send levels instead of gliding from old ones
+    // (an automated fader that moved while the track was quiet would otherwise let the first notes through).
+    if (!this.active) this.first = true;
     this.active = true;
     return true;
   }

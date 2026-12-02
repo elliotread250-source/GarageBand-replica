@@ -1,9 +1,11 @@
+import { automationPointerDown, pointAt } from '../automation/lane-edit';
+import { useAutomation } from '../automation/params';
 import { addLoop, findLoopAnywhere } from '../loops/actions';
 import { createDrummerRegionAt } from '../drummer/actions';
 import { useClips } from '../audio/clips';
 import { importFiles } from '../audio/import';
 import {
-  type Project, type Region, createEmptyMidiRegion, findRegion, moveRegions, regionEnd, resizeRegion, setLoopEnd, visibleLength,
+  type Project, type Region, createEmptyMidiRegion, deleteAutomationPoints, moveRegionAutomation, setAutomationPoints, findRegion, moveRegions, regionEnd, resizeRegion, setLoopEnd, visibleLength,
 } from '@gbr/model';
 import { ticksPerBar } from '@gbr/shared';
 import { produce } from 'immer';
@@ -92,6 +94,8 @@ export function Lanes() {
   const doc = useProject((s) => s.doc);
   const selection = useSelection((s) => s.regions);
   const { scrollX, scrollY, viewWidth, viewHeight, pendingScrollX } = useView();
+  const automationShown = useView((s) => s.automation);
+  const automationState = useAutomation();
   const scroller = useRef<HTMLDivElement>(null);
   const lanesCanvas = useRef<HTMLCanvasElement>(null);
   const overlayCanvas = useRef<HTMLCanvasElement>(null);
@@ -136,7 +140,7 @@ export function Lanes() {
     const v: LaneView = { doc: shown, width: viewWidth, height: viewHeight, scrollX, scrollY, selected: new Set(preview?.selected ?? selection), colors: colors.current };
     drawGrid(ctx, v);
     drawLanes(ctx, v);
-  }, [shown, selection, preview, scrollX, scrollY, viewWidth, viewHeight, clipsVersion, missingClips]);
+  }, [shown, selection, preview, scrollX, scrollY, viewWidth, viewHeight, clipsVersion, missingClips, automationShown, automationState]);
 
   // Overlay: playhead, rubber band, alignment guide. Redrawn every frame while anything moves.
   useEffect(() => {
@@ -237,6 +241,8 @@ export function Lanes() {
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     const { x, y } = local(e);
+    // Automation view: the lanes edit automation points (region title strips still move regions).
+    if (useView.getState().automation && automationPointerDown(e, x, y)) return;
     const d = useProject.getState().doc;
     const v = useView.getState();
     const hit = hitTest(d, x, y, v.scrollX, v.scrollY);
@@ -289,6 +295,7 @@ export function Lanes() {
       g.copy = e.altKey;
       let newIds: string[] = [];
       const next = produce(d, (draft) => {
+        if (useAutomation.getState().moveWithRegions) moveRegionAutomation(draft, g.ids, delta, trackDelta, e.altKey);
         newIds = moveRegions(draft, g.ids, { delta, trackDelta, copy: e.altKey });
       });
       setPreview({ doc: next, selected: newIds });
@@ -329,7 +336,10 @@ export function Lanes() {
     if (g.kind === 'move') {
       if (!g.started || (g.delta === 0 && g.trackDelta === 0 && !g.copy)) return;
       const { delta, trackDelta, copy } = g;
-      const ids = edit(copy ? t('undo.copyRegions') : t('undo.moveRegions'), (draft) => moveRegions(draft, g.ids, { delta, trackDelta, copy }));
+      const ids = edit(copy ? t('undo.copyRegions') : t('undo.moveRegions'), (draft) => {
+        if (useAutomation.getState().moveWithRegions) moveRegionAutomation(draft, g.ids, delta, trackDelta, copy);
+        return moveRegions(draft, g.ids, { delta, trackDelta, copy });
+      });
       useSelection.getState().set(ids);
       return;
     }
@@ -371,6 +381,17 @@ export function Lanes() {
   const onContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     const { x, y } = local(e);
+    const auto = useView.getState().automation ? pointAt(x, y) : null;
+    if (auto && auto.index >= 0) {
+      const { row, index } = auto;
+      const tick = row.points[index]!.tick;
+      useAutomation.setState({ selection: { owner: row.trackId, param: row.param, ticks: [tick] } });
+      showContextMenu(e, [
+        { kind: 'action', label: t('automation.deletePoint'), run: () => edit(t('undo.deleteAutomation'), (draft) => deleteAutomationPoints(draft, row.trackId, row.param, [tick])) },
+        { kind: 'action', label: t('automation.straighten'), enabled: row.points[index]!.curve !== 0, run: () => edit(t('undo.automation'), (draft) => setAutomationPoints(draft, row.trackId, row.param, row.points.map((p, k) => (k === index ? { ...p, curve: 0 } : p)))) },
+      ]);
+      return;
+    }
     const d = useProject.getState().doc;
     const v = useView.getState();
     const hit = hitTest(d, x, y, v.scrollX, v.scrollY);

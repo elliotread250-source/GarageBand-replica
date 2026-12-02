@@ -2,7 +2,7 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 to 8. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
+- Finished: Phases 0 to 9. Version 0.1.0 (Phases 0 to 3) is built, tested and install-smoke-tested on
   Windows by CI. Phase 4 added audio tracks, recording, the Audio Editor, Tuner and time-stretch. Phase 5 added
   51 effects with editors and presets, plug-in delay compensation, the EQ view and Master tab, Amp Designer,
   Bass Amp Designer, the Pedalboard (39 pedals, A/B router, macros), 113 audio-track patches, 16 master
@@ -15,13 +15,16 @@
   3,359 generated loops in eleven packs, the Loop Browser (buttons and columns, scale, packs, search,
   favourites), in-key and in-sync preview, green, blue and yellow loops added by drag or double-click,
   seamless audio rendering for blue loops, sound pack install and remove, and Add Region to Loop Library.
+  Phase 9 added automation (engine playback, lanes with a parameter menu covering track, Smart Controls and
+  plug-in parameters, points, curves, copy and paste, touch-write, fade-out) and the global tracks
+  (arrangement sections that move, copy and delete, tempo with ramps, transposition, movie, master).
 - Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items follow
   their phases. All seven templates work (Voice, Hip Hop, Electronic and Songwriter arrived with Phase 8). Performance: typical
   32-track sessions fit in one core even on this sandbox's slow vCPU; 16 guitar rigs need about 1.1 cores here
   (see "What Phase 5 verified"), so more engine speed work is planned for Phase 11.
-- Next three steps: (1) Phase 9: automation lanes and global tracks (arrangement, tempo, transposition,
-  movie). (2) Phase 10: Score, Learn to Play and sharing (FLAC, AAC, Ogg, ringtone, stems, MIDI, archive).
-  (3) Phase 11: polish, the acceptance checklist and v1.0.0.
+- Next three steps: (1) Phase 10: Score view, Learn to Play lessons and sharing (FLAC, AAC, Ogg, ringtone,
+  stems, MIDI, archive, movie export). (2) Phase 11: polish, multi-threaded rendering, the acceptance
+  checklist. (3) v1.0.0 and the install command (Rule D).
 - Release v0.1.0 is blocked on one owner action. GitHub refuses every release this repository's Actions
   token tries to create (HTTP 403 "Resource not accessible by integration"), drafts included, although the
   token has `contents: write` and the owner set Workflow permissions to read and write (re-run on
@@ -62,7 +65,7 @@
 | 6 | All instrument engines and the full patch library | Done |
 | 7 | Drummer | Done |
 | 8 | Loops and the Loop Factory | Done |
-| 9 | Automation and global tracks | Not started |
+| 9 | Automation and global tracks | Done (movie export is part of Phase 10 sharing) |
 | 10 | Score, Learn to Play, sharing | Not started |
 | 11 | Polish, acceptance checklist, v1.0.0 | Not started |
 | 12 | VST3 hosting (optional) | Skipped by decision |
@@ -237,12 +240,12 @@
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Everything after Phase 8. In the current build that means: automation lanes and global tracks (arrangement,
-tempo, transposition, movie), Score, lessons, and the Share items other than Export Song to Disk. In the Export
-dialog AAC, FLAC and Ogg are disabled until Phase 10. Track Colour, Change Icon, Freeze and the Groove column
-show "Not available yet". Add Region to Loop Library takes MIDI and drummer regions; audio regions are not
-supported yet. Vocoder Vocal uses the Vocal Transformer's robot voice with an ensemble rather than a
-carrier-driven vocoder (no vocoder effect is listed in section 16.2).
+Everything after Phase 9. In the current build that means: Score, lessons, and the Share items other than
+Export Song to Disk (movie export included). In the Export dialog AAC, FLAC and Ogg are disabled until Phase 10.
+Track Colour, Change Icon, Freeze and the Groove column show "Not available yet". Add Region to Loop Library
+takes MIDI and drummer regions; audio regions are not supported yet. Vocoder Vocal uses the Vocal
+Transformer's robot voice with an ensemble rather than a carrier-driven vocoder (no vocoder effect is listed
+in section 16.2).
 
 ## Needs checking on a real Windows 11 PC
 
@@ -350,13 +353,13 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [x] Sound packs install / remove
 
 ### Automation and arrangement
-- [ ] A shows automation with per-track parameter menu covering volume, pan, sends, Smart Controls and every plug-in parameter
-- [ ] Points, curves, copy / paste, touch-write
-- [ ] Fade-out command
-- [ ] Arrangement markers move / copy / delete sections
-- [ ] Tempo curves
-- [ ] Transposition points
-- [ ] Movie sync + export
+- [x] A shows automation with per-track parameter menu covering volume, pan, sends, Smart Controls and every plug-in parameter
+- [x] Points, curves, copy / paste, touch-write
+- [x] Fade-out command
+- [x] Arrangement markers move / copy / delete sections
+- [x] Tempo curves
+- [x] Transposition points
+- [~] Movie sync + export (sync, thumbnails and movie audio work; export with the song's audio is Phase 10)
 
 ### Lessons
 - [ ] All piano and guitar lessons present

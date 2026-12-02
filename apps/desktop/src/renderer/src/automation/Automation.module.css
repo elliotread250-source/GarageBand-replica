@@ -1,0 +1,80 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.power {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  border: 1px solid var(--separator);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.power[aria-pressed='true'] {
+  background: #f5c542;
+  border-color: #f5c542;
+  color: #1b1b1d;
+}
+.select {
+  min-width: 0;
+  flex: 1;
+  font-size: 11px;
+}
+.global {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--separator);
+  flex: none;
+}
+.globalRow {
+  display: flex;
+  position: relative;
+}
+.globalHeader {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--separator);
+  border-bottom: 1px solid var(--separator);
+  box-sizing: border-box;
+  background: var(--bg-pane);
+}
+.globalHeader button {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 2px;
+}
+.globalLane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-bottom: 1px solid var(--separator);
+  overflow: hidden;
+}
+.globalLane canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.movieWindow {
+  width: 360px;
+}
+.movieWindow video {
+  width: 100%;
+  display: block;
+  background: #000;
+}

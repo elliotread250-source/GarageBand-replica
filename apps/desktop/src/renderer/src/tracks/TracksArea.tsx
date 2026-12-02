@@ -1,3 +1,4 @@
+import { GlobalTracks } from '../automation/GlobalTracks';
 import { moveTrack } from '@gbr/model';
 import { useEffect, useRef, useState } from 'react';
 import { CommandButton } from '../components/CommandButton';
@@ -108,6 +109,7 @@ export function TracksArea() {
           />
         </div>
       </div>
+      <GlobalTracks />
       <div className={styles.body}>
         <div ref={headersRef} className={styles.headers} style={{ width: HEADER_WIDTH }} role="grid" aria-label={t('tracks.headers')}>
           <div className={styles.headersInner} style={{ transform: `translateY(${-scrollY}px)`, height: doc.tracks.length * h }}>

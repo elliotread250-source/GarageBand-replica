@@ -781,9 +781,14 @@ export class Engine {
       const strip = this.tracks[slot]!;
       for (const lane of lanes) {
         const v = evaluateAutomation(lane.points, tick);
-        if (Number.isNaN(v) || v === lane.last) continue;
-        lane.last = v;
+        if (Number.isNaN(v)) continue;
         const t = lane.target;
+        // Strip values are plain fields: set every block, so automation always wins over the fader's own level.
+        // Parameters are only touched when they change (setting one can mean recomputing coefficients).
+        if (t.kind !== 'strip') {
+          if (v === lane.last) continue;
+          lane.last = v;
+        }
         if (t.kind === 'strip') {
           if (t.field === 'gainDb') strip.gain = v <= -96 ? 0 : Math.pow(10, v / 20);
           else if (t.field === 'pan') strip.pan = v < -1 ? -1 : v > 1 ? 1 : v;

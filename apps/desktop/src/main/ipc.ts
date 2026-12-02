@@ -172,8 +172,12 @@ export function registerIpc(ctx: IpcContext): void {
       const filters =
         kind === 'audio'
           ? [{ name: 'Audio Files', extensions: ['wav', 'aif', 'aiff', 'aifc', 'flac', 'mp3', 'm4a', 'aac', 'ogg', 'opus'] }]
-          : [{ name: 'MIDI Files', extensions: ['mid', 'midi', 'smf'] }];
-      const options = { title: kind === 'audio' ? 'Import Audio File' : 'Import MIDI File', defaultPath: app.getPath('music'), filters, properties: ['openFile', 'multiSelections'] as ('openFile' | 'multiSelections')[] };
+          : kind === 'movie'
+            ? [{ name: 'Movies', extensions: ['mp4', 'm4v', 'mov', 'webm'] }]
+            : [{ name: 'MIDI Files', extensions: ['mid', 'midi', 'smf'] }];
+      const title = kind === 'audio' ? 'Import Audio File' : kind === 'movie' ? 'Open Movie' : 'Import MIDI File';
+      const props: ('openFile' | 'multiSelections')[] = kind === 'movie' ? ['openFile'] : ['openFile', 'multiSelections'];
+      const options = { title, defaultPath: app.getPath(kind === 'movie' ? 'videos' : 'music'), filters, properties: props };
       const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
       return result.canceled ? [] : result.filePaths;
     },

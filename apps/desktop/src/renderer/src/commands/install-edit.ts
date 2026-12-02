@@ -1,3 +1,5 @@
+import { copySelectedPoints, deleteSelectedPoints, pastePoints } from '../automation/lane-edit';
+import { useAutomation } from '../automation/params';
 import { DEFAULT_DRUMMER_PATCH, DEFAULT_GUITAR_PATCH_ID, DEFAULT_INSTRUMENT_PATCH, DEFAULT_VOICE_PATCH_ID, applySmart, findPatch } from '@gbr/content';
 import { convertToMidi, setUpDrummerTrack } from '../drummer/actions';
 import {
@@ -26,6 +28,8 @@ const selected = () => useSelection.getState().regions;
 const hasSelection = () => inStudio() && selected().length > 0;
 const selectedTrack = () => doc().tracks.find((tr) => tr.id === doc().ui.selectedTrackId);
 const hasTrack = () => inStudio() && Boolean(selectedTrack());
+/** Automation points selected in automation view. */
+const hasPoints = () => inStudio() && useView.getState().automation && (useAutomation.getState().selection?.ticks.length ?? 0) > 0;
 const toast = (m: string, kind: 'info' | 'warning' | 'error' = 'info') => useUi.getState().toast(m, kind);
 /** A MIDI region on a track whose arpeggiator is on. */
 const arpRegion = (id: string) => {
@@ -228,7 +232,7 @@ export function installEditCommands(): void {
     // Edit
     'edit.undo': { run: undo, enabled: () => inStudio() && history.undoLabel !== null, label: () => (history.undoLabel ? `${t('cmd.edit.undo')} ${history.undoLabel}` : t('cmd.edit.undo')) },
     'edit.redo': { run: redo, enabled: () => inStudio() && history.redoLabel !== null, label: () => (history.redoLabel ? `${t('cmd.edit.redo')} ${history.redoLabel}` : t('cmd.edit.redo')) },
-    'edit.copy': { run: () => copyRegions(doc(), selected()), enabled: hasSelection },
+    'edit.copy': { run: () => copySelectedPoints() || copyRegions(doc(), selected()), enabled: () => hasSelection() || hasPoints() },
     'edit.cut': {
       run: () => {
         copyRegions(doc(), selected());
@@ -237,14 +241,15 @@ export function installEditCommands(): void {
       },
       enabled: hasSelection,
     },
-    'edit.paste': { run: paste, enabled: () => hasTrack() && hasClipboard() },
+    'edit.paste': { run: () => pastePoints() || paste(), enabled: () => hasTrack() && (hasClipboard() || (useView.getState().automation && useAutomation.getState().clipboard.length > 0)) },
     'edit.pasteReplace': { run: paste, enabled: () => hasTrack() && hasClipboard() },
     'edit.delete': {
       run: () => {
+        if (deleteSelectedPoints()) return;
         edit(t('undo.delete'), (d) => deleteRegions(d, selected()));
         useSelection.getState().clear();
       },
-      enabled: hasSelection,
+      enabled: () => hasSelection() || hasPoints(),
     },
     'edit.deleteAndMove': {
       run: () => {

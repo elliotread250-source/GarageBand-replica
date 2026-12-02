@@ -1,3 +1,4 @@
+import { touchWrite } from '../commands/install-automation';
 import {
   ALL_PATCHES, AUDIO_PATCHES, MASTER_PATCHES, type PatchDef, applySmart, applySmartToPatch, audioLayout, defaultSmart, findPatch, samplerLayout, synthLayout,
 } from '@gbr/content';
@@ -113,6 +114,7 @@ export function setSmart(trackId: string, controlId: string, value: number): voi
       }),
     { coalesce: `smart:${trackId}:${controlId}` },
   );
+  if (owner.type !== 'master') touchWrite(trackId, `smart:${controlId}`, value);
 }
 
 /** Loads a master patch. */

@@ -274,3 +274,33 @@ export function setTranspositionPoint(p: Project, tick: number, semitones: numbe
 export function deleteTranspositionPoint(p: Project, tick: number): void {
   p.globals.transposition = p.globals.transposition.filter((pt) => pt.tick !== tick);
 }
+
+/**
+ * Mix > Move Automation with Regions: the points under each region go where the region goes (same parameter on
+ * the target track). Call before moving the regions, with the same delta.
+ */
+export function moveRegionAutomation(p: Project, ids: readonly string[], delta: number, trackDelta = 0, copy = false): void {
+  for (const id of ids) {
+    const trackIndex = p.tracks.findIndex((t) => t.regions.some((r) => r.id === id));
+    if (trackIndex < 0) continue;
+    const from = p.tracks[trackIndex]!;
+    const to = p.tracks[Math.max(0, Math.min(p.tracks.length - 1, trackIndex + trackDelta))]!;
+    if (from.locked || to.locked) continue;
+    const r = from.regions.find((x) => x.id === id)!;
+    const start = r.start;
+    const end = regionEnd(r);
+    for (const lane of from.automation) {
+      const inside = lane.points.filter((pt) => pt.tick >= start && pt.tick < end);
+      if (inside.length === 0) continue;
+      if (!copy) lane.points = lane.points.filter((pt) => !(pt.tick >= start && pt.tick < end));
+      let target = to.automation.find((l) => l.param === lane.param);
+      if (!target) {
+        target = { param: lane.param, points: [] };
+        to.automation.push(target);
+      }
+      const moved = inside.map((pt) => ({ ...pt, tick: Math.max(0, pt.tick + delta) }));
+      const ticks = new Set(moved.map((pt) => pt.tick));
+      target.points = [...target.points.filter((pt) => !ticks.has(pt.tick)), ...moved].sort((a, b) => a.tick - b.tick);
+    }
+  }
+}

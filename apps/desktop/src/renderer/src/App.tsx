@@ -1,3 +1,5 @@
+import { MovieWindow } from './automation/Movie';
+import { installAutomationCommands } from './commands/install-automation';
 import { AddLoopDialog, SoundPacksDialog } from './loops/LoopDialogs';
 import type { AppInfo } from '@gbr/shared';
 import { useEffect, useState } from 'react';
@@ -42,6 +44,7 @@ import { useUi } from './state/ui';
 installShellCommands();
 installTransportCommands();
 installEditCommands();
+installAutomationCommands();
 trackEditedState();
 
 export function App() {
@@ -113,6 +116,7 @@ export function App() {
       {dialog === 'exportSong' ? <ExportDialog /> : null}
       {dialog === 'calibrate' ? <CalibrateDialog /> : null}
       {dialog === 'soundPacks' ? <SoundPacksDialog /> : null}
+      <MovieWindow />
       {dialog === 'addLoop' ? <AddLoopDialog /> : null}
       <ExportProgress />
       <AskDialogHost />
