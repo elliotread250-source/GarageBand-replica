@@ -68,6 +68,7 @@ export function installShellCommands(): void {
     'help.shortcuts': { run: () => ui().openDialog('shortcuts') },
     'help.reportIssue': { run: () => void window.gbr.app.openExternal('issues') },
     'help.userGuide': { run: () => ui().openDialog('userGuide') },
+    'file.transcribe': { run: () => ui().openDialog('transcribe') },
     'file.compose': { run: () => (ui().hasProject ? ui().openDialog('compose') : (useChooser.setState({ section: 'compose' }), ui().showChooser())) },
     'help.checkUpdates': { run: () => void import('../help/updates').then((m) => m.checkForUpdates()) },
     'help.tour': { run: () => void import('../help/Tour').then((m) => m.startTour()) },

@@ -10,6 +10,9 @@ All notable changes to GarageBand Replica are recorded here. Versions follow sem
   as note names) and the composer writes it as a full arrangement with a drummer, chords, bass, melody, pads
   and sections. Try Another, add to the open project, or build it around a melody you played. Runs on the
   computer, free and offline.
+- Turn a Recording into Instruments: choose an MP3 (or WAV, M4A, FLAC, OGG) and the app finds its tempo, key,
+  chords, bass, tune and drum pattern, then rebuilds the song with its own instruments as a band, electronic
+  set, orchestra or solo piano, with the original kept on a muted track for comparison.
 
 ## 1.0.0 (2026-12-02)
 

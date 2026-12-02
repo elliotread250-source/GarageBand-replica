@@ -11,6 +11,7 @@ import { audio } from './audio/engine-client';
 import { liveNoteOff, liveNoteOn, useLiveNotes } from './audio/live-notes';
 import { LessonView } from './lessons/LessonView';
 import { ComposeDialog } from './compose/ComposeDialog';
+import { TranscribeDialog } from './transcribe/TranscribeDialog';
 import { UserGuide } from './help/UserGuide';
 import { Tour, useFirstRunTour } from './help/Tour';
 import { checkForUpdatesQuietly } from './help/updates';
@@ -137,6 +138,7 @@ export function App() {
       {dialog === 'addLoop' ? <AddLoopDialog /> : null}
       {dialog === 'userGuide' ? <UserGuide /> : null}
       {dialog === 'compose' ? <ComposeDialog /> : null}
+      {dialog === 'transcribe' ? <TranscribeDialog /> : null}
       <ExportProgress />
       <AskDialogHost />
       {view === 'studio' || view === 'lesson' ? <MusicalTypingWindow /> : null}

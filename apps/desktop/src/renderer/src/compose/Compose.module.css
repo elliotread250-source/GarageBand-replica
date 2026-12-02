@@ -90,3 +90,8 @@
 .go {
   align-self: flex-start;
 }
+
+.chooserPane .example {
+  display: block;
+  margin-top: 14px;
+}

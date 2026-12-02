@@ -20,6 +20,7 @@ export const COMMAND_DEFS: CommandDef[] = [
   def('projects', 'file.new', 'Ctrl+N'),
   def('projects', 'file.open', 'Ctrl+O'),
   def('projects', 'file.compose', 'Ctrl+Shift+N'),
+  def('projects', 'file.transcribe'),
   def('projects', 'file.clearRecent'),
   def('projects', 'file.close', 'Ctrl+W'),
   def('projects', 'file.save', 'Ctrl+S'),

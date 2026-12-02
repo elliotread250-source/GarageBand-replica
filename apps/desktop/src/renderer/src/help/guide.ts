@@ -42,6 +42,16 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: 'transcribe',
+    title: 'Turn a Recording into Instruments',
+    paragraphs: [
+      'File > Turn a Recording into Instruments (also in the Project Chooser under Compose a Song) listens to a song file, such as an MP3, WAV, M4A, FLAC or OGG, and plays it back with the app\'s own instruments. Choose the file and wait a few seconds while it finds the beat, the key, the chords, the bass line, the tune and the drum pattern.',
+      'When it has finished it shows what it heard: the tempo, the key, how many bars, how many tune notes, whether there are drums and the chords in order. Pick who plays it (a band, electronic, an orchestra or just piano) and click Make the Song. You get a project at the song\'s tempo and key with Drums, Bass, Chords and Tune tracks, every part as ordinary MIDI you can edit in the Piano Roll, and the song\'s sections marked on the arrangement track.',
+      'Keep the original underneath (on by default) places the recording itself on a muted audio track called Original Recording, lined up with the bars, so you can unmute it and compare or play along.',
+      'It works best on songs with a steady beat and a clear tune. It hears one tune line, the main chords and the bass; it does not separate vocals from a busy mix perfectly or pick out every instrument, so expect to tidy a few notes. Like the composer, it runs on this computer, is free and sends nothing anywhere.',
+    ],
+  },
+  {
     id: 'tracks',
     title: 'Tracks',
     paragraphs: [

@@ -300,3 +300,11 @@ Every question therefore takes its default, applied with judgment as recorded he
   That keeps it free, offline, private, instant and repeatable (the same words make the same song; Try
   Another changes the seed), and every part lands as editable MIDI and drummer regions with real patches.
   It does not write lyrics or sing.
+- Turn a Recording into Instruments (after 1.0.0). Transcription is signal processing written into the engine
+  package, not a model or service: a semitone pitchgram from an STFT, spectral-flux onsets in three bands, a
+  comb-filter tempo search with a prior around 112 BPM and a least-squares grid fit, Krumhansl key finding,
+  Viterbi over 24 triads for chords, harmonic salience for bass, Viterbi for one tune line and a sixteenth
+  grid for kick, snare and hats (with decay, flatness and presence checks so bass notes do not read as kicks).
+  It runs in a Web Worker so the window stays responsive, a three-minute song takes a few seconds, and it is
+  free, offline and private. The result is honest about its limits: one tune line, main triads, no source
+  separation. The original file is kept on a muted track lined up to bar 1 so the user can compare.

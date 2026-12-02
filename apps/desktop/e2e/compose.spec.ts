@@ -77,7 +77,7 @@ test('a described song is composed into a project with a band, sections and a dr
   await page.evaluate(() => {
     const doc = window.__gbrTest.useProject.getState().doc as unknown as { globals: { arrangement: { name: string; start: number }[] } };
     const chorus = doc.globals.arrangement.find((m) => m.name === 'Chorus')!;
-    window.__gbrTest.audio.locate(chorus.start);
+    (window.__gbrTest.audio as unknown as { locate(tick: number): void }).locate(chorus.start);
   });
   await page.keyboard.press('Space');
   expect(await masterPeak(page, 2500)).toBeGreaterThan(0.02);

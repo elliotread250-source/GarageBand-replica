@@ -170,6 +170,9 @@ export function ChooserCompose() {
       <button className={`${dialogs.button} ${dialogs.primary} ${styles.go}`} disabled={controller.busy} onClick={() => void controller.go(useComposer.getState().variation)} data-testid="compose-go">
         {t('compose.compose')}
       </button>
+      <button className={styles.example} onClick={() => useUi.getState().openDialog('transcribe')} data-testid="compose-from-recording">
+        {t('compose.fromRecording')}
+      </button>
     </div>
   );
 }

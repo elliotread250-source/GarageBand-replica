@@ -36,7 +36,7 @@ test('the main views pass the accessibility checks', async () => {
   await page.keyboard.press('e');
   await page.keyboard.press('o');
   expect(await problems(page), 'studio with Smart Controls, Editor and Loop Browser').toEqual([]);
-  for (const [menu, id] of [['help', 'help.userGuide'], ['help', 'help.shortcuts'], ['share', 'share.exportSong'], ['file', 'file.compose']] as const) {
+  for (const [menu, id] of [['help', 'help.userGuide'], ['help', 'help.shortcuts'], ['share', 'share.exportSong'], ['file', 'file.compose'], ['file', 'file.transcribe']] as const) {
     await command(page, menu, id);
     expect(await problems(page), id).toEqual([]);
     await page.keyboard.press('Escape');

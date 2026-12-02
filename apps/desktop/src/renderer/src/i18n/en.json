@@ -199,7 +199,8 @@
     "edit.convertToMidi": "Convert to MIDI Region",
     "mix.recordAutomation": "Record Automation",
     "help.tour": "Getting Started Tour",
-    "file.compose": "Compose a Song…"
+    "file.compose": "Compose a Song…",
+    "file.transcribe": "Turn a Recording into Instruments…"
   },
   "group": {
     "projects": "Projects",
@@ -1360,6 +1361,51 @@
     "tryAnother": "Try Another",
     "tryAnotherTip": "Writes a different song from the same description",
     "undo": "Compose a Song",
-    "made": "“{title}” is ready. Press Space to play it."
+    "made": "“{title}” is ready. Press Space to play it.",
+    "fromRecording": "Or start from a recording: turn an MP3 or other song file into instruments…"
+  },
+  "transcribe": {
+    "title": "Turn a Recording into Instruments",
+    "intro": "Choose a song file (MP3, WAV, M4A, FLAC, OGG or a movie) and the app listens to it: it finds the tempo and the bars, the key, the chords, the bass line, the main tune and the drum pattern, then plays them with instruments on separate tracks you can edit. The original can sit underneath, muted, so you can compare.",
+    "choose": "Choose a Song File…",
+    "progress": "Listening progress",
+    "stage": {
+      "decoding": "Opening the file…",
+      "listening": "Listening…",
+      "tempo": "Finding the beat and the bars…",
+      "harmony": "Working out the key and chords…",
+      "melody": "Following the tune…",
+      "drums": "Writing the drum pattern…",
+      "done": "Done"
+    },
+    "failed": "That file could not be turned into instruments: {detail}",
+    "noAudio": "The file holds no audio",
+    "heard": "Heard:",
+    "bars": "{n} bars",
+    "notes": "{n} tune notes",
+    "drums": "drums",
+    "noDrums": "no drums",
+    "chords": "Chords: {chords}",
+    "style": "Play it with",
+    "styles": {
+      "band": "Band",
+      "electronic": "Electronic",
+      "orchestra": "Orchestra",
+      "piano": "Solo piano"
+    },
+    "keep": "Keep the original recording on a muted track, lined up with the instruments",
+    "local": "This runs on this computer, free and offline. It works best on clear recordings with a steady beat, and gives you a sketch of the song to edit, not an exact copy. Singing becomes the tune on an instrument; words are not kept.",
+    "make": "Make Song",
+    "made": "“{name}” is now played by instruments. Press Space to play it.",
+    "original": "Keep Original",
+    "part": "Part {label}",
+    "track": {
+      "drums": "Drums",
+      "bass": "Bass",
+      "chords": "Chords",
+      "melody": "Tune",
+      "piano": "Piano",
+      "original": "Original Recording"
+    }
   }
 }

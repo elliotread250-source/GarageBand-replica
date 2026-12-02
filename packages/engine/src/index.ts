@@ -8,6 +8,7 @@ export * from './registry';
 export * from './metronome';
 export * from './strip';
 export * from './analysis';
+export * from './transcribe';
 export * from './wav';
 export * from './audio-player';
 export * from './input';
