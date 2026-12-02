@@ -47,7 +47,7 @@ test('the New Track dialog creates several instrument tracks with numbered names
   await page.click('[data-kind="instrument"]');
   await page.getByTestId('new-track-create').click();
   await expect(page.locator('[data-track]')).toHaveCount(3);
-  expect((await docOf(page)).tracks.map((tr) => tr.name)).toEqual(['Soft Analog Keys', 'Soft Analog Keys 2', 'Soft Analog Keys 3']);
+  expect((await docOf(page)).tracks.map((tr) => tr.name)).toEqual(['Classic Electric Piano', 'Classic Electric Piano 2', 'Classic Electric Piano 3']);
   // The Drummer tile waits for Phase 7 and says so.
   await page.keyboard.press('Control+Alt+n');
   await expect(page.locator('[data-kind="drummer"]')).toBeDisabled();
@@ -173,7 +173,7 @@ test('track headers: mute, solo, volume, pan, rename and reorder', async () => {
   await page.mouse.down();
   await page.mouse.move(box.x + 30, box.y + box.height * 1.6, { steps: 8 });
   await page.mouse.up();
-  expect((await docOf(page)).tracks.map((tr) => tr.name)).toEqual(['Soft Analog Keys 2', 'Lead Line']);
+  expect((await docOf(page)).tracks.map((tr) => tr.name)).toEqual(['Classic Electric Piano 2', 'Lead Line']);
 });
 
 test('LCD: type tempo, choose key and time signature, tap tempo, type a position', async () => {

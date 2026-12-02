@@ -39,9 +39,12 @@ Every question therefore takes its default, applied with judgment as recorded he
   `gh api` instead of `gh run watch`.
 - Railway. The owner's usual GitHub to Railway deployment pipeline does not apply to a Windows desktop
   installer. Releases ship through GitHub Actions and GitHub Releases as section 23 specifies.
-- Default instrument patch. The specification makes "Classic Electric Piano" the default for new software
-  instrument tracks. That sound needs the electric piano engine (E6, Phase 6). Until then new instrument tracks
-  load "Soft Analog Keys", an analog synth patch, and the default switches when E6 lands.
+- Default instrument patch. New software instrument tracks load "Classic Electric Piano" as the specification
+  says. Until the electric piano engine (E6, Phase 6) exists it plays the General MIDI electric piano sample
+  from the bundled SoundFont; Phase 6 moves the patch onto E6.
+- Sampled patches until Phase 6. The first Library patches are built on the General MIDI SoundFont (with level,
+  brightness, envelope and width settings per patch) and on the analog synth. Phase 6 replaces many of them with
+  the dedicated engines (E3-E13) while keeping the names, so projects keep working.
 - Selection is not part of the document or the undo history (as in GarageBand). Zoom, scroll, selected track,
   grid and track height are saved with the project but do not mark it as edited and are not undoable.
 - Native application menu removed. Electron's default menu grabbed the Alt key and added accelerators such as
@@ -53,4 +56,7 @@ Every question therefore takes its default, applied with judgment as recorded he
 - Patch loudness. Section 13 asks for patches "balanced to about -12 dBFS RMS at velocity 100". Applied to a
   single note that leaves no headroom: a four-note chord would peak above 0 dBFS. Patches are calibrated so a
   single held note at velocity 100 measures about -16 dBFS RMS (gate: -19 to -13, peak below -4 dBFS), which
-  puts a typical chord near -12 dBFS RMS. The audition tool in Phase 6 enforces the same window per patch.
+  puts a typical chord near -12 dBFS RMS. Struck and plucked sounds have high crest factors, so calibration uses
+  -16 dBFS RMS or a -6 dBFS peak, whichever is quieter (gate: peak at most -3 dBFS, and either RMS within -19 to
+  -13 or peak-limited). `packages/content/src/patches/levels.json` holds the measured offsets; regenerate with
+  `CALIBRATE=1 pnpm exec vitest run packages/content/src/patches` after fetching the SoundFont.
