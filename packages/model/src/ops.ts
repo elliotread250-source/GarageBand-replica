@@ -3,7 +3,7 @@ import { MAX_TRACKS } from '@gbr/shared';
 import { createMidiRegion, createTrack } from './create';
 import { newId } from './ids';
 import { clearRange, findRegion, findTrack, isLooped, playedNotes, regionEnd, sortRegions, trackAccepts, trimLeft, trimRight, visibleLength } from './regions';
-import type { MidiRegion, Note, Patch, Project, Region, Track, TrackType } from './schema';
+import type { ControllerEvent, MidiRegion, Note, Patch, Project, Region, Track, TrackType } from './schema';
 
 /**
  * Editing operations. Each mutates a draft project (an Immer draft inside the
@@ -396,6 +396,17 @@ export function setNotes(p: Project, regionId: string, notes: readonly Note[]): 
     .sort((a, b) => a.tick - b.tick || a.pitch - b.pitch);
   // Edits apply to the active take.
   if (r.takes && r.activeTake !== undefined && r.takes[r.activeTake]) r.takes[r.activeTake]!.notes = clone(r.notes);
+}
+
+/** Replaces a MIDI region's controller events (editor controller lanes). */
+export function setControllers(p: Project, regionId: string, controllers: readonly ControllerEvent[]): void {
+  const ref = findRegion(p, regionId);
+  if (!ref || ref.track.locked || ref.region.kind !== 'midi') return;
+  const r = ref.region;
+  r.controllers = controllers
+    .map((c) => ({ tick: Math.max(0, Math.round(c.tick)), controller: c.controller, value: Math.max(0, Math.min(c.controller === -1 ? 16383 : 127, Math.round(c.value))) }))
+    .sort((a, b) => a.tick - b.tick);
+  if (r.takes && r.activeTake !== undefined && r.takes[r.activeTake]) r.takes[r.activeTake]!.controllers = clone(r.controllers);
 }
 
 // ------------------------------------------------------------------ project

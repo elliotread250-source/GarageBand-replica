@@ -26,6 +26,13 @@ export function installShellCommands(): void {
     'view.library': { run: () => ui().toggleLibrary(), enabled: inStudio, checked: () => ui().library },
     'view.quickHelp': { run: () => ui().toggleQuickHelp(), checked: () => ui().quickHelp },
     'view.smartControls': { run: () => ui().toggleBottom('smartControls'), enabled: inStudio, checked: () => ui().bottom === 'smartControls' },
+    'editor.pianoRoll': {
+      run: () => {
+        void import('../editors/piano-roll-state').then((m) => m.usePianoRoll.setState({ tab: 'pianoRoll' }));
+        if (ui().bottom !== 'editor') ui().toggleBottom('editor');
+      },
+      enabled: inStudio,
+    },
     'view.editor': { run: () => ui().toggleBottom('editor'), enabled: inStudio, checked: () => ui().bottom === 'editor' },
     'view.loopBrowser': { run: () => ui().toggleRight('loops'), enabled: inStudio, checked: () => ui().right === 'loops' },
     'view.notePad': { run: () => ui().toggleRight('notepad'), enabled: inStudio, checked: () => ui().right === 'notepad' },

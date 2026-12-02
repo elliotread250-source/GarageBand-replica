@@ -98,6 +98,10 @@ importers:
       '@gbr/model':
         specifier: workspace:*
         version: link:../model
+    devDependencies:
+      '@gbr/engine':
+        specifier: workspace:*
+        version: link:../engine
 
   packages/engine:
     dependencies:

@@ -50,3 +50,7 @@ Every question therefore takes its default, applied with judgment as recorded he
   click on the dimmed old area turns it back on. With Cycle on, edges resize, the middle moves, a click toggles.
 - Project Backups. Choosing a backup loads it in place of the open project (marked edited); saving then writes
   it over the project. The backup files themselves are never changed.
+- Patch loudness. Section 13 asks for patches "balanced to about -12 dBFS RMS at velocity 100". Applied to a
+  single note that leaves no headroom: a four-note chord would peak above 0 dBFS. Patches are calibrated so a
+  single held note at velocity 100 measures about -16 dBFS RMS (gate: -19 to -13, peak below -4 dBFS), which
+  puts a typical chord near -12 dBFS RMS. The audition tool in Phase 6 enforces the same window per patch.

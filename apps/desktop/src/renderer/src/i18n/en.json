@@ -556,7 +556,20 @@
     "captureLast": "Capture Last Performance",
     "selectTake": "Select Take",
     "deleteTake": "Delete Take",
-    "deleteUnusedTakes": "Delete Unused Takes"
+    "deleteUnusedTakes": "Delete Unused Takes",
+    "createNote": "Create Note",
+    "moveNotes": "Move Notes",
+    "copyNotes": "Copy Notes",
+    "resizeNotes": "Resize Notes",
+    "deleteNotes": "Delete Notes",
+    "transposeNotes": "Transpose Notes",
+    "nudgeNotes": "Nudge Notes",
+    "quantizeNotes": "Quantize Notes",
+    "velocity": "Velocity",
+    "transpose": "Transpose",
+    "addControllerPoint": "Add Controller Point",
+    "moveControllerPoint": "Move Controller Point",
+    "deleteControllerPoint": "Delete Controller Point"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -633,5 +646,34 @@
     "nothingToCapture": "There is no recent performance to capture.",
     "take": "Take {n}",
     "deleteTakeN": "Delete Take {n}"
+  },
+  "editor": {
+    "inspector": "Editor inspector",
+    "region": "Region",
+    "notes": "Notes",
+    "noteCount": "{count} notes selected",
+    "timeQuantize": "Time Quantize",
+    "velocity": "Velocity",
+    "name": "Name",
+    "off": "Off",
+    "strength": "Strength",
+    "transpose": "Transpose",
+    "velocityOffset": "Velocity",
+    "controller": "Controller",
+    "showLane": "Show the controller lane",
+    "midiOut": "Play notes when they are clicked or moved",
+    "midiOutShort": "MIDI Out",
+    "untitledRegion": "Untitled",
+    "laterKind": "The Audio Editor and Drummer Editor arrive in later phases of the build.",
+    "cc": {
+      "modulation": "Modulation",
+      "pitchBend": "Pitch Bend",
+      "sustain": "Sustain",
+      "expression": "Expression",
+      "footControl": "Foot Control",
+      "aftertouch": "Aftertouch",
+      "volume": "Volume",
+      "pan": "Pan"
+    }
   }
 }

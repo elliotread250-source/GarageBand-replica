@@ -1,5 +1,6 @@
 import { Icon } from '@gbr/ui-kit';
 import { useState } from 'react';
+import { EditorPane } from '../editors/EditorPane';
 import { t } from '../i18n';
 import { useUi } from '../state/ui';
 import styles from './Shell.module.css';
@@ -25,6 +26,13 @@ export function Library({ width }: { width: number }) {
 export function BottomPane({ height }: { height: number }) {
   const bottom = useUi((s) => s.bottom);
   if (!bottom) return null;
+  if (bottom === 'editor') {
+    return (
+      <section className={styles.pane} style={{ height, flex: 'none' }} aria-label={t('cmd.view.editor')}>
+        <EditorPane />
+      </section>
+    );
+  }
   const isSmart = bottom === 'smartControls';
   return (
     <section

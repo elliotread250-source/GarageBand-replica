@@ -15,5 +15,8 @@
   },
   "dependencies": {
     "@gbr/model": "workspace:*"
+  },
+  "devDependencies": {
+    "@gbr/engine": "workspace:*"
   }
 }
