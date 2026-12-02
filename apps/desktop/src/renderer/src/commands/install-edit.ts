@@ -2,9 +2,10 @@ import { DEFAULT_DRUMMER_PATCH, DEFAULT_GUITAR_PATCH_ID, DEFAULT_INSTRUMENT_PATC
 import {
   type Project, type SplitNotePolicy, TrackLimitError, type TrackType, addRegion, addTrack, clearSolos, deleteAndMove, deleteRegions,
   deleteTracks, deleteUnusedTracks, duplicateTrack, findRegion, joinMidiRegions, notesCross, projectContentEnd, regionEnd,
-  recordingSettings, setRegions, setTrack, splitRegions, toggleLoop, unmuteAll,
+  recordingSettings, renderArpeggiosToRegions, setRegions, setTrack, splitRegions, toggleLoop, unmuteAll,
 } from '@gbr/model';
-import { ticksPerBar } from '@gbr/shared';
+import { PPQ, ticksPerBar } from '@gbr/shared';
+import { renderArpeggio } from '@gbr/engine';
 import type { MenuEntry } from '../components/Menu';
 import { t } from '../i18n';
 import { clipboardAt, copyRegions, hasClipboard } from '../state/clipboard';
@@ -25,6 +26,11 @@ const hasSelection = () => inStudio() && selected().length > 0;
 const selectedTrack = () => doc().tracks.find((tr) => tr.id === doc().ui.selectedTrackId);
 const hasTrack = () => inStudio() && Boolean(selectedTrack());
 const toast = (m: string, kind: 'info' | 'warning' | 'error' = 'info') => useUi.getState().toast(m, kind);
+/** A MIDI region on a track whose arpeggiator is on. */
+const arpRegion = (id: string) => {
+  const ref = findRegion(doc(), id);
+  return ref?.region.kind === 'midi' && Boolean(ref.track.patch.arp) && (ref.track.patch.arp?.state.on ?? 1) >= 0.5;
+};
 
 /** A new track's patch and sends: microphone tracks start with Natural Vocal, guitar or bass tracks with Clean Combo. */
 function patchFor(type: TrackType, guitar = false) {
@@ -258,6 +264,19 @@ export function installEditCommands(): void {
         useSelection.getState().set(ids);
       },
       enabled: () => hasSelection() && selected().length > 1,
+    },
+    // Render Arpeggio to Region: the arpeggiated notes become the region's notes; that track's arpeggiator goes off.
+    'edit.renderArpeggio': {
+      run: () => {
+        const ids = selected().filter(arpRegion);
+        if (ids.length === 0) return;
+        let switched: string[] = [];
+        edit(t('undo.renderArpeggio'), (d) => {
+          switched = renderArpeggiosToRegions(d, ids, (notes, state) => renderArpeggio(notes, state, PPQ));
+        });
+        if (switched.length > 0) toast(t('arp.rendered'));
+      },
+      enabled: () => hasSelection() && selected().some(arpRegion),
     },
     'edit.loop': { run: () => edit(t('undo.loop'), (d) => toggleLoop(d, selected(), projectContentEnd(d))), enabled: hasSelection },
     'edit.quantize': {

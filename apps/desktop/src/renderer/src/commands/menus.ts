@@ -30,7 +30,7 @@ export const MENUS: MenuDef[] = [
     items: [
       c('edit.undo'), c('edit.redo'), sep, c('edit.cut'), c('edit.copy'), c('edit.paste'), c('edit.pasteReplace'),
       c('edit.delete'), c('edit.deleteAndMove'), sep, c('edit.selectAll'), c('edit.deselectAll'), sep,
-      c('edit.split'), c('edit.join'), c('edit.loop'), c('edit.quantize'), c('edit.renameRegions'),
+      c('edit.split'), c('edit.join'), c('edit.renderArpeggio'), c('edit.loop'), c('edit.quantize'), c('edit.renameRegions'),
       c('edit.addToLoopLibrary'), sep, c('edit.addArrangementMarker'), c('edit.cutSection'),
       sub('menu.tempo', [c('tempo.addPoint'), c('tempo.deletePoints')]),
       sub('menu.transposition', [c('transposition.addPoint'), c('transposition.deletePoints')]), sep,

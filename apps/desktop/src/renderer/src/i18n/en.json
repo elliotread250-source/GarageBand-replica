@@ -193,7 +193,8 @@
     "editor.score": "Score",
     "editor.flex": "Toggle Flex",
     "nav.prevRegion": "Select Previous Region",
-    "nav.nextRegion": "Select Next Region"
+    "nav.nextRegion": "Select Next Region",
+    "edit.renderArpeggio": "Render Arpeggio to Region"
   },
   "group": {
     "projects": "Projects",
@@ -591,7 +592,9 @@
     "flex": "Flex",
     "loadPreset": "Load Preset “{name}”",
     "masterVolume": "Master Volume",
-    "masterPan": "Master Pan"
+    "masterPan": "Master Pan",
+    "renderArpeggio": "Render Arpeggio",
+    "arpeggiator": "Arpeggiator"
   },
   "lanes": {
     "createMidiRegion": "Create Empty MIDI Region",
@@ -757,7 +760,10 @@
     "masterPatch": "Master Patch",
     "masterVolume": "Volume",
     "masterPan": "Pan",
-    "analyzer": "Analyzer"
+    "analyzer": "Analyzer",
+    "arpeggiatorHint": "Arpeggiator on or off (plays held notes one at a time, in time with the song)",
+    "arpPresets": "Arpeggio",
+    "arpEdit": "Arpeggiator settings"
   },
   "export": {
     "title": "Export Song to Disk",
@@ -892,5 +898,8 @@
     "none": "None",
     "cc": "CC",
     "ccHint": "MIDI controller number (0 = off). 11 is the expression pedal."
+  },
+  "arp": {
+    "rendered": "The arpeggio is now in the region; the track’s arpeggiator was turned off so it does not play twice."
   }
 }

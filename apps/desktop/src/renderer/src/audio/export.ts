@@ -83,6 +83,7 @@ export function engineMessages(doc: Project): EngineMessage[] {
       config: {
         instrument: playableInstrument(track.patch),
         effects: track.patch.effects,
+        arp: track.patch.arp ?? null,
         liveInput: false,
         events: trackEvents(doc, track),
         audio: audioSegments(track, (r) => clipForRegion(doc, track, r)),

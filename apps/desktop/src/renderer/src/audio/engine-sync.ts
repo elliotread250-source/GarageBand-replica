@@ -11,11 +11,19 @@ import { loadGeneralMidi, useSoundLibrary } from './soundfonts';
 import { ensureClip, useClips } from './clips';
 import { clipForRegion, useVariants } from './variants';
 
-/** The instrument the engine should run: the sampler when its library is loaded, otherwise the synth fallback. */
+/** Engines that play the sample library (the acoustic kit has its own drum-synth fallback). */
+const LIBRARY_ENGINES = new Set(['sampler', 'tapekeys', 'studio-strings', 'studio-horns']);
+
+/** The instrument the engine should run: the sampled engine when its library is loaded, otherwise the synth fallback. */
 export function playableInstrument(patch: Patch): Patch['instrument'] {
   const inst = patch.instrument;
-  if (inst?.typeId === 'sampler' && useSoundLibrary.getState().gm !== 'ready') return patch.fallback ?? null;
+  if (inst && LIBRARY_ENGINES.has(inst.typeId) && useSoundLibrary.getState().gm !== 'ready') return patch.fallback ?? null;
   return inst;
+}
+
+/** The arpeggiator the engine should run for a patch (null when off or absent). */
+export function arpFor(patch: Patch): Patch['instrument'] {
+  return patch.arp ?? null;
 }
 
 /**
@@ -116,6 +124,7 @@ function sync(doc: Project): void {
         config: {
           instrument: playableInstrument(track.patch),
           effects: track.patch.effects,
+          arp: arpFor(track.patch),
           liveInput: live,
           events: trackEvents(doc, track),
           audio: segments,
@@ -136,6 +145,7 @@ function sync(doc: Project): void {
         audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(track.patch) });
       }
       if (prev.patch.effects !== track.patch.effects) audio.post({ type: 'setEffects', slot: mirror.slot, effects: track.patch.effects });
+      if (prev.patch.arp !== track.patch.arp) audio.post({ type: 'setArp', slot: mirror.slot, arp: arpFor(track.patch) });
       sendStrip(mirror.slot, track, prev);
     }
     if (prev.regions !== track.regions || transpositionChanged) audio.post({ type: 'setEvents', slot: mirror.slot, events: trackEvents(doc, track) });
@@ -211,7 +221,7 @@ export function startEngineSync(): void {
   useSoundLibrary.subscribe((s, prev) => {
     if (s.gm === prev.gm) return;
     for (const mirror of slots.values()) {
-      if (mirror.track.patch.instrument?.typeId === 'sampler') audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(mirror.track.patch) });
+      if (LIBRARY_ENGINES.has(mirror.track.patch.instrument?.typeId ?? '')) audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(mirror.track.patch) });
     }
   });
   // A file loading or a variant finishing changes which clip a region plays.

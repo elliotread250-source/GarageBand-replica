@@ -396,3 +396,34 @@ export function renderArpeggio(
   }
   return result.sort((a, b) => a.tick - b.tick || a.note - b.note);
 }
+
+const pattern = (steps: string): Record<string, number> => {
+  // "x" step on at full, "o" on and soft, "-" rest, "_" tie.
+  const out: Record<string, number> = { pattern: 1, patternLength: steps.length };
+  [...steps].forEach((c, i) => {
+    out[`step${i + 1}On`] = c === '-' ? 0 : 1;
+    out[`step${i + 1}Vel`] = c === 'x' ? 1 : 0.6;
+    out[`step${i + 1}Tie`] = c === '_' ? 1 : 0;
+  });
+  return out;
+};
+
+/** Arpeggiator presets (the Smart Controls preset menu). Rates index ARP_RATES; orders index ARP_ORDERS. */
+export const ARP_PRESETS: readonly { name: string; values: Record<string, number> }[] = [
+  { name: 'Up Sixteenths', values: { order: 0, rate: 6, octaves: 1, gate: 0.6 } },
+  { name: 'Down Eighths', values: { order: 1, rate: 3, octaves: 1, gate: 0.7 } },
+  { name: 'Up and Down, Two Octaves', values: { order: 2, rate: 6, octaves: 2, gate: 0.55 } },
+  { name: 'Random Sixteenths', values: { order: 3, rate: 6, octaves: 2, gate: 0.5 } },
+  { name: 'As Played Eighths', values: { order: 4, rate: 3, octaves: 1, gate: 0.8 } },
+  { name: 'Chord Pulse', values: { order: 5, rate: 3, octaves: 1, gate: 0.45 } },
+  { name: 'Triplet Cascade', values: { order: 1, rate: 5, octaves: 3, gate: 0.6 } },
+  { name: 'Dotted Eighths', values: { order: 0, rate: 4, octaves: 2, gate: 0.7 } },
+  { name: 'Octave Climber', values: { order: 0, rate: 6, octaves: 4, gate: 0.5 } },
+  { name: 'Thirty-Second Rush', values: { order: 2, rate: 9, octaves: 2, gate: 0.5 } },
+  { name: 'Swung Sixteenths', values: { order: 0, rate: 6, octaves: 1, gate: 0.6, swing: 0.6 } },
+  { name: 'Accent Groove', values: { order: 0, rate: 6, octaves: 1, gate: 0.5, velocityMode: 2, ...pattern('xooxooxoxooxooxo') } },
+  { name: 'Gated Steps', values: { order: 0, rate: 6, octaves: 1, gate: 0.4, ...pattern('x-x-xx-x-x-xx-xo') } },
+  { name: 'Syncopated Ties', values: { order: 4, rate: 6, octaves: 1, gate: 0.9, ...pattern('x_-x_-x-x_-x_-x-') } },
+  { name: 'Latched Pad Pulse', values: { order: 5, rate: 3, octaves: 1, gate: 0.85, latch: 1 } },
+  { name: 'Quarter Notes', values: { order: 0, rate: 0, octaves: 1, gate: 0.9 } },
+];

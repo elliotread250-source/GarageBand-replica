@@ -1,6 +1,6 @@
 import { defaultSmart } from '@gbr/content';
 import { RecordingSettings } from './RecordingSettings';
-import { channelEqResponseDb, processorSpecs } from '@gbr/engine';
+import { ARP_PRESETS, channelEqResponseDb, processorSpecs } from '@gbr/engine';
 import { type Track } from '@gbr/model';
 import { Icon, Knob } from '@gbr/ui-kit';
 import { useEffect, useRef, useState } from 'react';
@@ -16,7 +16,7 @@ import { EqView } from './EqView';
 import { AmpEditor } from './AmpEditor';
 import { PedalboardEditor } from './PedalboardEditor';
 import { endGesture, useProject } from '../state/project';
-import { MAX_EFFECT_SLOTS, setMasterSendParam, addEffect, applyPreset, pluginMenu, presetsFor, moveEffect, pluginName, removeEffect, setPluginParam, setSend, toggleBypass, usePluginEditor } from './plugins';
+import { arpOn, setArpPreset, toggleArp, MAX_EFFECT_SLOTS, setMasterSendParam, addEffect, applyPreset, pluginMenu, presetsFor, moveEffect, pluginName, removeEffect, setPluginParam, setSend, toggleBypass, usePluginEditor } from './plugins';
 import styles from './Smart.module.css';
 
 const useInspector = create<{ open: boolean }>(() => ({ open: true }));
@@ -29,7 +29,6 @@ export function SmartControlsPane() {
   const compare = useCompare((s) => s.trackId);
   const inspector = useInspector((s) => s.open);
   const track = doc.tracks.find((tr) => tr.id === doc.ui.selectedTrackId) ?? null;
-  const na = t('common.notAvailable');
   const tab = useSmartTab((s) => s.tab);
   const view = useSmartTab((s) => s.view);
 
@@ -70,7 +69,28 @@ export function SmartControlsPane() {
               );
             })
           : null}
-        <button className={styles.btn} disabled title={na}>{t('smart.arpeggiator')}</button>
+        {track && tab === 'track' && track.type === 'instrument' ? (
+          <>
+            <button className={styles.btn} aria-pressed={arpOn(track.patch)} onClick={() => toggleArp(track.id)} title={t('smart.arpeggiatorHint')} data-testid="smart-arp">
+              {t('smart.arpeggiator')}
+            </button>
+            <select
+              value=""
+              onChange={(e) => {
+                const preset = ARP_PRESETS.find((p) => p.name === e.target.value);
+                if (preset) setArpPreset(track.id, preset.values, preset.name);
+              }}
+              aria-label={t('smart.arpPresets')}
+              data-testid="smart-arp-preset"
+            >
+              <option value="" disabled>{t('smart.arpPresets')}</option>
+              {ARP_PRESETS.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+            </select>
+            {track.patch.arp ? (
+              <button className={styles.btn} onClick={() => usePluginEditor.setState({ trackId: track.id, target: 'arp' })} title={t('smart.arpEdit')} data-testid="smart-arp-edit">…</button>
+            ) : null}
+          </>
+        ) : null}
       </div>
       {view === 'eq' && (tab === 'master' || track) ? (
         <EqView ownerId={tab === 'master' ? MASTER_ID : track!.id} patch={tab === 'master' ? doc.master.patch : track!.patch} />
@@ -223,11 +243,11 @@ export function PluginEditorWindow() {
   const isMaster = trackId === MASTER_ID;
   const track = isMaster ? { id: MASTER_ID, name: t('smart.master'), patch: doc.master.patch } : doc.tracks.find((tr) => tr.id === trackId);
   if (!track || target === null) return null;
-  const proc = target === 'echo' || target === 'reverb' ? doc.master[target] : target === 'instrument' ? track.patch.instrument : track.patch.effects[target];
+  const proc = target === 'echo' || target === 'reverb' ? doc.master[target] : target === 'instrument' ? track.patch.instrument : target === 'arp' ? (track.patch.arp ?? null) : track.patch.effects[target];
   if (!proc) return null;
   // The shared Echo and Reverb always run fully wet on their buses.
   const specs = processorSpecs(proc.typeId).filter((p) => p.automatable !== false && p.max > p.min && !((target === 'echo' || target === 'reverb') && p.id === 'mix'));
-  const title = target === 'echo' ? t('smart.masterEcho') : target === 'reverb' ? t('smart.masterReverb') : `${track.name}: ${pluginName(proc.typeId, target === 'instrument' ? 'instrument' : 'effect')}`;
+  const title = target === 'echo' ? t('smart.masterEcho') : target === 'reverb' ? t('smart.masterReverb') : target === 'arp' ? `${track.name}: ${t('smart.arpeggiator')}` : `${track.name}: ${pluginName(proc.typeId, target === 'instrument' ? 'instrument' : 'effect')}`;
   return (
     <FloatingWindow title={title} onClose={() => usePluginEditor.setState({ trackId: null, target: null })} initial={{ x: Math.max(20, window.innerWidth / 2 - 210), y: 140 }} testId="plugin-editor">
       {typeof target === 'number' ? <EffectHeader key={`${track.id}:${target}:${proc.typeId}`} trackId={track.id} index={target} typeId={proc.typeId} state={proc.state} bypass={Boolean(proc.bypass)} /> : null}

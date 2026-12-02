@@ -1,3 +1,4 @@
+import { Arpeggiator } from './arp';
 import { allEffectInfo } from './effects/catalog';
 import { AnalogSynth } from './instruments/analog/analog-synth';
 import { Sampler } from './instruments/sampler/sampler';
@@ -66,7 +67,7 @@ const specCache = new Map<string, readonly ParamSpec[]>();
 export function processorSpecs(typeId: string): readonly ParamSpec[] {
   const cached = specCache.get(typeId);
   if (cached) return cached;
-  const proc = createInstrument(typeId, 44100) ?? createEffect(typeId, 44100);
+  const proc = typeId === 'arpeggiator' ? new Arpeggiator() : (createInstrument(typeId, 44100) ?? createEffect(typeId, 44100));
   const specs = proc?.params ?? [];
   specCache.set(typeId, specs);
   return specs;

@@ -32,4 +32,4 @@ export { IR_LIBRARY } from './effects/convolution';
 export * from './dsp/biquad';
 export { AMP_MODELS, CABINETS, MICS, AMP_EQ_TYPES, AMP_REVERBS, BASS_MODELS, BASS_CABS } from './effects/amp';
 export { PEDALS, MAX_PEDALS, PEDAL_KNOBS, MACROS, TREADLE_PEDALS, pedalboardState, type PedalDef } from './effects/pedalboard';
-export { Arpeggiator, ARP_PARAMS, ARP_ORDERS, ARP_RATES, ARP_STEPS, renderArpeggio } from './arp';
+export { Arpeggiator, ARP_PARAMS, ARP_ORDERS, ARP_PRESETS, ARP_RATES, ARP_STEPS, renderArpeggio } from './arp';

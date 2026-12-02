@@ -32,6 +32,8 @@ export interface PatchDef {
   keywords: string[];
   instrument: Processor | null;
   fallback?: Processor | null;
+  /** Arpeggiator in front of the instrument (spec 13.17 patches have it on). */
+  arp?: Processor | null;
   effects: Processor[];
   layout: SmartLayout;
   /** Starting knob positions (0..1) that differ from what the patch's own parameters imply. */

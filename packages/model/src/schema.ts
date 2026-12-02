@@ -30,6 +30,8 @@ export const patchSchema = z.object({
   smart: params,
   /** Synthesised stand-in used when the instrument's sample library is not installed. */
   fallback: processorSchema.nullable().optional(),
+  /** Arpeggiator in front of the instrument (typeId 'arpeggiator'; its "on" parameter switches it). */
+  arp: processorSchema.nullable().optional(),
 });
 
 export const noteSchema = z.object({

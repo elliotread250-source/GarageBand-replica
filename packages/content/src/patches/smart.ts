@@ -123,7 +123,7 @@ export function applySmart(def: PatchDef, smartIn?: Record<string, number>): App
   const values: Record<string, number> = {};
   for (const c of def.layout.controls) values[c.id] = smart[c.id] ?? c.default;
   return {
-    patch: { patchId: def.id, name: def.name, category: def.path[0] ?? '', instrument, effects, smart: values, fallback },
+    patch: { patchId: def.id, name: def.name, category: def.path[0] ?? '', instrument, effects, smart: values, fallback, arp: def.arp ? { ...def.arp, state: { ...def.arp.state } } : null },
     echoSend,
     reverbSend,
   };
