@@ -1,6 +1,7 @@
 import { allEffectInfo } from './effects/catalog';
 import { AnalogSynth } from './instruments/analog/analog-synth';
 import { Sampler } from './instruments/sampler/sampler';
+import { FmSynth } from './instruments/fm/fm-synth';
 import type { Effect, Instrument, ParamSpec } from './types';
 
 type InstrumentFactory = (sampleRate: number) => Instrument;
@@ -9,6 +10,7 @@ type EffectFactory = (sampleRate: number) => Effect;
 const instruments = new Map<string, InstrumentFactory>([
   ['analog', (sr) => new AnalogSynth(sr)],
   ['sampler', (sr) => new Sampler(sr)],
+  ['fm', (sr) => new FmSynth(sr)],
 ]);
 const effects = new Map<string, EffectFactory>();
 for (const info of allEffectInfo()) effects.set(info.typeId, info.create);
