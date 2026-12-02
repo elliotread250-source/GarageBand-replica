@@ -169,6 +169,15 @@ export class SamplerVoice {
   a2 = 0;
   inc = 1;
   amp = 0;
+  /** Set by subclasses in `modulate()` each control step: extra pitch, gain and filter. */
+  extraCents = 0;
+  extraGain = 1;
+  extraFilterCents = 0;
+  /** Seconds since the voice started, and since its key went up (-1 while held). */
+  time = 0;
+  releaseTime = -1;
+  /** Free slots for subclasses (layer, articulation...). */
+  tag = 0;
 }
 
 export class Sampler extends ParamStore implements Instrument {
@@ -177,7 +186,7 @@ export class Sampler extends ParamStore implements Instrument {
   private readonly matches: SfRegion[] = [];
   private stamp = 1;
   private bend = 0;
-  private modWheel = 0;
+  protected modWheel = 0;
   /** Channel pressure, kept for patches that map it (not used by the SoundFont itself). */
   pressure = 0;
   private sustain = false;
@@ -186,8 +195,9 @@ export class Sampler extends ParamStore implements Instrument {
   private readonly sostenutoNotes = new Uint8Array(128);
   private counter = 0;
 
-  constructor(protected readonly sampleRate = 44100, extraParams: readonly ParamSpec[] = []) {
-    super([...SAMPLER_PARAMS, ...extraParams]);
+  /** `defaults` changes the defaults of the sampler's own parameters for an engine built on it. */
+  constructor(protected readonly sampleRate = 44100, extraParams: readonly ParamSpec[] = [], defaults: Record<string, number> = {}) {
+    super([...SAMPLER_PARAMS.map((p) => (p.id in defaults ? { ...p, default: defaults[p.id]! } : p)), ...extraParams]);
     for (let i = 0; i < MAX_VOICES; i++) this.voices.push(new SamplerVoice());
   }
 
@@ -208,6 +218,9 @@ export class Sampler extends ParamStore implements Instrument {
 
   /** Last word on a voice before it starts (per-piece level, tuning, decay and pan in the drum kit). */
   protected adjustVoice(_voice: SamplerVoice, _note: number, _velocity: number): void {}
+
+  /** Called every control step for every voice: set `extraCents`, `extraGain`, `extraFilterCents`. */
+  protected modulate(_voice: SamplerVoice): void {}
 
   noteOn(note: number, velocity: number): void {
     const font = getSoundFont(SOUNDFONT_IDS[this.values[P.font]! | 0] ?? 'gm');
@@ -323,6 +336,12 @@ export class Sampler extends ParamStore implements Instrument {
     mod.start();
     v.z1 = v.z2 = 0;
     v.amp = 0;
+    v.extraCents = 0;
+    v.extraGain = 1;
+    v.extraFilterCents = 0;
+    v.time = 0;
+    v.releaseTime = -1;
+    v.tag = 0;
     this.adjustVoice(v, note, vel / 127);
     this.control(v);
   }
@@ -333,6 +352,10 @@ export class Sampler extends ParamStore implements Instrument {
     const volLevel = v.vol.advance(dt);
     const modLevel = v.mod.advance(dt);
     v.lfoT += dt;
+    v.time += dt;
+    if (v.releaseTime >= 0) v.releaseTime += dt;
+    else if (v.vol.stage === STAGE.release) v.releaseTime = 0;
+    this.modulate(v);
     const modLfo = v.lfoT > v.modLfoDelay ? Math.sin(TWO_PI * v.modLfoFreq * (v.lfoT - v.modLfoDelay)) : 0;
     const vibLfo = v.lfoT > v.vibLfoDelay ? Math.sin(TWO_PI * v.vibLfoFreq * (v.lfoT - v.vibLfoDelay)) : 0;
     const vals = this.values;
@@ -341,9 +364,10 @@ export class Sampler extends ParamStore implements Instrument {
       this.bend * vals[P.bendRange]! * 100 +
       modLevel * v.modEnvToPitch +
       modLfo * v.modLfoToPitch +
-      vibLfo * (v.vibLfoToPitch + this.modWheel * vals[P.vibrato]!);
+      vibLfo * (v.vibLfoToPitch + this.modWheel * vals[P.vibrato]!) +
+      v.extraCents;
     v.inc = Math.pow(2, cents / 1200) * v.sampleRateRatio;
-    let fc = v.filterCents + modLevel * v.modEnvToFilter + modLfo * v.modLfoToFilter;
+    let fc = v.filterCents + modLevel * v.modEnvToFilter + modLfo * v.modLfoToFilter + v.extraFilterCents;
     if (fc < 13500) {
       fc = Math.max(1500, Math.min(13500, fc));
       const hz = Math.min(this.sampleRate * 0.45, centsToHz(fc));
@@ -362,7 +386,7 @@ export class Sampler extends ParamStore implements Instrument {
       v.b1 = v.b2 = v.a1 = v.a2 = 0;
     }
     const tremolo = v.modLfoToVolume ? Math.pow(10, (modLfo * v.modLfoToVolume) / 200) : 1;
-    v.amp = volLevel * v.gain * tremolo;
+    v.amp = volLevel * v.gain * tremolo * v.extraGain;
     if (v.vol.stage === STAGE.off) v.active = false;
   }
 

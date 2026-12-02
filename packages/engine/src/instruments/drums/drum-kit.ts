@@ -57,9 +57,8 @@ export class DrumKit extends Sampler {
   private ids: Map<string, number> | null = null;
 
   constructor(sampleRate = 44100) {
-    super(sampleRate, DRUM_KIT_PARAMS);
     // Sample-library drums are bank 128.
-    this.setParam(this.idx('bank'), 128);
+    super(sampleRate, DRUM_KIT_PARAMS, { bank: 128 });
     this.fallback = new DrumMachine(sampleRate);
     setState(this.fallback, { saturation: 0, punch: 0.15, roomLevel: 0, crush: 0, click: 0.3, p9Decay: 1.5, p10Decay: 1.5 });
     this.room = new InsertFx(new Reverb(sampleRate));
