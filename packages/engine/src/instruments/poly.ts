@@ -1,4 +1,4 @@
-import { type Instrument, ParamStore, type ParamSpec, type ProcessContext } from '../types';
+import { type Effect, type Instrument, ParamStore, type ParamSpec, type ProcessContext } from '../types';
 import { dbToGain } from '../util/math';
 import { VOICE_MODE, VoiceAllocator, type VoiceLike } from './voices';
 
@@ -214,7 +214,7 @@ export class Glide {
 export class InsertFx {
   private readonly l = new Float32Array(128);
   private readonly r = new Float32Array(128);
-  constructor(readonly effect: import('../types').Effect) {}
+  constructor(readonly effect: Effect) {}
   set(values: Record<string, number>): void {
     for (const [id, v] of Object.entries(values)) {
       const i = this.effect.params.findIndex((p) => p.id === id);

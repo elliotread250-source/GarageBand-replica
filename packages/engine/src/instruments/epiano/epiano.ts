@@ -126,8 +126,6 @@ class EpVoice implements PolyVoice {
     const e = this.ep;
     const sr = e.sampleRate;
     const rnd = e.random;
-    let cw = 0;
-    let sw = 0;
     const cws = e.cosScratch;
     const sws = e.sinScratch;
     let peakAbs = 0;
@@ -142,8 +140,8 @@ class EpVoice implements PolyVoice {
       }
       let x = 0;
       for (let k = 0; k < MODES; k++) {
-        cw = cws[k]!;
-        sw = sws[k]!;
+        const cw = cws[k]!;
+        const sw = sws[k]!;
         const d = this.decay[k]! * this.damp;
         const c = this.c[k]!;
         const s = this.s[k]!;
