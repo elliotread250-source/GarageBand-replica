@@ -114,7 +114,13 @@ export function Face({ ownerId, patch, type }: { ownerId: string; patch: Track['
   if (def.layout.controls.length === 0) return <div className={styles.empty}>{t('smart.noControls')}</div>;
   return (
     <div className={styles.panel}>
-      <div className={`${styles.face} ${styles[def.layout.skin]}`} data-testid="smart-face" data-skin={def.layout.skin}>
+      <div className={`${styles.face} ${styles[def.layout.skin]}`} data-testid="smart-face" data-skin={def.layout.skin} data-engine={patch.instrument?.typeId ?? ''}>
+        {patch.instrument ? (
+          <div className={styles.plate} data-testid="smart-plate">
+            {pluginName(patch.instrument.typeId, 'instrument')}
+            {patch.layer ? ` + ${pluginName(patch.layer.typeId, 'instrument')}` : ''}
+          </div>
+        ) : null}
         {def.layout.controls.map((c) => {
           const v = values[c.id] ?? c.default;
           return (
@@ -147,8 +153,10 @@ export function Face({ ownerId, patch, type }: { ownerId: string; patch: Track['
 
 function Inspector({ track }: { track: Track }) {
   const inst = track.patch.instrument;
-  const sensParam = inst?.typeId === 'sampler' ? 'velSens' : inst?.typeId === 'analog' ? 'velAmp' : null;
-  const sensMax = inst?.typeId === 'sampler' ? 2 : 1;
+  // Keyboard Sensitivity drives whichever velocity parameter the instrument has.
+  const sensSpec = inst ? processorSpecs(inst.typeId).find((p) => p.id === 'velSens' || p.id === 'velAmp' || p.id === 'velocity') : undefined;
+  const sensParam = sensSpec?.id ?? null;
+  const sensMax = sensSpec?.max ?? 1;
   const [, force] = useState(0);
   return (
     <aside className={styles.inspector} aria-label={t('smart.inspector')}>
@@ -163,7 +171,7 @@ function Inspector({ track }: { track: Track }) {
               min={0}
               max={sensMax}
               step={0.01}
-              value={inst.state[sensParam] ?? (sensMax / 2)}
+              value={inst.state[sensParam] ?? sensSpec?.default ?? sensMax / 2}
               aria-label={t('smart.keyboardSensitivity')}
               onChange={(e) => setPluginParam(track.id, 'instrument', sensParam, Number(e.target.value), t('smart.keyboardSensitivity'))}
               onPointerUp={endGesture}

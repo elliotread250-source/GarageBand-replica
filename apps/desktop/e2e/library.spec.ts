@@ -31,13 +31,13 @@ async function masterPeak(page: Page, ms = 500): Promise<number> {
   }, ms);
 }
 
-test('new instrument tracks load Classic Electric Piano and the General MIDI library', async () => {
+test('new instrument tracks load Classic Electric Piano (the electric piano engine) and the General MIDI library', async () => {
   const { page } = ctx;
   await openEmptyProject(page);
   const tr = await track0(page);
   expect(tr.name).toBe('Classic Electric Piano');
   expect(tr.patch.patchId).toBe('electric-piano/classic-electric-piano');
-  expect(tr.patch.instrument?.typeId).toBe('sampler');
+  expect(tr.patch.instrument?.typeId).toBe('epiano');
   await expect.poll(() => gmState(page), { timeout: 20000 }).toBe(fontPresent ? 'ready' : 'missing');
   await expect(page.getByTestId('library-patch-name')).toHaveText('Classic Electric Piano');
   // Either the sample or its synth stand-in sounds.

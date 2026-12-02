@@ -13,8 +13,9 @@ export interface PolyVoice extends VoiceLike {
 /** Parameters every new engine shares (spec 12): output level, bend range, voice mode and glide. */
 export function commonParams(polyphony = 16): ParamSpec[] {
   return [
-    { id: 'level', name: 'Level', min: -60, max: 12, default: 0, unit: 'dB', curve: 'db' },
+    { id: 'level', name: 'Level', min: -60, max: 24, default: 0, unit: 'dB', curve: 'db' },
     { id: 'bendRange', name: 'Pitch Bend Range', min: 0, max: 24, default: 2, unit: 'st', curve: 'int' },
+    { id: 'transpose', name: 'Transpose', min: -36, max: 36, default: 0, unit: 'st', curve: 'int' },
     { id: 'voiceMode', name: 'Voice Mode', min: 0, max: 2, default: 0, curve: 'enum', options: ['Poly', 'Mono', 'Legato'] },
     { id: 'glide', name: 'Glide', min: 0, max: 2, default: 0, unit: 's', curve: 'linear' },
     { id: 'polyphony', name: 'Polyphony', min: 1, max: polyphony, default: polyphony, curve: 'int', automatable: false },
@@ -49,6 +50,9 @@ export abstract class PolyInstrument<V extends PolyVoice> extends ParamStore imp
   lastNote = -1;
   glideTime = 0;
   tempo = 120;
+  /** Transpose in semitones, and the shift each held key was started with (so its note-off finds it). */
+  private transpose = 0;
+  private readonly keyShift = new Int8Array(128);
 
   constructor(params: ParamSpec[], sampleRate: number, makeVoice: (owner: PolyInstrument<V>, index: number) => V, maxVoices: number) {
     super(params);
@@ -84,18 +88,24 @@ export abstract class PolyInstrument<V extends PolyVoice> extends ParamStore imp
     this.allocator.mode = mode === 1 ? VOICE_MODE.mono : mode === 2 ? VOICE_MODE.legato : VOICE_MODE.poly;
     this.allocator.polyphony = Math.max(1, Math.min(this.voices.length, Math.round(this.value('polyphony')) || this.voices.length));
     this.glideTime = this.value('glide');
+    this.transpose = Math.round(this.value('transpose'));
     this.bendSemis = this.bendNorm * this.value('bendRange');
     this.update();
   }
 
   noteOn(note: number, velocity: number): void {
     if (this.dirty) this.refresh();
-    this.allocator.noteOn(note, velocity);
-    this.lastNote = note;
+    if (note < 0 || note > 127) return;
+    const played = note + this.transpose;
+    if (played < 0 || played > 127) return;
+    this.keyShift[note] = this.transpose;
+    this.allocator.noteOn(played, velocity);
+    this.lastNote = played;
     this.tail = this.tailSamples;
   }
   noteOff(note: number): void {
-    this.allocator.noteOff(note);
+    if (note < 0 || note > 127) return;
+    this.allocator.noteOff(note + this.keyShift[note]!);
   }
   controlChange(controller: number, value: number): void {
     switch (controller) {

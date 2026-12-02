@@ -4,7 +4,7 @@ export const TEMPLATE_PATCHES: Partial<Record<'keyboard' | 'amp' | 'voice' | 'hi
     'piano/concert-grand',
     'electric-piano/classic-electric-piano',
     'organ/classic-rock-organ',
-    'harpsichord-and-keyboard-oddities/classic-clav',
+    'clav/classic-clav',
     'orchestral/flute',
     'orchestral/string-ensemble',
     'synthesizer/pad/warm-analog-pad',
@@ -13,7 +13,7 @@ export const TEMPLATE_PATCHES: Partial<Record<'keyboard' | 'amp' | 'voice' | 'hi
     'synthesizer/plucked/analog-pluck',
     'mallet/vibraphone',
     'orchestral/harp',
-    'electronic-drum-kit/eighties-drum-computer',
+    'electronic-drum-kit/classic-analog-kit',
   ],
   // Amp Collection: guitar and bass tracks, each with a different amp, monitoring ready.
   amp: [

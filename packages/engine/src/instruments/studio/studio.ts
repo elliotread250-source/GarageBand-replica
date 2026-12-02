@@ -144,6 +144,9 @@ abstract class Studio extends Sampler {
     const strings = !this.horns;
     const short = strings ? art === 2 || art === 3 : art === 1;
     if (short) {
+      // Short notes speak at once: brass and string samples swell in, which a short decay would cut off.
+      v.vol.attack = Math.min(v.vol.attack, 0.008);
+      v.gain *= this.horns ? 3 : 2;
       v.vol.sustain = 0;
       v.vol.decay = strings && art === 3 ? 0.12 : 0.22;
       v.vol.release = 0.08;

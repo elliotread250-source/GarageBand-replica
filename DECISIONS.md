@@ -153,3 +153,24 @@ Every question therefore takes its default, applied with judgment as recorded he
   will split tracks across a pool of workers that render one block ahead into shared memory (one extra
   128-sample block of latency), with the worklet mixing their results; WebAssembly SIMD for the hottest loops
   comes on top.
+- Instrument patch library (Phase 6). The 591 designed patches of spec 13 live in four category files under
+  `packages/content/src/patches/` (keys, synths, acoustic, drums/world/cinematic), written with small builders,
+  one per engine (`build.ts`), and a short-hand for synth settings (`synth-dsl.ts`). Each builder gives its
+  engine's Smart Controls face: sampled pianos and acoustic sounds have Bass, Treble, Sustain, Compressor,
+  Chorus, Delay, Reverb and Ambience over a fixed effect chain, synths the classic filter and envelope set,
+  organs nine drawbars and switches, drum kits one level per piece group. A unit test checks that every patch
+  names only processors and parameters the engines really have, within their ranges, so a typo can never
+  load as silence. The old curated patches gave way to these; the General MIDI bank under Legacy is unchanged,
+  and projects keep the patch they saved.
+- Patch loudness. Every instrument patch is rendered through its own effects, arpeggiator and layer and
+  trimmed to about -16 dBFS RMS, or a -6 dBFS peak for struck, plucked and short sounds (`levels.json`, rewritten
+  by `CALIBRATE=1 npx vitest run packages/content/src/patches/patches.test.ts -t calibrates`; run it twice,
+  since drive and amps make level non-linear). Swells are measured over four seconds, percussion with a groove.
+  High-gain amp patches trim the amp's Output, because distortion keeps its level whatever goes in.
+- Transpose on every engine. The engines from E3 on share a Transpose parameter (plus or minus 36
+  semitones) so a layer can sit an octave apart (twelve-string, bouzouki courses, cinematic low octaves), and
+  their Level range goes to +24 dB so quiet designs (two drawbars, sparse drips) can still reach the target.
+- Short studio articulations (staccato strings, horn stabs) skip the sample's own swell: the attack is cut to
+  8 ms and the note gains 6 dB (strings) or 9.5 dB (horns), otherwise a stab barely spoke before it ended.
+- A knob that drives several parameters (a kit's toms, a drum machine's two hats) starts where the first
+  parameter the patch sets sits, so loading a patch never changes its design.

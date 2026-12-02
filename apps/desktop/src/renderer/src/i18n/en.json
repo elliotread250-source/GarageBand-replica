@@ -749,7 +749,20 @@
     "presetDefault": "Default",
     "instrumentNames": {
       "analog": "Analog Synth",
-      "sampler": "Sampler"
+      "sampler": "Sampler",
+      "fm": "FM Synth",
+      "wavetable": "Wavetable Synth",
+      "organ": "Drawbar Organ",
+      "epiano": "Electric Piano",
+      "clav": "Funk Keys",
+      "tapekeys": "Tape Keys",
+      "drumkit": "Acoustic Drum Kit",
+      "drum-machine": "Drum Machine",
+      "pluck": "Plucked String",
+      "studio-strings": "Studio Strings",
+      "studio-horns": "Studio Horns",
+      "vocal": "Vocal Synth",
+      "arpeggiator": "Arpeggiator"
     },
     "presets": "Presets",
     "factoryPresets": "Factory",

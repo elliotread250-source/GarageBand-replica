@@ -64,6 +64,13 @@ export interface AppliedPatch {
   reverbSend?: number;
 }
 
+function targetValue(def: PatchDef, t: SmartTarget): number | undefined {
+  if (t.kind === 'instrument') return def.instrument?.state[t.param];
+  if (t.kind === 'layer') return def.layer?.state[t.param];
+  if (t.kind === 'effect') return def.effects[t.slot]?.state[t.param];
+  return def.sends?.[t.send];
+}
+
 /**
  * Where each knob starts for a patch: an explicit default from the patch, else the position that reproduces the
  * patch's own parameter value (so the knobs never change a designed sound), else the layout default.
@@ -76,7 +83,8 @@ export function defaultSmart(def: PatchDef): Record<string, number> {
       out[c.id] = explicit;
       continue;
     }
-    const t = c.targets[0];
+    // A knob driving several parameters (a kit's toms) starts where the first one the patch sets sits.
+    const t = c.targets.find((x) => targetValue(def, x) !== undefined) ?? c.targets[0];
     let v = c.default;
     if (t?.kind === 'instrument') {
       const value = def.instrument?.state[t.param];
