@@ -737,5 +737,34 @@
       "analog": "Analog Synth",
       "sampler": "Sampler"
     }
+  },
+  "export": {
+    "title": "Export Song to Disk",
+    "saveAs": "Save As",
+    "format": "Format",
+    "quality": "Quality",
+    "export": "Export",
+    "formats": {
+      "aac": "AAC",
+      "mp3": "MP3",
+      "aiff": "AIFF",
+      "wav": "WAVE",
+      "flac": "FLAC",
+      "ogg": "Ogg"
+    },
+    "mp3": {
+      "low": "Low Quality ({kbps} kBit/s)",
+      "medium": "Medium Quality ({kbps} kBit/s)",
+      "high": "High Quality ({kbps} kBit/s)",
+      "highest": "Highest Quality ({kbps} kBit/s)"
+    },
+    "bits16": "16-bit",
+    "bits24": "24-bit",
+    "rangeOnly": "Export cycle area only, or length of selected regions",
+    "rendering": "Exporting song…",
+    "nothing": "There is nothing to export. Add some regions first.",
+    "done": "Exported {file}",
+    "reveal": "Show in Explorer",
+    "failed": "The song could not be exported."
   }
 }

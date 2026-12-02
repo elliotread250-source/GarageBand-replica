@@ -4,7 +4,8 @@ import { bootAudio } from './audio/boot';
 import { audio } from './audio/engine-client';
 import { useLiveNotes } from './audio/live-notes';
 import { useSoundLibrary } from './audio/soundfonts';
-import { useProject } from './state/project';
+import { edit, useProject } from './state/project';
+import { createEmptyMidiRegion, newId, setNotes } from '@gbr/model';
 import { useSelection } from './state/selection';
 import { useTransport } from './state/transport';
 import { installShellCommands } from './commands/install-shell';
@@ -19,6 +20,7 @@ import { MusicalTypingWindow } from './components/MusicalTyping';
 import { PluginEditorWindow } from './smart/SmartControls';
 import { loadUserPatches } from './state/patches';
 import { AskDialogHost } from './components/AskDialog';
+import { ExportDialog, ExportProgress } from './components/ExportDialog';
 import { NewTrackDialog } from './components/NewTrackDialog';
 import { BottomPane, Library, RightPane } from './components/Panes';
 import { installEditCommands } from './commands/install-edit';
@@ -52,7 +54,7 @@ export function App() {
       setAppVersion(appInfo.version);
       // The automated UI tests read engine state through this handle. It does not exist in normal runs.
       if (appInfo.testMode) {
-        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary }, __gbrAutosave: autosave });
+        Object.assign(window, { __gbrTest: { audio, useTransport, useLiveNotes, useProject, useSelection, useSoundLibrary, addNotes: addTestNotes }, __gbrAutosave: autosave });
       }
     });
     void window.gbr.settings.get().then((s) => {
@@ -104,6 +106,8 @@ export function App() {
       {dialog === 'settings' ? <SettingsDialog onClose={closeDialog} /> : null}
       {dialog === 'shortcuts' ? <ShortcutsDialog onClose={closeDialog} /> : null}
       {dialog === 'newTrack' ? <NewTrackDialog /> : null}
+      {dialog === 'exportSong' ? <ExportDialog /> : null}
+      <ExportProgress />
       <AskDialogHost />
       {view === 'studio' ? <MusicalTypingWindow /> : null}
       {view === 'studio' ? <PluginEditorWindow /> : null}
@@ -149,4 +153,16 @@ function Studio() {
       </div>
     </>
   );
+}
+
+/** Test hook: adds a MIDI region with notes to a track in one undoable step. */
+function addTestNotes(trackIndex: number, start: number, length: number, notes: { tick: number; length: number; pitch: number; velocity: number }[]): string | null {
+  return edit('Add Notes', (doc) => {
+    const track = doc.tracks[trackIndex];
+    if (!track) return null;
+    const region = createEmptyMidiRegion(doc, track.id, start, length);
+    if (!region) return null;
+    setNotes(doc, region.id, notes.map((n) => ({ ...n, id: newId('n') })));
+    return region.id;
+  });
 }

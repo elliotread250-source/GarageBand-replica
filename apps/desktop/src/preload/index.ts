@@ -37,6 +37,10 @@ const api: GbrApi = {
     takeOpenRequest: invoke('project.takeOpenRequest'),
     onOpenRequest: subscribe(IPC_EVENTS.openRequest),
   },
+  exports: {
+    chooseSavePath: invoke('exports.chooseSavePath'),
+    write: invoke('exports.write'),
+  },
   patches: {
     listUser: invoke('patches.listUser'),
     saveUser: invoke('patches.saveUser'),
@@ -58,6 +62,7 @@ const api: GbrApi = {
     onState: subscribe(IPC_EVENTS.windowState),
     setDocumentEdited: invoke('window.setDocumentEdited'),
     forceClose: invoke('window.forceClose'),
+    setProgress: invoke('window.setProgress'),
     onCloseRequested: subscribe(IPC_EVENTS.closeRequested) as unknown as (listener: () => void) => () => void,
   },
 };

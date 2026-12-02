@@ -1,5 +1,6 @@
 import { BLOCK_SIZE } from '@gbr/shared';
 import { Engine, type EngineOptions } from './engine';
+import { CMD } from './queue';
 
 export interface RenderResult {
   left: Float32Array;
@@ -43,4 +44,79 @@ export function notesToEvents(notes: readonly { tick: number; length: number; no
   const out = new Int32Array(rows.length * 4);
   rows.forEach((row, i) => out.set(row, i * 4));
   return out;
+}
+
+export interface SongRenderOptions {
+  /** Timeline range in ticks. Rendering always starts at `startTick`. */
+  startTick: number;
+  endTick: number;
+  /** Keep rendering after the range until the output stays below `silenceDb` for `silenceSeconds`, up to `maxTailSeconds`. */
+  includeTail?: boolean;
+  maxTailSeconds?: number;
+  silenceDb?: number;
+  silenceSeconds?: number;
+  onProgress?: (fraction: number) => void;
+  isCancelled?: () => boolean;
+}
+
+export class RenderCancelled extends Error {
+  constructor() {
+    super('Export cancelled');
+  }
+}
+
+/**
+ * Renders a prepared engine from startTick to endTick (plus effect tails), faster than real time.
+ * The metronome is never part of an export. Returns null if cancelled.
+ */
+export function renderSong(engine: Engine, options: SongRenderOptions): RenderResult {
+  const sr = engine.sampleRate;
+  const startSec = engine.tempoMap.ticksToSeconds(options.startTick);
+  const endSec = engine.tempoMap.ticksToSeconds(Math.max(options.startTick + 1, options.endTick));
+  const main = Math.ceil(((endSec - startSec) * sr) / BLOCK_SIZE) * BLOCK_SIZE;
+  const maxTail = options.includeTail === false ? 0 : Math.ceil(((options.maxTailSeconds ?? 10) * sr) / BLOCK_SIZE) * BLOCK_SIZE;
+  const silence = Math.pow(10, (options.silenceDb ?? -90) / 20);
+  const holdBlocks = Math.ceil(((options.silenceSeconds ?? 0.5) * sr) / BLOCK_SIZE);
+  const left = new Float32Array(main + maxTail);
+  const right = new Float32Array(main + maxTail);
+  engine.metronome.volume = 0;
+  engine.queue.push(CMD.setMetronome, 0, 0, 0, 0);
+  engine.queue.push(CMD.locate, 0, options.startTick);
+  engine.queue.push(CMD.play);
+  let pos = 0;
+  let quietBlocks = 0;
+  const total = main + maxTail;
+  for (; pos < total; pos += BLOCK_SIZE) {
+    if (options.isCancelled?.()) throw new RenderCancelled();
+    if (pos === main) engine.queue.push(CMD.stop);
+    engine.process(left, right, pos, BLOCK_SIZE);
+    if (pos >= main) {
+      let p = 0;
+      for (let i = pos; i < pos + BLOCK_SIZE; i++) p = Math.max(p, Math.abs(left[i]!), Math.abs(right[i]!));
+      quietBlocks = p < silence ? quietBlocks + 1 : 0;
+      if (quietBlocks >= holdBlocks) {
+        pos += BLOCK_SIZE;
+        break;
+      }
+    }
+    if (options.onProgress && (pos / BLOCK_SIZE) % 256 === 0) options.onProgress(Math.min(1, pos / main));
+  }
+  // Trim the trailing silence the tail detector waited through.
+  const length = pos >= main ? Math.max(main, pos - quietBlocks * BLOCK_SIZE) : pos;
+  options.onProgress?.(1);
+  return { left: left.slice(0, length), right: right.slice(0, length), sampleRate: sr };
+}
+
+/** Auto Normalize: raises the level so the peak is -0.1 dBFS. Never lowers it, never clips. Returns the gain applied. */
+export function normalizeInPlace(left: Float32Array, right: Float32Array, ceilingDb = -0.1): number {
+  let peak = 0;
+  for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]!), Math.abs(right[i]!));
+  const ceiling = Math.pow(10, ceilingDb / 20);
+  if (peak <= 0 || peak >= ceiling) return 1;
+  const gain = ceiling / peak;
+  for (let i = 0; i < left.length; i++) {
+    left[i] = left[i]! * gain;
+    right[i] = right[i]! * gain;
+  }
+  return gain;
 }

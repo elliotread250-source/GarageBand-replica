@@ -1,4 +1,4 @@
-import { parseSf2 } from '@gbr/engine';
+import { type SoundFontMeta, parseSf2 } from '@gbr/engine';
 import { create } from 'zustand';
 import { audio } from './engine-client';
 
@@ -14,6 +14,12 @@ interface SoundLibraryState {
 export const useSoundLibrary = create<SoundLibraryState>(() => ({ gm: 'idle', gmPresets: 0 }));
 
 let loading: Promise<void> | null = null;
+let loaded: { meta: SoundFontMeta; data: Int16Array } | null = null;
+
+/** The parsed General MIDI SoundFont in shared memory (for the export worker), once loaded. */
+export function generalMidiData(): { meta: SoundFontMeta; data: Int16Array } | null {
+  return loaded;
+}
 
 /**
  * Loads the bundled General MIDI SoundFont into shared memory and hands it to the
@@ -30,6 +36,7 @@ export function loadGeneralMidi(): Promise<void> {
       const shared = new Uint8Array(new SharedArrayBuffer(plain.byteLength));
       shared.set(plain);
       const parsed = parseSf2(shared);
+      loaded = { meta: parsed.meta, data: parsed.data };
       audio.post({ type: 'loadSoundFont', id: 'gm', meta: parsed.meta, data: parsed.data });
       useSoundLibrary.setState({ gm: 'ready', gmPresets: parsed.meta.presets.length });
     } catch (err) {

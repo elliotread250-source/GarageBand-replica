@@ -1,5 +1,5 @@
 import { access, mkdir, readFile, readdir, unlink } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { writeFileAtomic } from './atomic';
 import { type BrowserWindow, type IpcMainInvokeEvent, app, dialog, ipcMain, shell } from 'electron';
 import {
@@ -132,6 +132,25 @@ export function registerIpc(ctx: IpcContext): void {
     },
     'project.exists': async (_e, path) => access(path).then(() => true, () => false),
     'project.takeOpenRequest': () => ctx.takeOpenRequest(),
+    'exports.chooseSavePath': async (_e, suggestedName, format, projectPath) => {
+      const win = ctx.getWindow();
+      const safe = [...suggestedName].filter((ch) => ch.charCodeAt(0) >= 32 && !'<>:"/\\|?*'.includes(ch)).join('').trim() || 'Untitled';
+      // Exports of a saved project go to its Bounces folder by default.
+      const folder = projectPath ? join(dirname(projectPath), 'Bounces') : app.getPath('music');
+      await mkdir(folder, { recursive: true }).catch(() => undefined);
+      const names: Record<string, string> = { wav: 'WAVE Audio', aiff: 'AIFF Audio', mp3: 'MP3 Audio' };
+      const options = { title: 'Export Song to Disk', defaultPath: join(folder, `${safe}.${format}`), filters: [{ name: names[format] ?? format, extensions: [format] }] };
+      const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
+      if (result.canceled || !result.filePath) return null;
+      return /\.[a-z0-9]+$/i.test(result.filePath) ? result.filePath : `${result.filePath}.${format}`;
+    },
+    'exports.write': async (_e, path, bytes) => {
+      if (!isAbsolute(path)) throw new Error('Export path must be absolute');
+      await writeFileAtomic(path, bytes);
+    },
+    'window.setProgress': (_e, fraction) => {
+      ctx.getWindow()?.setProgressBar(fraction < 0 ? -1 : fraction);
+    },
     'patches.listUser': async () => {
       const dir = userPatchDir();
       const files = await readdir(dir).catch(() => [] as string[]);

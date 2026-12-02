@@ -32,6 +32,9 @@ export interface RecoveryRecord {
 
 export type CloseChoice = 'save' | 'discard' | 'cancel';
 
+export const EXPORT_FORMATS = ['wav', 'aiff', 'mp3'] as const;
+export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+
 export interface WindowState {
   maximized: boolean;
   fullScreen: boolean;
@@ -64,6 +67,11 @@ export interface GbrApi {
     takeOpenRequest(): Promise<string | null>;
     onOpenRequest(listener: (path: string) => void): () => void;
   };
+  exports: {
+    /** Save dialog for an export. `format` is the file extension. Returns the chosen path or null. */
+    chooseSavePath(suggestedName: string, format: ExportFormat, projectPath: string | null): Promise<string | null>;
+    write(path: string, bytes: Uint8Array): Promise<void>;
+  };
   patches: {
     /** User patches saved with Library > Save, as JSON strings. */
     listUser(): Promise<string[]>;
@@ -91,6 +99,8 @@ export interface GbrApi {
     forceClose(): Promise<void>;
     /** Fired when the user tries to close a window with unsaved changes. */
     onCloseRequested(listener: () => void): () => void;
+    /** Taskbar progress: 0..1, or -1 to clear. */
+    setProgress(fraction: number): Promise<void>;
   };
 }
 
@@ -132,6 +142,9 @@ export const ipcArgSchemas = {
   'project.reveal': z.tuple([z.string().min(1).max(4000)]),
   'project.exists': z.tuple([z.string().min(1).max(4000)]),
   'project.takeOpenRequest': z.tuple([]),
+  'exports.chooseSavePath': z.tuple([z.string().max(300), z.enum(EXPORT_FORMATS), projectPath.nullable()]),
+  'exports.write': z.tuple([z.string().min(4).max(4000).refine((p) => /\.(wav|aiff|aif|mp3)$/i.test(p), 'unsupported export type'), z.instanceof(Uint8Array)]),
+  'window.setProgress': z.tuple([z.number().min(-1).max(1)]),
   'patches.listUser': z.tuple([]),
   'patches.saveUser': z.tuple([patchFile, z.string().max(1_000_000)]),
   'patches.deleteUser': z.tuple([patchFile]),

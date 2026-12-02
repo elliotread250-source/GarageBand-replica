@@ -17,6 +17,7 @@
     "package:dir": "electron-builder --dir --publish never"
   },
   "devDependencies": {
+    "@breezystack/lamejs": "1.2.7",
     "@gbr/content": "workspace:*",
     "@gbr/engine": "workspace:*",
     "@gbr/model": "workspace:*",

@@ -11,6 +11,13 @@ extraResources:
   # Sound content (the General MIDI SoundFont is fetched by tools/fetch-soundfont.mjs before packaging).
   - from: resources/content
     to: content
+  # Licence texts for bundled software (LAME is LGPL-3.0), plus the project's own notices.
+  - from: resources/licenses
+    to: licenses
+  - from: ../../THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+  - from: ../../LICENSE
+    to: LICENSE.txt
 asar: true
 npmRebuild: false
 publish:

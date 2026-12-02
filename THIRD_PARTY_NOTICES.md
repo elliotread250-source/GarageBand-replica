@@ -19,6 +19,7 @@ has a licence outside the allowlist.
 | `zustand` | MIT | https://github.com/pmndrs/zustand |
 | `immer` | MIT | https://github.com/immerjs/immer |
 | `zod` | MIT | https://github.com/colinhacks/zod |
+| `@breezystack/lamejs` (LAME MP3 encoder, JavaScript port) | LGPL-3.0 | https://github.com/shijinyu/lamejs (fork of https://github.com/zhuker/lamejs, ported from LAME, https://lame.sourceforge.io) |
 
 ### MIT License (applies to each MIT package above, each under its own copyright)
 
@@ -38,6 +39,19 @@ DEALINGS IN THE SOFTWARE.
 
 Copyright holders: Electron contributors and GitHub Inc. (electron); Meta Platforms, Inc. and affiliates
 (react, react-dom, scheduler); Paul Henschel (zustand); Michel Weststrate (immer); Colin McDonnell (zod).
+
+### LAME MP3 encoder (LGPL-3.0)
+
+MP3 export uses `@breezystack/lamejs` 1.2.7, a JavaScript port of the LAME MP3 encoder. It is distributed
+under the GNU Lesser General Public License version 3, which builds on the GNU General Public License
+version 3. Both licence texts ship in the `licenses` folder of the installed application (`LGPL-3.0.txt`,
+`GPL-3.0.txt`), together with LAME's own note (`LAME-NOTE.txt`).
+
+The encoder is unmodified and is kept in its own script, the export worker (`export.worker-*.js` inside
+`resources/app.asar`, plain unminified JavaScript). You may replace it with a modified version of the
+library: extract `app.asar` with `npx @electron/asar extract`, swap the worker's encoder code, and pack it
+again. The corresponding source of the exact version used is published at
+https://www.npmjs.com/package/@breezystack/lamejs/v/1.2.7 and in this repository's lockfile.
 
 ## Audio content, fonts and other assets
 

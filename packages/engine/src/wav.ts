@@ -6,10 +6,52 @@ export interface WavData {
   bitDepth: number;
 }
 
+export interface AudioMetadata {
+  title?: string;
+  artist?: string;
+  composer?: string;
+  album?: string;
+}
+
 export interface WavOptions {
   bitDepth?: 16 | 24 | 32;
   /** TPDF dither for 16-bit output. Seeded so exports are reproducible. */
   dither?: boolean;
+  metadata?: AudioMetadata;
+}
+
+/** RIFF LIST/INFO chunk with title (INAM), artist (IART), composer (IMUS... stored as ICMT) and album (IPRD). */
+function infoChunk(meta: AudioMetadata | undefined): Uint8Array {
+  if (!meta) return new Uint8Array(0);
+  const entries: [string, string][] = [];
+  if (meta.title) entries.push(['INAM', meta.title]);
+  if (meta.artist) entries.push(['IART', meta.artist]);
+  if (meta.album) entries.push(['IPRD', meta.album]);
+  if (meta.composer) entries.push(['ICMT', `Composer: ${meta.composer}`]);
+  if (entries.length === 0) return new Uint8Array(0);
+  const enc = new TextEncoder();
+  const parts = entries.map(([id, text]) => {
+    const body = enc.encode(`${text}\0`);
+    const size = body.length + (body.length & 1);
+    const out = new Uint8Array(8 + size);
+    const v = new DataView(out.buffer);
+    for (let i = 0; i < 4; i++) out[i] = id.charCodeAt(i);
+    v.setUint32(4, body.length, true);
+    out.set(body, 8);
+    return out;
+  });
+  const bodyLength = 4 + parts.reduce((a, p) => a + p.length, 0);
+  const out = new Uint8Array(8 + bodyLength);
+  const v = new DataView(out.buffer);
+  out.set([76, 73, 83, 84], 0); // LIST
+  v.setUint32(4, bodyLength, true);
+  out.set([73, 78, 70, 79], 8); // INFO
+  let o = 12;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
 }
 
 export function encodeWav(channels: readonly Float32Array[], sampleRate: number, options: WavOptions = {}): Uint8Array {
@@ -19,13 +61,14 @@ export function encodeWav(channels: readonly Float32Array[], sampleRate: number,
   const frames = channels[0]?.length ?? 0;
   const bytesPerSample = bitDepth / 8;
   const dataBytes = frames * numChannels * bytesPerSample;
-  const out = new Uint8Array(44 + dataBytes);
+  const info = infoChunk(options.metadata);
+  const out = new Uint8Array(44 + info.length + dataBytes);
   const view = new DataView(out.buffer);
   const text = (offset: number, s: string) => {
     for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
   };
   text(0, 'RIFF');
-  view.setUint32(4, 36 + dataBytes, true);
+  view.setUint32(4, 36 + info.length + dataBytes, true);
   text(8, 'WAVE');
   text(12, 'fmt ');
   view.setUint32(16, 16, true);
@@ -35,8 +78,11 @@ export function encodeWav(channels: readonly Float32Array[], sampleRate: number,
   view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
   view.setUint16(32, numChannels * bytesPerSample, true);
   view.setUint16(34, bitDepth, true);
-  text(36, 'data');
-  view.setUint32(40, dataBytes, true);
+  // The INFO list goes before the audio data so players see the tags without reading the whole file.
+  out.set(info, 36);
+  const dataStart = 36 + info.length;
+  text(dataStart, 'data');
+  view.setUint32(dataStart + 4, dataBytes, true);
 
   let seed = 0x2545f491;
   const rand = () => {
@@ -45,7 +91,7 @@ export function encodeWav(channels: readonly Float32Array[], sampleRate: number,
     seed ^= seed << 5;
     return (seed >>> 0) / 4294967296;
   };
-  let o = 44;
+  let o = dataStart + 8;
   for (let i = 0; i < frames; i++) {
     for (let c = 0; c < numChannels; c++) {
       const x = channels[c]![i]!;
@@ -113,4 +159,86 @@ export function decodeWav(bytes: Uint8Array): WavData {
     }
   }
   return { sampleRate, channels, bitDepth };
+}
+
+/** Writes an 80-bit IEEE extended float (AIFF sample rate field). */
+function writeExtended(view: DataView, offset: number, value: number): void {
+  let exponent = 16383 + 63;
+  let mantissa = value;
+  while (mantissa < 2 ** 63 && exponent > 0) {
+    mantissa *= 2;
+    exponent--;
+  }
+  while (mantissa >= 2 ** 64) {
+    mantissa /= 2;
+    exponent++;
+  }
+  view.setUint16(offset, exponent, false);
+  const hi = Math.floor(mantissa / 2 ** 32);
+  const lo = mantissa - hi * 2 ** 32;
+  view.setUint32(offset + 2, hi, false);
+  view.setUint32(offset + 6, lo, false);
+}
+
+/** AIFF (big-endian PCM) writer, 16 or 24 bit, with optional TPDF dither at 16 bit. */
+export function encodeAiff(channels: readonly Float32Array[], sampleRate: number, options: { bitDepth?: 16 | 24; dither?: boolean; metadata?: AudioMetadata } = {}): Uint8Array {
+  const bitDepth = options.bitDepth ?? 24;
+  const numChannels = channels.length;
+  const frames = channels[0]?.length ?? 0;
+  const bytes = bitDepth / 8;
+  const dataBytes = frames * numChannels * bytes;
+  const enc = new TextEncoder();
+  const name = options.metadata?.title ? enc.encode(options.metadata.title) : new Uint8Array(0);
+  const nameChunk = name.length ? 8 + name.length + (name.length & 1) : 0;
+  const total = 12 + 26 + nameChunk + 16 + dataBytes;
+  const out = new Uint8Array(total);
+  const v = new DataView(out.buffer);
+  const tag = (o: number, s: string) => {
+    for (let i = 0; i < 4; i++) out[o + i] = s.charCodeAt(i);
+  };
+  tag(0, 'FORM');
+  v.setUint32(4, total - 8, false);
+  tag(8, 'AIFF');
+  tag(12, 'COMM');
+  v.setUint32(16, 18, false);
+  v.setUint16(20, numChannels, false);
+  v.setUint32(22, frames, false);
+  v.setUint16(26, bitDepth, false);
+  writeExtended(v, 28, sampleRate);
+  let o = 38;
+  if (nameChunk) {
+    tag(o, 'NAME');
+    v.setUint32(o + 4, name.length, false);
+    out.set(name, o + 8);
+    o += nameChunk;
+  }
+  tag(o, 'SSND');
+  v.setUint32(o + 4, 8 + dataBytes, false);
+  v.setUint32(o + 8, 0, false);
+  v.setUint32(o + 12, 0, false);
+  o += 16;
+  let seed = 0x2545f491;
+  const rand = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return (seed >>> 0) / 4294967296;
+  };
+  for (let i = 0; i < frames; i++) {
+    for (let c = 0; c < numChannels; c++) {
+      const x = channels[c]![i]!;
+      if (bitDepth === 16) {
+        const d = options.dither ? rand() - rand() : 0;
+        const s = Math.max(-32768, Math.min(32767, Math.round(x * 32767 + d)));
+        v.setInt16(o, s, false);
+      } else {
+        const s = Math.max(-8388608, Math.min(8388607, Math.round(x * 8388607)));
+        out[o] = (s >> 16) & 0xff;
+        out[o + 1] = (s >> 8) & 0xff;
+        out[o + 2] = s & 0xff;
+      }
+      o += bytes;
+    }
+  }
+  return out;
 }

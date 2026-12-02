@@ -96,8 +96,9 @@ export interface TestHandle {
   useLiveNotes: { getState(): { held: Record<number, number> } };
   useTransport: { getState(): Record<string, unknown> };
   useProject: { getState(): { doc: TestDoc; revision: number; savedRevision: number; path: string | null } };
-  useSelection: { getState(): { regions: string[] } };
+  useSelection: { getState(): { regions: string[]; set(ids: string[]): void } };
   useSoundLibrary: { getState(): { gm: string; gmPresets: number } };
+  addNotes(trackIndex: number, start: number, length: number, notes: { tick: number; length: number; pitch: number; velocity: number }[]): string | null;
 }
 
 declare global {

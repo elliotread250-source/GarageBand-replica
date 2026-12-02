@@ -21,7 +21,7 @@ export const ASSET_EXTENSIONS = new Set([
 export const ALLOWED_ASSET_LICENCES = new Set(['Original', 'CC0-1.0', 'MIT', 'OFL-1.1', 'CC-BY-4.0', 'CC-BY-3.0', 'Apache-2.0', 'BSD-3-Clause', 'Public-Domain']);
 export const ALLOWED_PACKAGE_LICENCES = /^(MIT|ISC|BSD-2-Clause|BSD-3-Clause|Apache-2\.0|0BSD|CC0-1\.0|Unlicense|BlueOak-1\.0\.0|MPL-2\.0|Python-2\.0|LGPL-[\d.]+(-or-later|-only)?)$/;
 /** Packages bundled into the shipped app (everything else is build tooling). */
-export const BUNDLED_PACKAGES = ['react', 'react-dom', 'scheduler', 'zustand', 'immer', 'zod', 'electron'];
+export const BUNDLED_PACKAGES = ['react', 'react-dom', 'scheduler', 'zustand', 'immer', 'zod', 'electron', '@breezystack/lamejs'];
 
 export function findApplePaths(files) {
   return files.filter((f) => APPLE_PATH_PATTERNS.some((p) => p.test(f)));

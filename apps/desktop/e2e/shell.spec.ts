@@ -34,7 +34,7 @@ test('runs cross-origin isolated with a locked-down renderer', async () => {
   expect(facts.sab).toBe(true);
   expect(facts.node).toBe('undefined');
   expect(facts.origin).toBe('app://studio');
-  expect(facts.api).toEqual(['app', 'patches', 'project', 'settings', 'window']);
+  expect(facts.api).toEqual(['app', 'exports', 'patches', 'project', 'settings', 'window']);
 });
 
 test('rejects IPC calls with invalid arguments', async () => {
@@ -126,9 +126,10 @@ test('menus list every command and mark unfinished ones as not available', async
     await page.keyboard.press('Escape');
   }
   await page.click('[data-menu="share"]');
-  const exportSong = page.locator('[role="menu"] [data-command="share.exportSong"]');
-  await expect(exportSong).toHaveAttribute('aria-disabled', 'true');
-  await expect(exportSong).toHaveAttribute('title', 'Not available yet');
+  await expect(page.locator('[role="menu"] [data-command="share.exportSong"]')).toHaveAttribute('aria-disabled', 'false');
+  const stems = page.locator('[role="menu"] [data-command="share.exportStems"]');
+  await expect(stems).toHaveAttribute('aria-disabled', 'true');
+  await expect(stems).toHaveAttribute('title', 'Not available yet');
   await page.keyboard.press('Escape');
 });
 

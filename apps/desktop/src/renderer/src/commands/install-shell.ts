@@ -1,3 +1,4 @@
+import { useExport } from '../audio/export';
 import { type LcdMode, useUi } from '../state/ui';
 import { registerCommands } from './registry';
 
@@ -20,6 +21,10 @@ export function installShellCommands(): void {
     },
     'app.settings': { run: () => ui().openDialog('settings') },
     'help.about': { run: () => ui().openDialog('about') },
+    'share.exportSong': {
+      run: () => ui().openDialog('exportSong'),
+      enabled: () => inStudio() && !useExport.getState().running,
+    },
     'help.shortcuts': { run: () => ui().openDialog('shortcuts') },
     'help.reportIssue': { run: () => void window.gbr.app.openExternal('issues') },
 

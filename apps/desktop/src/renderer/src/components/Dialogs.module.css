@@ -441,3 +441,15 @@
   color: var(--text-secondary);
   font-size: var(--fs-label);
 }
+.exportForm {
+  width: 520px;
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 14px;
+  align-items: center;
+}
+.exportForm input[type='text'],
+.exportForm select {
+  height: 24px;
+}
