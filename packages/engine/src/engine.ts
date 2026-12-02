@@ -5,6 +5,7 @@ import { SafetyLimiter } from './effects/safety-limiter';
 import { Metronome } from './metronome';
 import { type ClipData, AudioPlayer } from './audio-player';
 import { Arpeggiator } from './arp';
+import { type AutomationLaneConfig, evaluateAutomation } from './automation';
 import { DelayLine } from './dsp/delay-line';
 import type { CaptureRing } from './capture';
 import { type InputConfig, InputStage } from './input';
@@ -70,6 +71,8 @@ export type EngineMessage =
   | { type: 'setEvents'; slot: number; events: Int32Array }
   | { type: 'setArp'; slot: number; arp: ProcessorConfig | null }
   | { type: 'setLayer'; slot: number; layer: ProcessorConfig | null }
+  /** Automation lanes for a track (or the master with MASTER_SLOT); an empty list turns automation off. */
+  | { type: 'setAutomation'; slot: number; lanes: AutomationLaneConfig[] }
   /** Loop Browser preview: a strip of its own that loops `lengthTicks`, in time with the song while it plays. */
   | { type: 'setPreview'; preview: PreviewConfig | null }
   | { type: 'setTempoMap'; points: TempoPoint[] }
@@ -119,6 +122,9 @@ export class Engine {
   private stopFadeFrom = -1;
   /** Slots in use, ascending, so the render loop never scans 255 empty entries. */
   private slots: number[] = [];
+  /** Automation lanes per track slot, and the master's. */
+  private readonly automation: (AutomationLaneConfig[] | null)[] = new Array(MAX_TRACKS).fill(null);
+  private masterAutomation: AutomationLaneConfig[] = [];
   /** Loop Browser preview (see setPreview). */
   private preview: TrackStrip | null = null;
   private previewLength = 0;
@@ -274,6 +280,11 @@ export class Engine {
       case 'setLayer': {
         const strip = this.tracks[msg.slot];
         if (strip) strip.layer = this.buildInstrument(msg.layer, strip.layer);
+        break;
+      }
+      case 'setAutomation': {
+        if (msg.slot === MASTER_SLOT) this.masterAutomation = msg.lanes;
+        else if (msg.slot >= 0 && msg.slot < MAX_TRACKS) this.automation[msg.slot] = msg.lanes.length > 0 ? msg.lanes : null;
         break;
       }
       case 'setPreview': {
@@ -610,6 +621,7 @@ export class Engine {
     this.drainCommands();
     const ctx = this.ctx;
     const startTick = this.currentTick();
+    this.applyAutomation(startTick);
     ctx.tempo = this.tempoMap.bpmAtTick(startTick);
     ctx.playing = this.playing;
     ctx.beat = startTick / PPQ;
@@ -759,6 +771,36 @@ export class Engine {
     tr[TRANSPORT.cycleStartTick] = this.cycleStartTick;
     tr[TRANSPORT.cycleEndTick] = this.cycleEndTick;
     tr[TRANSPORT.cycleOn] = this.cycleOn ? 1 : 0;
+  }
+
+  /** Moves every automated value to where its envelope is at the playhead (once per 128-sample block). */
+  private applyAutomation(tick: number): void {
+    for (const slot of this.slots) {
+      const lanes = this.automation[slot];
+      if (!lanes) continue;
+      const strip = this.tracks[slot]!;
+      for (const lane of lanes) {
+        const v = evaluateAutomation(lane.points, tick);
+        if (Number.isNaN(v) || v === lane.last) continue;
+        lane.last = v;
+        const t = lane.target;
+        if (t.kind === 'strip') {
+          if (t.field === 'gainDb') strip.gain = v <= -96 ? 0 : Math.pow(10, v / 20);
+          else if (t.field === 'pan') strip.pan = v < -1 ? -1 : v > 1 ? 1 : v;
+          else if (t.field === 'echo') strip.echoSend = v < 0 ? 0 : v;
+          else strip.reverbSend = v < 0 ? 0 : v;
+        } else {
+          const proc = t.target === TARGET.instrument ? strip.instrument : strip.effects[t.target - TARGET.effect]?.effect;
+          proc?.setParam(t.index, v);
+        }
+      }
+    }
+    for (const lane of this.masterAutomation) {
+      const v = evaluateAutomation(lane.points, tick);
+      if (Number.isNaN(v) || lane.target.kind !== 'strip') continue;
+      if (lane.target.field === 'gainDb') this.masterGain = v <= -96 ? 0 : Math.pow(10, v / 20);
+      else if (lane.target.field === 'pan') this.masterPan = v < -1 ? -1 : v > 1 ? 1 : v;
+    }
   }
 
   /** Schedules one block of the preview loop on its own clock, wrapping at the loop end. */

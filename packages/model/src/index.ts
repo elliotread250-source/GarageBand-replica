@@ -11,3 +11,4 @@ export * from './clone';
 export * from './recording';
 export * from './smf';
 export * from './arpeggio';
+export * from './automation';
