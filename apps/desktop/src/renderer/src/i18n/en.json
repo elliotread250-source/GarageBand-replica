@@ -806,12 +806,12 @@
     "quality": "Quality",
     "export": "Export",
     "formats": {
-      "aac": "AAC",
+      "m4a": "AAC",
       "mp3": "MP3",
       "aiff": "AIFF",
       "wav": "WAVE",
       "flac": "FLAC",
-      "ogg": "Ogg"
+      "ogg": "Ogg Opus"
     },
     "mp3": {
       "low": "Low Quality ({kbps} kBit/s)",
@@ -1076,5 +1076,16 @@
     "audioTrack": "Movie Audio",
     "unreadable": "The movie could not be read.",
     "missing": "The movie {file} is missing from the project folder."
+  },
+  "share": {
+    "title": "Share",
+    "failed": "The song could not be shared.",
+    "ringtoneTitle": "Export Ringtone",
+    "ringtoneLong": "Ringtones can be at most 40 seconds long. The ringtone will be shortened to 40 seconds.",
+    "ringtoneTrim": "Shorten to 40 Seconds",
+    "stemsDone": "Exported {n} tracks",
+    "noMidi": "There are no MIDI or Drummer regions to export.",
+    "archiveDone": "Saved {file}",
+    "noMovie": "Open a movie first (Track > Movie > Open Movie)."
   }
 }

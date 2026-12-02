@@ -34,3 +34,5 @@ export { AMP_MODELS, CABINETS, MICS, AMP_EQ_TYPES, AMP_REVERBS, BASS_MODELS, BAS
 export { PEDALS, MAX_PEDALS, PEDAL_KNOBS, MACROS, TREADLE_PEDALS, pedalboardState, type PedalDef } from './effects/pedalboard';
 export { Arpeggiator, ARP_PARAMS, ARP_ORDERS, ARP_PRESETS, ARP_RATES, ARP_STEPS, renderArpeggio } from './arp';
 export * from './automation';
+export * from './flac';
+export * from './containers';

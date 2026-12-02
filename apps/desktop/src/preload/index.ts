@@ -39,6 +39,7 @@ const api: GbrApi = {
   },
   exports: {
     chooseSavePath: invoke('exports.chooseSavePath'),
+    chooseFolder: invoke('exports.chooseFolder'),
     write: invoke('exports.write'),
   },
   media: {

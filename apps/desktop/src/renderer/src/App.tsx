@@ -1,3 +1,4 @@
+import { installShareCommands } from './commands/install-share';
 import { MovieWindow } from './automation/Movie';
 import { installAutomationCommands } from './commands/install-automation';
 import { AddLoopDialog, SoundPacksDialog } from './loops/LoopDialogs';
@@ -45,6 +46,7 @@ installShellCommands();
 installTransportCommands();
 installEditCommands();
 installAutomationCommands();
+installShareCommands();
 trackEditedState();
 
 export function App() {

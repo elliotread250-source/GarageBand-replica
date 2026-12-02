@@ -1,3 +1,4 @@
+import { extractArchive } from './archive';
 import { access, mkdir, readFile, readdir, unlink } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
 import { writeFileAtomic } from './atomic';
@@ -23,7 +24,7 @@ export interface IpcContext {
   testMode: boolean;
   recovery: RecoveryStore;
   /** Project path waiting to be opened (command line, file association, second instance). */
-  takeOpenRequest(): string | null;
+  takeOpenRequest(): string | null | Promise<string | null>;
   setDocumentEdited(edited: boolean): void;
   forceClose(): void;
 }
@@ -120,11 +121,13 @@ export function registerIpc(ctx: IpcContext): void {
       const options = {
         title: 'Open Project',
         defaultPath: app.getPath('music'),
-        filters: [{ name: 'GarageBand Replica Project', extensions: ['gbrp'] }],
+        filters: [{ name: 'GarageBand Replica Project or Archive', extensions: ['gbrp', 'gbrz'] }],
         properties: ['openFile'] as 'openFile'[],
       };
       const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
-      return result.canceled ? null : (result.filePaths[0] ?? null);
+      const chosen = result.canceled ? null : (result.filePaths[0] ?? null);
+      // An archive opens from a fresh copy of the project it holds.
+      return chosen && /\.gbrz$/i.test(chosen) ? extractArchive(chosen, app.getPath('music')) : chosen;
     },
     'project.write': (_e, path, json) => writeProject(path, json),
     'project.read': (_e, path) => readProject(path),
@@ -145,11 +148,22 @@ export function registerIpc(ctx: IpcContext): void {
       // Exports of a saved project go to its Bounces folder by default.
       const folder = projectPath ? join(dirname(projectPath), 'Bounces') : app.getPath('music');
       await mkdir(folder, { recursive: true }).catch(() => undefined);
-      const names: Record<string, string> = { wav: 'WAVE Audio', aiff: 'AIFF Audio', mp3: 'MP3 Audio' };
-      const options = { title: 'Export Song to Disk', defaultPath: join(folder, `${safe}.${format}`), filters: [{ name: names[format] ?? format, extensions: [format] }] };
+      const names: Record<string, string> = {
+        wav: 'WAVE Audio', aiff: 'AIFF Audio', mp3: 'MP3 Audio', flac: 'FLAC Audio', ogg: 'Ogg Opus Audio', m4a: 'AAC Audio', m4r: 'Ringtone',
+        mid: 'MIDI File', gbrz: 'GarageBand Replica Archive', webm: 'Movie', pdf: 'PDF Document',
+      };
+      const titles: Record<string, string> = { m4r: 'Export Ringtone', mid: 'Export MIDI', gbrz: 'Save as Archive', webm: 'Export Movie', pdf: 'Export Score as PDF' };
+      const options = { title: titles[format] ?? 'Export Song to Disk', defaultPath: join(folder, `${safe}.${format}`), filters: [{ name: names[format] ?? format, extensions: [format] }] };
       const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
       if (result.canceled || !result.filePath) return null;
       return /\.[a-z0-9]+$/i.test(result.filePath) ? result.filePath : `${result.filePath}.${format}`;
+    },
+    'exports.chooseFolder': async (_e, suggestedName) => {
+      const win = ctx.getWindow();
+      const options = { title: 'Export Tracks', defaultPath: app.getPath('music'), buttonLabel: 'Export Here', properties: ['openDirectory', 'createDirectory'] as ('openDirectory' | 'createDirectory')[] };
+      void suggestedName;
+      const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+      return result.canceled ? null : (result.filePaths[0] ?? null);
     },
     'exports.write': async (_e, path, bytes) => {
       if (!isAbsolute(path)) throw new Error('Export path must be absolute');

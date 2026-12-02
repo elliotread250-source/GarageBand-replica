@@ -1,3 +1,4 @@
+import { extractArchive } from './archive';
 import { join } from 'node:path';
 import { BrowserWindow, Menu, app, nativeTheme, screen, session } from 'electron';
 import { APP_ID, APP_NAME, IPC_EVENTS } from '@gbr/shared';
@@ -32,8 +33,17 @@ let pendingOpen: string | null = projectPathFromArgs(process.argv);
 
 /** First .gbrp path in a command line (file association, "Open with", Jump List). */
 function projectPathFromArgs(argv: readonly string[]): string | null {
-  for (const arg of argv.slice(1)) if (/\.gbrp$/i.test(arg) && !arg.startsWith('-')) return arg;
+  for (const arg of argv.slice(1)) if (/\.(gbrp|gbrz)$/i.test(arg) && !arg.startsWith('-')) return arg;
   return null;
+}
+
+/** A project to open: archives (.gbrz) are extracted first. */
+async function openablePath(path: string): Promise<string | null> {
+  if (!/\.gbrz$/i.test(path)) return path;
+  return extractArchive(path, app.getPath('music')).catch((err: unknown) => {
+    logger.error('Could not open archive', err);
+    return null;
+  });
 }
 
 function isTrustedUrl(url: string): boolean {
@@ -140,7 +150,7 @@ if (!gotLock) {
     mainWindow.focus();
     // Double-clicking another project while the app runs: ask this window to switch to it.
     const path = projectPathFromArgs(argv);
-    if (path) mainWindow.webContents.send(IPC_EVENTS.openRequest, path);
+    if (path) void openablePath(path).then((p) => p && mainWindow?.webContents.send(IPC_EVENTS.openRequest, p));
   });
 
   app.on('window-all-closed', () => app.quit());
@@ -174,7 +184,7 @@ if (!gotLock) {
       takeOpenRequest: () => {
         const path = pendingOpen;
         pendingOpen = null;
-        return path;
+        return path ? openablePath(path) : null;
       },
       setDocumentEdited: (edited) => {
         documentEdited = edited;

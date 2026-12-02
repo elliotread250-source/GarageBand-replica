@@ -1,21 +1,23 @@
 import type { ExportFormat } from '@gbr/shared';
 import { useState } from 'react';
-import { type ExportOptions, type Mp3Quality, MP3_KBPS, cancelExport, exportSong, useExport } from '../audio/export';
+import { type ExportOptions, type Mp3Quality, cancelExport, exportSong, kbpsFor, useExport } from '../audio/export';
 import { t } from '../i18n';
 import { useProject } from '../state/project';
 import { useUi } from '../state/ui';
 import { Dialog } from './Dialog';
 import styles from './Dialogs.module.css';
 
-type FormatChoice = ExportFormat | 'aac' | 'flac' | 'ogg';
+type FormatChoice = ExportFormat;
 const FORMATS: { id: FormatChoice; available: boolean }[] = [
-  { id: 'aac', available: false },
+  { id: 'm4a', available: true },
   { id: 'mp3', available: true },
   { id: 'aiff', available: true },
   { id: 'wav', available: true },
-  { id: 'flac', available: false },
-  { id: 'ogg', available: false },
+  { id: 'flac', available: true },
+  { id: 'ogg', available: true },
 ];
+/** Formats chosen by bit rate (the others by bit depth). */
+const LOSSY = new Set<ExportFormat>(['mp3', 'm4a', 'ogg']);
 const MP3_QUALITIES: Mp3Quality[] = ['low', 'medium', 'high', 'highest'];
 
 /** Share > Export Song to Disk: name, format, quality and range, then a save dialog. */
@@ -77,10 +79,10 @@ export function ExportDialog() {
         </div>
 
         <label className={styles.detailsLabel} htmlFor="export-quality">{t('export.quality')}</label>
-        {format === 'mp3' ? (
+        {LOSSY.has(format) ? (
           <select id="export-quality" value={mp3Quality} onChange={(e) => setMp3Quality(e.target.value as Mp3Quality)} data-testid="export-quality">
             {MP3_QUALITIES.map((q) => (
-              <option key={q} value={q}>{t(`export.mp3.${q}`, { kbps: MP3_KBPS[q] })}</option>
+              <option key={q} value={q}>{t(`export.mp3.${q}`, { kbps: kbpsFor(format, q) })}</option>
             ))}
           </select>
         ) : (

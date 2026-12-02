@@ -1,6 +1,8 @@
 /// <reference lib="webworker" />
 import { Mp3Encoder } from '@breezystack/lamejs';
-import { type AudioMetadata, CMD, Engine, type EngineMessage, MASTER_SLOT, RenderCancelled, STRIP, type SoundFontMeta, encodeAiff, encodeWav, normalizeInPlace, renderLoop, renderSong } from '@gbr/engine';
+import { type AudioMetadata, CMD, Engine, type EngineMessage, MASTER_SLOT, RenderCancelled, STRIP, type SoundFontMeta, encodeAiff, encodeWav, encodeFlac, normalizeInPlace, renderLoop, renderSong } from '@gbr/engine';
+import type { ExportFormat } from '@gbr/shared';
+import { encodeM4a, encodeOggOpus } from './webcodecs';
 import { id3Tag } from './id3';
 
 export interface ExportRequest {
@@ -11,7 +13,7 @@ export interface ExportRequest {
   masterPan: number;
   startTick: number;
   endTick: number;
-  format: 'wav' | 'aiff' | 'mp3';
+  format: ExportFormat;
   bitDepth: 16 | 24;
   kbps: number;
   normalize: boolean;
@@ -20,6 +22,8 @@ export interface ExportRequest {
   cancel: Int32Array;
   /** Render a seamless loop of this many ticks instead of a song (the messages carry two passes). */
   loopTicks?: number;
+  /** False to stop exactly at the end tick (ringtones), instead of letting tails ring out. */
+  tail?: boolean;
 }
 
 export type ExportReply =
@@ -59,7 +63,7 @@ function encodeMp3(left: Float32Array, right: Float32Array, kbps: number, meta: 
   return bytes;
 }
 
-self.onmessage = (event: MessageEvent<ExportRequest>) => {
+self.onmessage = async (event: MessageEvent<ExportRequest>) => {
   const req = event.data;
   if (req.type !== 'render') return;
   try {
@@ -72,6 +76,7 @@ self.onmessage = (event: MessageEvent<ExportRequest>) => {
     const out = req.loopTicks ? renderLoop(engine, req.loopTicks) : renderSong(engine, {
       startTick: req.startTick,
       endTick: req.endTick,
+      includeTail: req.tail !== false,
       onProgress: (f) => post({ type: 'progress', fraction: f * scale }),
       isCancelled: () => Atomics.load(req.cancel, 0) === 1,
     });
@@ -81,6 +86,9 @@ self.onmessage = (event: MessageEvent<ExportRequest>) => {
     let bytes: Uint8Array;
     if (req.format === 'mp3') bytes = encodeMp3(out.left, out.right, req.kbps, req.metadata, req.cancel);
     else if (req.format === 'aiff') bytes = encodeAiff([out.left, out.right], 44100, { bitDepth: req.bitDepth, dither: req.bitDepth === 16, metadata: req.metadata });
+    else if (req.format === 'flac') bytes = encodeFlac([out.left, out.right], 44100, { bitDepth: req.bitDepth, metadata: req.metadata });
+    else if (req.format === 'ogg') bytes = await encodeOggOpus(out.left, out.right, req.kbps, req.metadata);
+    else if (req.format === 'm4a' || req.format === 'm4r') bytes = await encodeM4a(out.left, out.right, req.kbps, req.metadata);
     else bytes = encodeWav([out.left, out.right], 44100, { bitDepth: req.bitDepth, dither: req.bitDepth === 16, metadata: req.metadata });
     post({ type: 'done', bytes, seconds: out.left.length / 44100, peakDb: peak > 0 ? 20 * Math.log10(peak) : -180 }, [bytes.buffer]);
   } catch (err) {

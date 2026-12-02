@@ -19,6 +19,13 @@ import { clipForRegion, ensureVariants } from './variants';
 export type Mp3Quality = 'low' | 'medium' | 'high' | 'highest';
 export const MP3_KBPS: Record<Mp3Quality, number> = { low: 64, medium: 128, high: 192, highest: 256 };
 
+/** Bit rate of a lossy export: MP3 and AAC by the usual ladders, Opus lower for the same quality. */
+export function kbpsFor(format: ExportFormat, quality: Mp3Quality): number {
+  if (format === 'm4a' || format === 'm4r') return ({ low: 128, medium: 192, high: 256, highest: 320 } as const)[quality];
+  if (format === 'ogg') return ({ low: 96, medium: 128, high: 160, highest: 256 } as const)[quality];
+  return MP3_KBPS[quality];
+}
+
 export interface ExportOptions {
   name: string;
   format: ExportFormat;
@@ -46,6 +53,13 @@ let cancelFlag: Int32Array | null = null;
 /** Asks a running export to stop; the worker checks the flag between blocks. */
 export function cancelExport(): void {
   if (cancelFlag) Atomics.store(cancelFlag, 0, 1);
+  // Jobs that are not a single render (stems, movie) watch `running`.
+  if (useExport.getState().running && !cancelFlag) useExport.setState({ running: false });
+}
+
+/** Lets other renders (stems, ringtone, movie) be cancelled from the progress sheet. */
+export function watchCancel(flag: Int32Array | null): void {
+  cancelFlag = flag;
 }
 
 /** The span to export, in ticks: the whole song, or the cycle area or selected regions when asked. */
@@ -113,6 +127,30 @@ function setProgress(fraction: number): void {
   void window.gbr.window.setProgress(fraction);
 }
 
+/** Runs one render in a fresh export worker; progress is reported in 1 % steps. */
+export function runExportWorker(request: ExportRequest, onProgress?: (fraction: number) => void): Promise<ExportReply> {
+  return new Promise<ExportReply>((resolve) => {
+    const worker = new ExportWorker();
+    let lastShown = 0;
+    worker.onmessage = (e: MessageEvent<ExportReply>) => {
+      if (e.data.type === 'progress') {
+        if (e.data.fraction - lastShown >= 0.01) {
+          lastShown = e.data.fraction;
+          onProgress?.(e.data.fraction);
+        }
+        return;
+      }
+      worker.terminate();
+      resolve(e.data);
+    };
+    worker.onerror = (e) => {
+      worker.terminate();
+      resolve({ type: 'error', message: e.message || 'The export worker stopped unexpectedly' });
+    };
+    worker.postMessage(request);
+  });
+}
+
 /** Renders the song offline in a worker, encodes it and writes it where the user chooses. */
 export async function exportSong(options: ExportOptions): Promise<void> {
   const { name, ...last } = options;
@@ -150,31 +188,12 @@ export async function exportSong(options: ExportOptions): Promise<void> {
       endTick: range.end,
       format: options.format,
       bitDepth: options.bitDepth,
-      kbps: MP3_KBPS[options.mp3Quality],
+      kbps: kbpsFor(options.format, options.mp3Quality),
       normalize: useUi.getState().settings?.advanced.autoNormalize ?? true,
       metadata: { title: name, artist: info?.artist ?? '', composer: info?.composer ?? '', album: info?.album ?? '' },
       cancel,
     };
-    const reply = await new Promise<ExportReply>((resolve) => {
-      const worker = new ExportWorker();
-      let lastShown = 0;
-      worker.onmessage = (e: MessageEvent<ExportReply>) => {
-        if (e.data.type === 'progress') {
-          if (e.data.fraction - lastShown >= 0.01) {
-            lastShown = e.data.fraction;
-            setProgress(e.data.fraction);
-          }
-          return;
-        }
-        worker.terminate();
-        resolve(e.data);
-      };
-      worker.onerror = (e) => {
-        worker.terminate();
-        resolve({ type: 'error', message: e.message || 'The export worker stopped unexpectedly' });
-      };
-      worker.postMessage(request);
-    });
+    const reply = await runExportWorker(request, (f) => setProgress(f));
     if (reply.type === 'cancelled') return;
     if (reply.type === 'error') throw new Error(reply.message);
     if (reply.type !== 'done') return;

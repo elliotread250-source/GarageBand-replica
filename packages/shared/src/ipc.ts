@@ -34,7 +34,7 @@ export interface RecoveryRecord {
 
 export type CloseChoice = 'save' | 'discard' | 'cancel';
 
-export const EXPORT_FORMATS = ['wav', 'aiff', 'mp3'] as const;
+export const EXPORT_FORMATS = ['wav', 'aiff', 'mp3', 'flac', 'ogg', 'm4a', 'm4r', 'mid', 'gbrz', 'webm', 'pdf'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
 export interface WindowState {
@@ -73,6 +73,8 @@ export interface GbrApi {
   exports: {
     /** Save dialog for an export. `format` is the file extension. Returns the chosen path or null. */
     chooseSavePath(suggestedName: string, format: ExportFormat, projectPath: string | null): Promise<string | null>;
+    /** A folder for several files (stems); created if needed. */
+    chooseFolder(suggestedName: string): Promise<string | null>;
     write(path: string, bytes: Uint8Array): Promise<void>;
   };
   /**
@@ -186,7 +188,8 @@ export const ipcArgSchemas = {
   'project.exists': z.tuple([z.string().min(1).max(4000)]),
   'project.takeOpenRequest': z.tuple([]),
   'exports.chooseSavePath': z.tuple([z.string().max(300), z.enum(EXPORT_FORMATS), projectPath.nullable()]),
-  'exports.write': z.tuple([z.string().min(4).max(4000).refine((p) => /\.(wav|aiff|aif|mp3)$/i.test(p), 'unsupported export type'), z.instanceof(Uint8Array)]),
+  'exports.write': z.tuple([z.string().min(4).max(4000).refine((p) => /\.(wav|aiff|aif|mp3|flac|ogg|m4a|m4r|mid|gbrz|webm|pdf)$/i.test(p), 'unsupported export type'), z.instanceof(Uint8Array)]),
+  'exports.chooseFolder': z.tuple([z.string().max(300)]),
   'window.setProgress': z.tuple([z.number().min(-1).max(1)]),
   'media.createUntitledRoot': z.tuple([]),
   'media.read': z.tuple([mediaRoot, mediaRel]),
