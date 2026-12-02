@@ -41,11 +41,30 @@ Copyright holders: Electron contributors and GitHub Inc. (electron); Meta Platfo
 
 ## Audio content, fonts and other assets
 
-None bundled yet. The table below is filled in as content lands.
-
 | Asset | Licence | Source |
 | --- | --- | --- |
-| (none) | | |
+| `soundfonts/FluidR3_GM.sf2` (General MIDI SoundFont, installed under `resources/content`) | MIT | Frank Wen (2000-2002, 2008) and Toby Smithe (2008). Taken unchanged from Debian's `fluid-soundfont_3.1.orig.tar.gz`, http://deb.debian.org/debian/pool/main/f/fluid-soundfont/ , archive SHA-256 2621acaa1c78e4abdb24bdd163230cc577e61276936d6aa6e3180582142f0343, file SHA-256 74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0 |
+
+### FluidR3_GM.sf2 licence (MIT)
+
+Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
+Copyright (c) 2008 Toby Smithe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+The licence file shipped next to the SoundFont (`FluidR3_GM-COPYING.txt`) is the one from the source archive.
 
 ## Build-time tools
 

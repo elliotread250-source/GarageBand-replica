@@ -1,7 +1,16 @@
 import { MAX_TRACKS, dbToGain } from '@gbr/shared';
 import { type Project, type Track, trackEvents } from '@gbr/model';
+import type { Patch } from '@gbr/model';
 import { useProject } from '../state/project';
 import { audio } from './engine-client';
+import { loadGeneralMidi, useSoundLibrary } from './soundfonts';
+
+/** The instrument the engine should run: the sampler when its library is loaded, otherwise the synth fallback. */
+export function playableInstrument(patch: Patch): Patch['instrument'] {
+  const inst = patch.instrument;
+  if (inst?.typeId === 'sampler' && useSoundLibrary.getState().gm !== 'ready') return patch.fallback ?? null;
+  return inst;
+}
 
 /**
  * Keeps the audio engine in step with the document. Tracks get engine slots;
@@ -39,6 +48,8 @@ function sendStrip(slot: number, track: Track, prev: Track | null): void {
 }
 
 function sync(doc: Project): void {
+  // The 148 MB General MIDI library loads the first time any track needs it.
+  if (useSoundLibrary.getState().gm === 'idle' && doc.tracks.some((tr) => tr.patch.instrument?.typeId === 'sampler')) void loadGeneralMidi();
   const prevDoc = lastDoc;
   lastDoc = doc;
   const seen = new Set<string>();
@@ -55,7 +66,7 @@ function sync(doc: Project): void {
         type: 'setTrack',
         slot,
         config: {
-          instrument: track.patch.instrument,
+          instrument: playableInstrument(track.patch),
           effects: track.patch.effects,
           liveInput: live,
           events: trackEvents(doc, track),
@@ -71,7 +82,9 @@ function sync(doc: Project): void {
     }
     const prev = mirror.track;
     if (prev !== track) {
-      if (prev.patch.instrument !== track.patch.instrument) audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: track.patch.instrument });
+      if (prev.patch.instrument !== track.patch.instrument || prev.patch.fallback !== track.patch.fallback) {
+        audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(track.patch) });
+      }
       if (prev.patch.effects !== track.patch.effects) audio.post({ type: 'setEffects', slot: mirror.slot, effects: track.patch.effects });
       sendStrip(mirror.slot, track, prev);
     }
@@ -116,6 +129,13 @@ export function resyncEngine(): void {
 export function startEngineSync(): void {
   if (started) return;
   started = true;
+  // When the sample library finishes loading (or turns out to be missing), swap sampler tracks over.
+  useSoundLibrary.subscribe((s, prev) => {
+    if (s.gm === prev.gm) return;
+    for (const mirror of slots.values()) {
+      if (mirror.track.patch.instrument?.typeId === 'sampler') audio.post({ type: 'setInstrument', slot: mirror.slot, instrument: playableInstrument(mirror.track.patch) });
+    }
+  });
   sync(useProject.getState().doc);
   useProject.subscribe((state, prev) => {
     if (state.doc !== prev.doc) sync(state.doc);

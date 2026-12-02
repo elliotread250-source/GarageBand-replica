@@ -28,6 +28,8 @@ export const patchSchema = z.object({
   effects: z.array(processorSchema).max(16),
   /** Smart Controls screen values keyed by control id. */
   smart: params,
+  /** Synthesised stand-in used when the instrument's sample library is not installed. */
+  fallback: processorSchema.nullable().optional(),
 });
 
 export const noteSchema = z.object({

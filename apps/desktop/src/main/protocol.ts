@@ -75,11 +75,16 @@ export function resolveInside(root: string, requestPath: string): string | null 
   return full === root || full.startsWith(rootWithSep) ? full : null;
 }
 
-export function handleAppProtocol(rendererRoot: string): void {
+/**
+ * Serves the renderer from `rendererRoot` and bundled sound content (SoundFonts, impulse responses, loops)
+ * under /content/ from `contentRoot`.
+ */
+export function handleAppProtocol(rendererRoot: string, contentRoot: string): void {
   protocol.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url);
     if (url.host !== APP_HOST) return new Response('Not found', { status: 404 });
-    const file = resolveInside(rendererRoot, url.pathname);
+    const isContent = url.pathname.startsWith('/content/');
+    const file = isContent ? resolveInside(contentRoot, url.pathname.slice('/content'.length)) : resolveInside(rendererRoot, url.pathname);
     if (!file) return new Response('Forbidden', { status: 403 });
     try {
       const body = await readFile(file);

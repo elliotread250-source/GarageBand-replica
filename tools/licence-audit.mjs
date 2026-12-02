@@ -61,6 +61,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...findUndeclaredAssets(files, manifest),
     ...checkPackageLicences(root),
     ...manifest.assets.filter((a) => a.licence !== 'Original' && !notices.includes(a.path)).map((a) => `${a.path}: missing from THIRD_PARTY_NOTICES.md`),
+    ...(manifest.downloaded ?? []).filter((a) => !ALLOWED_ASSET_LICENCES.has(a.licence) || !a.source || !notices.includes(a.notice)).map((a) => `${a.path}: downloaded asset needs an allowed licence, a source and a notice entry`),
     ...BUNDLED_PACKAGES.filter((n) => !notices.includes(`\`${n}\``)).map((n) => `${n}: bundled package missing from THIRD_PARTY_NOTICES.md`),
   ];
   if (problems.length > 0) {

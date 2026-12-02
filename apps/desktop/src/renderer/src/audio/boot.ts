@@ -6,6 +6,7 @@ import { audio } from './engine-client';
 import { resyncEngine, startEngineSync } from './engine-sync';
 import { setKeyboardSensitivity } from './live-notes';
 import { startMidi } from './midi';
+import { reloadGeneralMidi, useSoundLibrary } from './soundfonts';
 
 let lastOutputs: string[] | null = null;
 let booted = false;
@@ -85,6 +86,7 @@ export async function bootAudio(settings: Settings): Promise<void> {
       if (state.settings && state.settings !== applied) applySettingsToEngine(state.settings);
     });
     audio.setRestoreHandler(() => {
+      if (useSoundLibrary.getState().gm === 'ready') void reloadGeneralMidi();
       pushSessionToEngine();
       useUi.getState().toast(t('engine.restarted'), 'warning');
     });
@@ -101,5 +103,7 @@ export async function bootAudio(settings: Settings): Promise<void> {
     void startMidi();
   }
   await audio.start(settings.audio);
-  if (audio.getStatus() === 'running') pushSessionToEngine();
+  if (audio.getStatus() === 'running') {
+    pushSessionToEngine();
+  }
 }

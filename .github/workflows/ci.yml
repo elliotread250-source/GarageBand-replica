@@ -26,6 +26,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Cache the General MIDI SoundFont
+        uses: actions/cache@v4
+        with:
+          path: apps/desktop/resources/content/soundfonts
+          key: soundfont-fluidr3-74594e8f
+      - name: Fetch the General MIDI SoundFont (pinned by SHA-256)
+        run: node tools/fetch-soundfont.mjs
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm licence-audit

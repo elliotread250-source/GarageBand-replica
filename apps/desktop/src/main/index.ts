@@ -160,7 +160,9 @@ if (!gotLock) {
     // accelerators such as Ctrl+R (reload) and Ctrl+Shift+I (developer tools).
     Menu.setApplicationMenu(null);
     await settings.load();
-    handleAppProtocol(join(import.meta.dirname, '../renderer'));
+    // Bundled content: resources/content in the installed app, apps/desktop/resources/content during development.
+    const contentRoot = app.isPackaged ? join(process.resourcesPath, 'content') : join(app.getAppPath(), 'resources', 'content');
+    handleAppProtocol(join(import.meta.dirname, '../renderer'), contentRoot);
     configureSession();
     registerIpc({
       getWindow: () => mainWindow,

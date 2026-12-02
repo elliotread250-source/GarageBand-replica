@@ -14,3 +14,7 @@ export { AnalogSynth } from './instruments/analog/analog-synth';
 export { ANALOG_PARAMS } from './instruments/analog/params';
 export { Echo } from './effects/echo';
 export { Reverb } from './effects/reverb';
+export { Sampler, SAMPLER_PARAMS, SOUNDFONT_IDS } from './instruments/sampler/sampler';
+export * from './soundfont/sf2';
+export * from './soundfont/bank';
+export { buildSf2, sineSample } from './soundfont/build-sf2';

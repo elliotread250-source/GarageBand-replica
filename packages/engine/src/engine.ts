@@ -8,6 +8,8 @@ import { createEffect, createInstrument } from './registry';
 import { MASTER_SLOT, SharedState, TRANSPORT } from './shared-state';
 import { EV, type EffectSlot, TrackStrip } from './strip';
 import { TempoMap, type TempoPoint } from './tempo-map';
+import { registerSoundFont } from './soundfont/bank';
+import type { SoundFontMeta } from './soundfont/sf2';
 import { type ParamValues, type ProcessContext, type Processor, setState } from './types';
 
 const MAX_CLICKS = 16;
@@ -42,6 +44,7 @@ export type EngineMessage =
   | { type: 'setTimeSignature'; numerator: number; denominator: number }
   | { type: 'setMasterEffects'; effects: ProcessorConfig[] }
   | { type: 'setMasterSends'; echo?: ParamValues; reverb?: ParamValues }
+  | { type: 'loadSoundFont'; id: string; meta: SoundFontMeta; data: Int16Array }
   | { type: 'reset' };
 
 export interface EngineOptions {
@@ -193,6 +196,9 @@ export class Engine {
       case 'setMasterSends':
         if (msg.echo) setState(this.masterEcho, { ...msg.echo, mix: 1 });
         if (msg.reverb) setState(this.masterReverb, { ...msg.reverb, mix: 1 });
+        break;
+      case 'loadSoundFont':
+        registerSoundFont(msg.id, msg.meta, msg.data);
         break;
       case 'reset':
         this.tracks.fill(null);

@@ -7,6 +7,10 @@ directories:
 files:
   - out/**
   - package.json
+extraResources:
+  # Sound content (the General MIDI SoundFont is fetched by tools/fetch-soundfont.mjs before packaging).
+  - from: resources/content
+    to: content
 asar: true
 npmRebuild: false
 publish:
