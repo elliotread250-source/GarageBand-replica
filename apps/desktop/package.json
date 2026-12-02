@@ -1,7 +1,7 @@
 {
   "name": "@gbr/desktop",
   "productName": "GarageBand Replica",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "description": "Unofficial GarageBand-style music studio for Windows 11",
   "author": "GarageBand Replica contributors",

@@ -4,6 +4,12 @@ All notable changes to GarageBand Replica are recorded here. Versions follow sem
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.0 (2026-12-02)
+
+First installable build: play, record and edit software instruments, then export the song.
+
 ### Added
 
 - Phase 0 skeleton: pnpm monorepo, Electron shell with a sandboxed renderer, strict CSP and cross-origin
@@ -31,3 +37,23 @@ All notable changes to GarageBand Replica are recorded here. Versions follow sem
   reorder), MIDI regions (create, move, copy, trim, loop, split, join, delete and move, rename, mute), ruler with
   cycle strip, snap and grid values, alignment guides, zoom, track heights, catch playhead.
 - New Track dialog; editable LCD (tempo, key, time signature, position, tap tempo).
+- MIDI recording: Record button and R, one-bar count-in, punch-in while playing, cycle recording into takes
+  (with a takes menu) or merged into one region, Capture Last Performance.
+- Piano Roll editor: draw, select, move, resize, copy, transpose, delete and velocity-edit notes, velocity
+  colours, rubber-band selection; region inspector with quantize, strength, swing and transpose; controller lanes
+  for modulation, sustain, pitch bend and more.
+- SoundFont 2 sampler (E1) and the MIT-licensed FluidR3 General MIDI SoundFont, downloaded at build time and
+  pinned by SHA-256.
+- Library pane with 109 curated patches and the full General MIDI bank, search, keyboard stepping, user patches
+  (save, delete, reveal) and Compare; Smart Controls with per-patch knob layouts, Revert and plug-in slots.
+- Keyboard Collection template.
+- Share > Export Song to Disk: WAVE and AIFF (16-bit with TPDF dither, or 24-bit) and MP3 (64, 128, 192 or 256
+  kbit/s) with title, artist, composer and album tags; cycle area or selected regions only; effect tail; Auto
+  Normalize; progress sheet with Cancel and taskbar progress; "Show in Explorer".
+
+### Known limits
+
+- Patches play General MIDI samples or the analog synth until the dedicated instrument engines arrive.
+- Audio tracks can be created but not yet recorded into; import, loops, Drummer, automation and the other
+  Share items are disabled with "Not available yet".
+- The installer is not code-signed, so SmartScreen asks for confirmation.

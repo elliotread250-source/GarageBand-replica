@@ -60,3 +60,28 @@ Every question therefore takes its default, applied with judgment as recorded he
   -16 dBFS RMS or a -6 dBFS peak, whichever is quieter (gate: peak at most -3 dBFS, and either RMS within -19 to
   -13 or peak-limited). `packages/content/src/patches/levels.json` holds the measured offsets; regenerate with
   `CALIBRATE=1 pnpm exec vitest run packages/content/src/patches` after fetching the SoundFont.
+- Export range. "Export cycle area only, or length of selected regions" decides the range: when ticked, the
+  cycle area is used if Cycle is on, otherwise the span of the selected regions; when not ticked (or nothing
+  qualifies), the song runs from bar 1 to the end of the last region. Either way the effect tail is added until
+  the output stays below -90 dB for 0.5 s (at most 10 s). This follows GarageBand, where the checkbox gates the
+  cycle area.
+- Export runs in a dedicated Web Worker with its own copy of the engine, built from the same messages the live
+  engine receives, so the file matches playback. The General MIDI library is shared with it through
+  SharedArrayBuffer, not copied. Cancel is a shared-memory flag the render loop checks every block, because the
+  loop never yields to messages. The whole song is held in memory while encoding (about 21 MB per stereo
+  minute at 32-bit float), which is fine for songs of normal length.
+- MP3 encoding uses `@breezystack/lamejs` (a JavaScript port of LAME, LGPL-3.0), which the specification allows
+  ("an LGPL-compatible JS encoder"). It is bundled only into the export worker's own script, unmodified and not
+  minified, so it can be replaced; the LGPL and GPL texts ship in the app's `licenses` folder and the notice is in
+  THIRD_PARTY_NOTICES.md. Tags are ID3v2.3 with UTF-16 text frames (title, artist, composer, album) from
+  Settings > My Info, with the export name as the title. WAV gets RIFF INFO tags and AIFF a NAME chunk with the title.
+- Export choices (format, quality, bit depth, range checkbox) are remembered for the rest of the session; the
+  first export of a session defaults to MP3 High Quality (192 kbit/s) as the specification says.
+- Install command. The repository stayed public (the session could not change its visibility), so the README's
+  one-line install uses the public GitHub API and needs no GitHub CLI. A second line with `gh` is kept for the
+  case where the owner makes the repository private.
+- Install folder. electron-builder names a one-click per-user install folder after the npm package
+  (`@gbrdesktop`). The NSIS include points fresh installs at `%LOCALAPPDATA%\Programs\GarageBand Replica`
+  instead, the path the README and the install command use. CI proves it on every build: it installs the
+  new installer silently, checks the folder, content, licences and Start menu shortcut, starts the app for
+  15 seconds, then uninstalls silently (`tools/smoke-install.ps1`).

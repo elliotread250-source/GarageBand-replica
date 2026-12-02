@@ -23,8 +23,14 @@ Download the latest `GarageBand-Replica-Setup-<version>.exe` from the
 [Releases page](https://github.com/elliotread250-source/GarageBand-replica/releases) and run it. It installs
 for the current user only (no administrator rights) into `%LOCALAPPDATA%\Programs\GarageBand Replica`.
 
-Or run this one line in PowerShell (needs the [GitHub CLI](https://cli.github.com/), signed in if the
-repository is private):
+Or install with one line in PowerShell. It downloads the newest release, installs it silently and starts it:
+
+```powershell
+$ProgressPreference='SilentlyContinue'; $a=(Invoke-RestMethod https://api.github.com/repos/elliotread250-source/GarageBand-replica/releases/latest).assets | Where-Object name -like '*Setup*.exe' | Select-Object -First 1; $f="$env:TEMP\$($a.name)"; Invoke-WebRequest $a.browser_download_url -OutFile $f; Start-Process $f -ArgumentList '/S' -Wait; Start-Process "$env:LOCALAPPDATA\Programs\GarageBand Replica\GarageBand Replica.exe"
+```
+
+If the repository is made private, that line can no longer see the release. Use the
+[GitHub CLI](https://cli.github.com/), signed in to an account with access, instead:
 
 ```powershell
 gh release download --repo elliotread250-source/GarageBand-replica --pattern "*Setup*.exe" --dir "$env:TEMP\gbr" --clobber; Start-Process (Get-ChildItem "$env:TEMP\gbr\*Setup*.exe" | Select-Object -First 1).FullName -ArgumentList '/S' -Wait; Start-Process "$env:LOCALAPPDATA\Programs\GarageBand Replica\GarageBand Replica.exe"
@@ -37,7 +43,7 @@ The installer is not code-signed. Windows SmartScreen may show "Windows protecte
 the download first:
 
 ```powershell
-Get-FileHash "$env:TEMP\gbr\GarageBand-Replica-Setup-<version>.exe" -Algorithm SHA256
+Get-FileHash "$env:TEMP\GarageBand-Replica-Setup-<version>.exe" -Algorithm SHA256
 ```
 
 ### Uninstall
@@ -51,6 +57,7 @@ Requirements: Node.js 22 or later and pnpm 10.
 
 ```bash
 pnpm install
+node tools/fetch-soundfont.mjs   # General MIDI SoundFont (148 MB, MIT, checked by SHA-256)
 pnpm dev            # run with hot reload
 pnpm test           # unit and golden-audio tests
 pnpm build          # production build

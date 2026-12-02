@@ -2,18 +2,20 @@
 
 ## Hand-off note (read this first when resuming)
 
-- Finished: Phases 0 and 1. Phase 2 core: `@gbr/model` (document schema, editing operations, overlap rule,
-  undo/redo, file format with migrations), project folders with atomic save, rolling backups, crash recovery,
-  Open/Save/Save As/Revert/Close/Recent/Project Backups, close prompt, `.gbrp` open requests from Explorer;
-  tracks area (canvas lanes, ruler with cycle strip, playhead, zoom, snap, alignment guides), track headers
-  (mute, solo, optional arm/monitor/lock, volume fader with meter, pan knob, rename, reorder), MIDI regions
-  (create, move, copy, trim, loop, split, join, delete, rename, mute), New Track dialog, editable LCD.
-- Half-done (rest of Phase 2): global tracks are Phase 9; Track Colour, Change Icon and Freeze are Phase 11/9.
-- Next three steps: (1) Phase 3: MIDI recording (record button, count-in, merge/takes, capture last
-  performance). (2) Piano Roll editor with controller lanes. (3) Library pane with patch loading, Smart
-  Controls, SF2 sampler (E1) with a permissively licensed SoundFont, first 80 patches, WAV/MP3 export, v0.1.0.
+- Finished: Phases 0 to 3, tagged v0.1.0. Phase 3 added MIDI recording (count-in, punch-in, cycle takes or
+  merge, Capture Last Performance), the Piano Roll with region inspector and controller lanes, the SF2 sampler
+  (E1) with the MIT-licensed FluidR3 General MIDI SoundFont, the Library pane (109 curated patches plus the
+  General MIDI bank, user patches, Compare), Smart Controls with plug-in slots, the Keyboard Collection template
+  and Share > Export Song to Disk (WAV, AIFF, MP3).
+- Half-done: export formats FLAC, AAC and Ogg are shown disabled until Phase 10; the other Share items, the
+  four other non-empty templates and Drummer follow their phases.
+- Next three steps: (1) Phase 4: audio tracks with inputs, monitoring, feedback protection, gate and recording
+  to disk with latency compensation. (2) Waveform peaks, audio regions, import of WAV/AIFF/FLAC/MP3/M4A/OGG and
+  MIDI files. (3) Audio Editor, tuner, then time-stretch and pitch (follow tempo, transpose, flex, reverse).
 - Model: Opus 5.5 since the Fable usage warning; stay on Opus 5.5.
-- How to verify the current state: `pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm build && xvfb-run -a pnpm test:e2e`.
+- The General MIDI SoundFont is not in git. Fetch it once with `node tools/fetch-soundfont.mjs` (pinned by
+  SHA-256; CI caches it). Without it sampler patches fall back to their synth stand-ins.
+- How to verify the current state: `pnpm install && node tools/fetch-soundfont.mjs && pnpm lint && pnpm typecheck && pnpm test && pnpm build && xvfb-run -a pnpm test:e2e`.
 
 ## Phase status
 
@@ -22,7 +24,7 @@
 | 0 | Skeleton: monorepo, Electron shell, theme, typed IPC, CI, window layout, menus, settings, About | Done |
 | 1 | Engine core, analog synth, metronome, Musical Typing, MIDI input | Done |
 | 2 | Document model and tracks area | Done (global tracks deferred to Phase 9 as the spec's phase list places them) |
-| 3 | MIDI recording, Piano Roll, Library, Smart Controls, sampler, first 80 patches, export (v0.1.0) | Not started |
+| 3 | MIDI recording, Piano Roll, Library, Smart Controls, sampler, first 80 patches, export (v0.1.0) | Done (v0.1.0) |
 | 4 | Audio tracks, recording, Audio Editor, tuner, time-stretch and pitch | Not started |
 | 5 | Effects, Amp Designer, Bass Amp Designer, Pedalboard | Not started |
 | 6 | All instrument engines and the full patch library | Not started |
@@ -32,6 +34,41 @@
 | 10 | Score, Learn to Play, sharing | Not started |
 | 11 | Polish, acceptance checklist, v1.0.0 | Not started |
 | 12 | VST3 hosting (optional) | Skipped by decision |
+
+## What Phase 3 verified
+
+- Recording (model tests): a take becomes a region from the bar where recording started; empty takes create
+  nothing; with Cycle off a take merges into and extends an existing region; cycle passes become takes, or merge
+  into one region in merge mode; recording is one undo step and survives a save.
+- Recording (UI tests): Musical Typing recorded into a new region on the selected track with "Undo Record" in the
+  Edit menu; one-bar count-in pulses the Record button and recording starts at bar 1; cycle recording creates
+  takes and the takes menu switches between them; merge mode layers passes; Capture Last Performance turns notes
+  played while stopped into a region.
+- Piano Roll (UI tests): draw, move, transpose, delete and undo notes; velocity editing; rubber-band selection and
+  Alt-drag copy; Delete in the editor removes notes, not the region; region inspector quantize, strength and
+  transpose; Ctrl+click adds a modulation point in the controller lane. Unit test: velocity colours run from
+  blue-violet (soft) to red (loud).
+- Sampler E1 (engine tests): SF2 parsing of presets, regions, samples and merged generators; non-SoundFont files
+  refused; in tune across key splits; seamless loops while held and one-shots stopping at the sample end; release
+  after note-off using the SoundFont release time; SoundFont velocity curve (about -12 dB at velocity 64);
+  exclusive classes choke (open and closed hi-hat); sustain pedal; silent and idle without a library; plays
+  through the engine after `loadSoundFont`. With the real FluidR3 bank: every General MIDI program and the drum
+  kits parse quickly, the grand piano plays in tune at a sensible level, the kick drum plays.
+- Patch library (content tests): every curated patch and every General MIDI patch loads and passes the audition
+  gate (sound present, level within the calibrated window, peak at most -3 dBFS, no DC or NaN), Smart Controls
+  map both ways, switches keep each patch's own setting.
+- Library and Smart Controls (UI tests): new instrument tracks load Classic Electric Piano and the General MIDI
+  library; browsing, search and arrow-key stepping, with the track taking the patch name; Smart Controls drive
+  parameters and sends with one undo step per gesture and Revert; plug-in slots add, edit, bypass, reorder and
+  remove effects; save a user patch, find it under User Patches and Compare against the saved sound; the Keyboard
+  Collection template creates its instrument tracks.
+- Export (engine tests): renders the range plus the effect tail and trims trailing silence; a cycle range renders
+  from its start without the metronome; the offline render matches real-time playback sample for sample;
+  cancellable; Auto Normalize raises to -0.1 dBFS and never lowers; WAV with INFO tags and AIFF headers decode.
+- Export (UI tests): WAVE with audible notes, the expected length and the title tag; MP3 with an ID3v2.3 tag
+  (UTF-16 title) followed by MPEG frames; AIFF; "Export cycle area only, or length of selected regions" exports
+  just the selected region; an empty project says there is nothing to export and writes nothing; Cancel stops a
+  long export (even while the sample library is still loading), writes nothing and re-enables the menu item.
 
 ## What Phase 2 verified
 
@@ -95,12 +132,14 @@
 
 ## Not done (visible in the UI as disabled, tooltip "Not available yet")
 
-Everything after Phase 2. In the current build that means: recording, editors, the Library,
-instruments other than the analog synth, effects other than echo and reverb, loops, drummer, automation, global
-tracks (arrangement, tempo, transposition, movie, master), automation view, lessons, import and export. The six
-template tiles other than Empty Project are disabled until their content exists. Record and Tuner are disabled.
-New instrument tracks use the "Soft Analog Keys" synth patch until the Library lands (see DECISIONS.md). Track
-Colour, Change Icon, Freeze and the Groove column show "Not available yet".
+Everything after Phase 3. In the current build that means: audio recording and the Audio Editor, the tuner,
+import, the dedicated instrument engines (patches use the General MIDI SoundFont or the analog synth until
+Phase 6), effects other than echo and reverb (the plug-in slots list them disabled), Amp and Bass Amp Designer,
+Pedalboard, Drummer, loops and the Loop Browser content, automation and global tracks, Score, lessons, and
+the Share items other than Export Song to Disk. In the Export dialog AAC, FLAC and Ogg are disabled until
+Phase 10. Five template tiles (Amp Collection, Voice, Hip Hop, Electronic, Songwriter) stay disabled until
+their content exists; Empty Project and Keyboard Collection work. Track Colour, Change Icon,
+Freeze and the Groove column show "Not available yet".
 
 ## Needs checking on a real Windows 11 PC
 
@@ -123,22 +162,28 @@ no Windows desktop.
       the MIDI activity dot in the LCD.
 - [ ] Output device switching, unplugging the active output (fallback toast) and plugging in a new one.
 - [ ] Engine CPU on a 4-core machine with 32 tracks (budget check comes with Phase 5 effects).
+- [ ] Recording from a USB MIDI keyboard lands notes where they were played (latency offset) and the sustain
+      pedal is captured.
+- [ ] Export: the Windows save dialog opens in the project's Bounces folder (or Music), the taskbar button shows
+      progress, "Show in Explorer" selects the file, and the exported song sounds like playback on real speakers.
+- [ ] Loading the 148 MB General MIDI library on a typical laptop takes a few seconds at most and does not
+      stall playback.
 
 ## Acceptance checklist (specification section 25)
 
 Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done, `[ ]` not done.
 
 ### Project and files
-- [~] Chooser with 7 templates and Details (chooser, tiles, Details and Recent work; only Empty Project has content until the Library exists)
-- [ ] Save / open / save-as / revert / recent
-- [ ] Autosave and crash recovery
+- [~] Chooser with 7 templates and Details (chooser, tiles, Details and Recent work; Empty Project and Keyboard Collection have content, the other five follow their phases)
+- [x] Save / open / save-as / revert / recent
+- [x] Autosave and crash recovery
 - [ ] Missing-media relink
 - [ ] Import WAV / AIFF / FLAC / MP3 / M4A / OGG / MIDI / movie
-- [ ] Export WAV / AIFF / FLAC / MP3 / AAC / OGG with quality options, cycle-only, auto-normalize, tail handling
+- [~] Export WAV / AIFF / FLAC / MP3 / AAC / OGG with quality options, cycle-only, auto-normalize, tail handling (WAV, AIFF and MP3 with every quality option, cycle-only, Auto Normalize and tail handling work; FLAC, AAC and Ogg are Phase 10)
 - [ ] Ringtone, stems, MIDI, archive, PDF score
 
 ### Window
-- [~] Every control-bar button works and lights with the right colour (panes, transport, cycle, metronome, count-in and master volume work; Record and Tuner arrive in Phases 3 and 4)
+- [~] Every control-bar button works and lights with the right colour (panes, transport, Record, cycle, metronome, count-in and master volume work; the Tuner arrives in Phase 4)
 - [x] LCD: 4 modes, editable tempo / key / time signature, tap tempo
 - [x] Library, Smart Controls, Editor, Loop Browser, Note Pad, Media Browser, Quick Help toggle by button, menu and shortcut
 - [~] All menus populated and functional (all populated; unfinished commands are disabled with "Not available yet")
@@ -147,7 +192,7 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [~] 4 track types + master + 4 global tracks (instrument and audio tracks work; drummer is Phase 7, master and global tracks Phase 9)
 - [~] Header buttons including optional ones (mute, solo, record enable, monitoring, lock work; groove column is Phase 9)
 - [x] 255-track limit
-- [ ] Region move / copy / trim / loop / split / join / delete / rename / transpose
+- [~] Region move / copy / trim / loop / split / join / delete / rename / transpose (all work for MIDI regions; audio regions arrive in Phase 4)
 - [ ] Region colours blue / green / yellow / orange
 - [x] Snap, alignment guides, zoom
 
@@ -156,27 +201,27 @@ Legend: `[x]` passing automated test or recorded manual check, `[~]` partly done
 - [ ] Latency-compensated
 - [ ] Multitrack
 - [ ] Audio takes
-- [ ] MIDI recording, merge and takes, capture last performance
+- [x] MIDI recording, merge and takes, capture last performance
 - [x] Musical Typing exact key map
 - [ ] Tuner accurate to ±1 cent on test tones
 
 ### Editors
 - [ ] Audio Editor: pitch correction, limit to key, flex markers, quantize, transpose, reverse, follow tempo
-- [ ] Piano Roll: all note edits, velocity colours, quantize / strength / swing, controller lanes
+- [x] Piano Roll: all note edits, velocity colours, quantize / strength / swing, controller lanes
 - [ ] Score: clefs, insert / edit, print
 - [ ] Drummer Editor: presets, XY pad, kit pieces, sliders, follow, fills, swing, details
 
 ### Sound
 - [ ] All 14 engines
 - [ ] Every patch in section 13 loads, sounds, passes audition gates
-- [ ] GM bank
+- [x] GM bank
 - [ ] Arpeggiator
 - [ ] Every effect in 16.2 with editor and presets
 - [ ] 25 amps, 25 cabinets, 7 mics, placement grid, 5 EQ types, 10 reverbs, tremolo / vibrato
 - [ ] Bass Amp Designer complete
 - [ ] 36 pedals + router
 - [ ] All audio-track and master patches
-- [ ] Master Echo / Reverb sends
+- [~] Master Echo / Reverb sends (engine sends and per-track Smart Controls work; the master patch editor is Phase 5)
 
 ### Drummer and loops
 - [ ] 31 drummers × 8 presets, deterministic generation, section-aware fills
