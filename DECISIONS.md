@@ -85,3 +85,8 @@ Every question therefore takes its default, applied with judgment as recorded he
   instead, the path the README and the install command use. CI proves it on every build: it installs the
   new installer silently, checks the folder, content, licences and Start menu shortcut, starts the app for
   15 seconds, then uninstalls silently (`tools/smoke-install.ps1`).
+- Releases are published by Actions, not by this session. The cloud session's git proxy refuses tag pushes
+  and API writes, so `release.yml` publishes a release whenever the version in `apps/desktop/package.json`
+  has none yet: it tests, builds, smoke-installs, then creates the `v<version>` tag on that commit together
+  with the release. Bumping the version and pushing is therefore what cuts a release. Pushing a `v*` tag by
+  hand still works for the owner.
