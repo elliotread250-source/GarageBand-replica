@@ -12,9 +12,13 @@
 - CI is blocked by the owner's GitHub account, not the code: since 2026-12-02 every Actions job ends at once
   with "The job was not started because your account is locked due to a billing issue". This repository is
   public, so its minutes cost nothing; the lock comes from other usage on the account and is cleared at
-  github.com/settings/billing. Until then no new installer is built, and the README's nightly.link download
-  serves the last green build (892e419, before Compose a Song). Test locally instead: `pnpm test`, then
-  `pnpm -s build` and `xvfb-run -a npx playwright test --trace off` in `apps/desktop`.
+  github.com/settings/billing. Until then CI builds nothing, and the README's nightly.link download serves the
+  last green build (892e419, before Compose a Song). Test locally instead: `pnpm test`, then `pnpm -s build`
+  and `xvfb-run -a npx playwright test --trace off` in `apps/desktop`. Build the installer locally too, on
+  Linux with no Wine: `pnpm -s build && node tools/fetch-soundfont.mjs && pnpm package:win:linux` writes
+  `apps/desktop/release/GarageBand-Replica-Setup-<version>.exe` (x64; add `-- --arm64` for both). Wine does not
+  run in the cloud sandbox, so the script uses electron-builder's own uninstaller reader instead. The owner
+  got an installer built this way on 2026-12-03 (aed9589); it has not yet been run on a real Windows PC.
 - Finished: Phases 0 to 11 and version 1.0.0. Phases 4 to 10 brought audio tracks, effects and amps, every
   instrument engine and the 591-patch library, the Drummer, 3,359 loops, automation and global tracks,
   sharing in every format, the Score editor and Learn to Play (27 lessons with scoring). Phase 11 added Track

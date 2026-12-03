@@ -321,3 +321,12 @@ Every question therefore takes its default, applied with judgment as recorded he
 - Track volume sliders take arrow keys in decibels (1 dB, Shift 0.1 dB, Page keys 6 dB) and keep them from
   the app's arrow-key shortcuts. Found by the Mix tutorial's test: arrow keys used to select tracks and
   regions instead, and the slider's 0.001 step was too fine to change the level anyway.
+- Windows installer built on Linux without Wine (after 1.0.0, while the owner's GitHub account blocks every
+  Actions job). electron-builder runs the NSIS uninstaller generator under Wine, and Wine crashes on start in
+  the cloud sandbox (Ubuntu's 9.0 and electron-builder's bundled 11.0 alike). electron-builder already ships a
+  pure JavaScript reader that pulls the uninstaller out of the generator file, used on macOS Catalina;
+  `tools/package-win-linux.mjs` switches that path on at run time instead of patching node_modules, so the
+  result is the same installer CI makes (name, icon and version resources, per-user one-click NSIS, the
+  SoundFont) apart from code signing, which CI does not do either without the owner's certificate. The
+  Windows CI job stays the reference build because it also runs the tests and the install smoke test on
+  Windows. The script depends on an electron-builder internal; it fails loudly if that moves.

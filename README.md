@@ -56,6 +56,15 @@ With the [GitHub CLI](https://cli.github.com/) signed in, the same build can als
 $id = gh run list --repo elliotread250-source/GarageBand-replica --workflow ci.yml --status success --limit 1 --json databaseId -q '.[0].databaseId'; gh run download $id --repo elliotread250-source/GarageBand-replica --name GarageBand-Replica-Setup --dir "$env:TEMP\gbr"; Start-Process (Get-ChildItem "$env:TEMP\gbr\*Setup*.exe" | Select-Object -First 1).FullName -ArgumentList '/S' -Wait; Start-Process "$env:LOCALAPPDATA\Programs\GarageBand Replica\GarageBand Replica.exe"
 ```
 
+To build the installer yourself with no GitHub at all (Linux, macOS or WSL with Node 22 and pnpm; Wine is
+not needed):
+
+```bash
+pnpm install && pnpm -s build && node tools/fetch-soundfont.mjs && pnpm package:win:linux
+```
+
+The installer lands in `apps/desktop/release/`. On Windows itself, `pnpm package:win` does the same.
+
 The 0.1.0 installer itself is kept as an Actions artifact until March 2027:
 
 ```powershell
