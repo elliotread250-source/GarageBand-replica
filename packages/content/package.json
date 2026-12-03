@@ -1,0 +1,22 @@
+{
+  "name": "@gbr/content",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Factory content: patches, drummers, loop definitions, lessons, icons and the asset licence manifest.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@gbr/model": "workspace:*"
+  },
+  "devDependencies": {
+    "@gbr/engine": "workspace:*"
+  }
+}

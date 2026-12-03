@@ -1,0 +1,54 @@
+{
+  "note": "Every binary asset in the repository must be listed here. licence is 'Original' for work made in this project, otherwise an SPDX id from the allowlist in tools/licence-audit.mjs plus a source URL. Assets fetched at build time (not kept in git) are listed under 'downloaded' and must appear in THIRD_PARTY_NOTICES.md.",
+  "assets": [
+    {
+      "path": "apps/desktop/build/icon.ico",
+      "licence": "Original",
+      "description": "App icon, rendered by tools/make-icon.mjs"
+    },
+    {
+      "path": "apps/desktop/build/icon.png",
+      "licence": "Original",
+      "description": "App icon, rendered by tools/make-icon.mjs"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/chooser.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/editor.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/export.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/lesson.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/loops.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    },
+    {
+      "path": "apps/desktop/src/renderer/public/guide/main.jpg",
+      "licence": "Original",
+      "description": "User Guide picture: a screenshot of this app taken by e2e/guide-shots.spec.ts"
+    }
+  ],
+  "downloaded": [
+    {
+      "path": "apps/desktop/resources/content/soundfonts/FluidR3_GM.sf2",
+      "licence": "MIT",
+      "source": "http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz",
+      "fetchedBy": "tools/fetch-soundfont.mjs",
+      "notice": "soundfonts/FluidR3_GM.sf2"
+    }
+  ]
+}

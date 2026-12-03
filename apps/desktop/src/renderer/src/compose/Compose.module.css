@@ -1,0 +1,97 @@
+.compose {
+  width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.intro {
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.text {
+  width: 100%;
+  min-height: 74px;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid #55555a;
+  border-radius: 6px;
+  background: #1e1e20;
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.4;
+}
+.text:focus {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 0;
+  border-color: transparent;
+}
+.label {
+  font-weight: 600;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.example {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid #4d4d52;
+  border-radius: 12px;
+  background: #2c2c2f;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.example:hover {
+  background: #3a3a3e;
+}
+.understood {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-height: 24px;
+}
+.chip {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: #1b3a5c;
+  color: #d6e9ff;
+  font-size: 12px;
+}
+.band {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.note {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.chooserPane {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px;
+  overflow: auto;
+}
+.chooserPane .compose {
+  width: auto;
+}
+.go {
+  align-self: flex-start;
+}
+
+.chooserPane .example {
+  display: block;
+  margin-top: 14px;
+}

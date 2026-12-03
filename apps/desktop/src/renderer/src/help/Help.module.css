@@ -1,0 +1,89 @@
+.guide {
+  display: flex;
+  width: min(980px, calc(100vw - 80px));
+  height: min(640px, calc(100vh - 140px));
+}
+.toc {
+  flex: none;
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 12px;
+  border-right: 1px solid var(--separator);
+  overflow: auto;
+}
+.toc input {
+  margin-bottom: 8px;
+}
+.tocItem {
+  text-align: left;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.tocItem:hover {
+  background: #ffffff10;
+}
+.tocItem[aria-current='page'] {
+  background: var(--accent-fill);
+  color: #fff;
+}
+.none {
+  color: var(--text-secondary);
+  padding: 6px 8px;
+}
+.page {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 0 4px 0 20px;
+  line-height: 1.55;
+}
+.page h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+.page p {
+  max-width: 72ch;
+}
+.shot {
+  display: block;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid #505055;
+  margin: 4px 0 12px;
+}
+.tour {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 700;
+  width: 340px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid #505055;
+  background: var(--bg-pane);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+.tour h3 {
+  margin: 2px 0 6px;
+  font-size: 16px;
+}
+.tour p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.tourStep {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.tourButtons {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}

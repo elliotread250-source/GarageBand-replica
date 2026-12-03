@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['v*']
+  workflow_dispatch:
+
+# A run in progress finishes; only the newest waiting push is kept, so frequent pushes still get verified.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Free only while the repository is public: GitHub bills Actions minutes and storage on private repositories,
+    # so CI never runs there.
+    if: ${{ !github.event.repository.private }}
+    name: Lint, test, build and package (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cache the General MIDI SoundFont
+        uses: actions/cache@v4
+        with:
+          path: apps/desktop/resources/content/soundfonts
+          key: soundfont-fluidr3-74594e8f
+      - name: Fetch the General MIDI SoundFont (pinned by SHA-256)
+        run: node tools/fetch-soundfont.mjs
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm licence-audit
+      - run: pnpm test
+      - name: Performance report (32 tracks, 4 effects each; spec 1.2)
+        # Numbers from real Windows runner hardware go to the job summary; typical mixes must fit in one core.
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          "### Engine load, 32 tracks with 4 effects each" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          $env:BENCH = '1'; $env:BENCH_OUT = $env:GITHUB_STEP_SUMMARY
+          npx vitest run packages/engine/src/bench.test.ts
+      - run: pnpm build
+      - name: UI tests (Playwright for Electron)
+        run: pnpm test:e2e
+      - name: Package installer and portable zips
+        run: pnpm package:win
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      - name: Install, start and uninstall the app (smoke test)
+        shell: pwsh
+        run: ./tools/smoke-install.ps1
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem apps/desktop/release -File | Where-Object { $_.Extension -in '.exe', '.zip' } | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Tee-Object -FilePath apps/desktop/release/SHA256SUMS.txt
+      # Just the installer, kept for 90 days: the download link for the newest tested build.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GarageBand-Replica-Setup
+          retention-days: 90
+          compression-level: 0
+          path: apps/desktop/release/*Setup*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          retention-days: 7
+          path: |
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.zip
+            apps/desktop/release/*.yml
+            apps/desktop/release/*.blockmap
+            apps/desktop/release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          retention-days: 7
+          path: |
+            apps/desktop/playwright-report
+            apps/desktop/test-results

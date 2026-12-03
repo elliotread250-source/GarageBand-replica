@@ -1,0 +1,1702 @@
+{
+  "common": {
+    "notAvailable": "Not available yet",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "close": "Close",
+    "choose": "Choose",
+    "create": "Create",
+    "untitled": "Untitled",
+    "edited": "Edited",
+    "tracks": "Tracks",
+    "on": "On",
+    "off": "Off",
+    "save": "Save",
+    "done": "Done"
+  },
+  "menu": {
+    "file": "File",
+    "edit": "Edit",
+    "track": "Track",
+    "record": "Record",
+    "mix": "Mix",
+    "share": "Share",
+    "view": "View",
+    "window": "Window",
+    "help": "Help",
+    "openRecent": "Open Recent",
+    "movie": "Movie",
+    "backups": "Project Backups",
+    "tempo": "Tempo",
+    "transposition": "Transposition",
+    "trackHeader": "Track Header",
+    "countIn": "Count-in",
+    "cycleRecording": "Cycle Recording",
+    "gridValue": "Grid Value",
+    "trackHeight": "Track Height",
+    "lcdMode": "LCD Mode",
+    "noRecent": "No Recent Projects",
+    "noBackups": "No Backups Yet"
+  },
+  "cmd": {
+    "file.new": "New…",
+    "file.open": "Open…",
+    "file.clearRecent": "Clear Menu",
+    "file.close": "Close",
+    "file.save": "Save",
+    "file.saveAs": "Save As…",
+    "file.revert": "Revert to Saved…",
+    "movie.open": "Open Movie…",
+    "movie.remove": "Remove Movie",
+    "movie.exportAudio": "Export Audio to Movie…",
+    "file.importAudio": "Import Audio File…",
+    "file.importMidi": "Import MIDI File…",
+    "file.printScore": "Print Score…",
+    "app.quit": "Exit",
+    "edit.undo": "Undo",
+    "edit.redo": "Redo",
+    "edit.cut": "Cut",
+    "edit.copy": "Copy",
+    "edit.paste": "Paste",
+    "edit.pasteReplace": "Paste Replace",
+    "edit.delete": "Delete",
+    "edit.deleteAndMove": "Delete and Move",
+    "edit.selectAll": "Select All",
+    "edit.deselectAll": "Deselect All",
+    "edit.split": "Split Regions at Playhead",
+    "edit.join": "Join Regions",
+    "edit.loop": "Loop Regions",
+    "edit.quantize": "Quantize",
+    "edit.renameRegions": "Rename Regions",
+    "edit.addToLoopLibrary": "Add Region to Loop Library…",
+    "edit.addArrangementMarker": "Add Arrangement Marker",
+    "edit.cutSection": "Cut Section",
+    "tempo.addPoint": "Add Tempo Point at Playhead",
+    "tempo.deletePoints": "Delete All Tempo Points",
+    "transposition.addPoint": "Add Transposition Point at Playhead",
+    "transposition.deletePoints": "Delete All Transposition Points",
+    "app.settings": "Settings…",
+    "track.new": "New Track…",
+    "track.newAudio": "New Audio Track",
+    "track.newInstrument": "New Software Instrument Track",
+    "track.newDrummer": "New Drummer Track",
+    "track.duplicate": "Duplicate Track",
+    "track.delete": "Delete Track",
+    "track.deleteUnused": "Delete Unused Tracks",
+    "track.rename": "Rename Track",
+    "track.showMaster": "Show Master Track",
+    "track.showArrangement": "Show Arrangement Track",
+    "track.showMovie": "Show Movie Track",
+    "track.showTransposition": "Show Transposition Track",
+    "track.showTempo": "Show Tempo Track",
+    "track.configureHeader": "Configure Track Header…",
+    "header.recordEnable": "Show Record Enable Button",
+    "header.monitoring": "Show Input Monitoring Button",
+    "header.lock": "Show Track Lock Button",
+    "header.groove": "Show Groove Track",
+    "track.freeze": "Freeze Track",
+    "track.solo": "Solo Track",
+    "track.clearSolo": "Clear or Recall Solo",
+    "track.mute": "Mute Track",
+    "track.monitoring": "Toggle Input Monitoring",
+    "track.selectUp": "Select Track Above",
+    "track.selectDown": "Select Track Below",
+    "track.color": "Assign Track Colour…",
+    "patch.next": "Next Patch",
+    "patch.prev": "Previous Patch",
+    "countIn.none": "None",
+    "countIn.one": "1 Bar",
+    "countIn.two": "2 Bars",
+    "record.countIn": "Count-in",
+    "record.metronome": "Metronome",
+    "record.metronomeSettings": "Metronome Settings…",
+    "cycleRec.takes": "Create Takes",
+    "cycleRec.merge": "Merge",
+    "record.enableSelected": "Record-Enable Selected Track",
+    "record.deleteUnusedTakes": "Delete Unused Takes",
+    "record.calibrate": "Calibrate Latency…",
+    "record.captureLast": "Capture Last Performance",
+    "mix.showAutomation": "Show Automation",
+    "mix.fadeOut": "Create Volume Fade Out on Main Output",
+    "mix.deleteAutomation": "Delete All Automation on Selected Track",
+    "mix.moveAutomationWithRegions": "Move Track Automation with Regions",
+    "mix.resetSolos": "Reset All Solos",
+    "mix.unmuteAll": "Unmute All",
+    "share.exportSong": "Export Song to Disk…",
+    "share.exportRingtone": "Export Ringtone…",
+    "share.exportStems": "Export Stems…",
+    "share.exportMidi": "Export MIDI File…",
+    "share.exportArchive": "Export Project Archive…",
+    "share.share": "Share…",
+    "share.exportMovie": "Export Audio to Movie…",
+    "share.exportScorePdf": "Export Score as PDF…",
+    "view.library": "Library",
+    "view.smartControls": "Smart Controls",
+    "view.editor": "Editor",
+    "view.loopBrowser": "Loop Browser",
+    "view.mediaBrowser": "Media Browser",
+    "view.notePad": "Note Pad",
+    "view.quickHelp": "Quick Help",
+    "view.snap": "Snap to Grid",
+    "view.alignmentGuides": "Alignment Guides",
+    "view.zoomIn": "Zoom In",
+    "view.zoomOut": "Zoom Out",
+    "view.zoomFit": "Zoom to Fit",
+    "view.catchPlayhead": "Catch Playhead",
+    "view.fullScreen": "Enter Full Screen",
+    "grid.auto": "Automatic",
+    "grid.bar": "Bar",
+    "grid.1/2": "1/2 Note",
+    "grid.1/4": "1/4 Note",
+    "grid.1/8": "1/8 Note",
+    "grid.1/16": "1/16 Note",
+    "grid.1/32": "1/32 Note",
+    "grid.1/64": "1/64 Note",
+    "grid.1/4T": "1/4 Triplet",
+    "grid.1/8T": "1/8 Triplet",
+    "grid.1/16T": "1/16 Triplet",
+    "grid.swingLight": "1/16 Swing Light",
+    "grid.swingHeavy": "1/16 Swing Heavy",
+    "height.small": "Small",
+    "height.medium": "Medium",
+    "height.large": "Large",
+    "lcd.beatsProject": "Beats & Project",
+    "lcd.beatsTime": "Beats & Time",
+    "lcd.beats": "Beats",
+    "lcd.time": "Time",
+    "window.keyboard": "Show Keyboard",
+    "window.musicalTyping": "Show Musical Typing",
+    "window.tuner": "Show Tuner",
+    "window.ampDesigner": "Show Amp Designer",
+    "window.pedalboard": "Show Pedalboard",
+    "window.soundLibrary": "Sound Library Manager…",
+    "help.userGuide": "User Guide",
+    "help.shortcuts": "Keyboard Shortcuts",
+    "help.checkUpdates": "Check for Updates…",
+    "help.reportIssue": "Report an Issue",
+    "help.about": "About",
+    "transport.playStop": "Play or Stop",
+    "transport.play": "Play",
+    "transport.stop": "Stop",
+    "transport.playFromSelection": "Play from Selection",
+    "transport.preview": "Preview",
+    "transport.record": "Record",
+    "transport.rewind": "Back One Bar",
+    "transport.forward": "Forward One Bar",
+    "transport.toStart": "Go to Beginning",
+    "transport.toEnd": "Go to End of Last Region",
+    "transport.cycle": "Cycle",
+    "cycle.forward": "Move Cycle Forward by Its Length",
+    "cycle.back": "Move Cycle Back by Its Length",
+    "transport.toLeftLocator": "Playhead to Left Locator",
+    "transport.toRightLocator": "Playhead to Right Locator",
+    "editor.pianoRoll": "Piano Roll",
+    "editor.score": "Score",
+    "editor.flex": "Toggle Flex",
+    "nav.prevRegion": "Select Previous Region",
+    "nav.nextRegion": "Select Next Region",
+    "edit.renderArpeggio": "Render Arpeggio to Region",
+    "edit.convertToMidi": "Convert to MIDI Region",
+    "mix.recordAutomation": "Record Automation",
+    "help.tour": "Getting Started Tour",
+    "file.compose": "Compose a Song…",
+    "file.transcribe": "Turn a Recording into Instruments…",
+    "help.tutorials": "Tutorials…"
+  },
+  "group": {
+    "projects": "Projects",
+    "tracks": "Tracks",
+    "transport": "Transport",
+    "modes": "Modes",
+    "panes": "Windows and Panes",
+    "editing": "Editing",
+    "editors": "Editors",
+    "share": "Share",
+    "help": "Help"
+  },
+  "qh": {
+    "default": {
+      "title": "Quick Help",
+      "body": "Move the pointer over any control to see what it does."
+    },
+    "library": {
+      "title": "Library",
+      "body": "Shows or hides the Library, where you choose the sound (patch) for the selected track."
+    },
+    "quickHelp": {
+      "title": "Quick Help",
+      "body": "Shows or hides this panel. It describes whatever is under the pointer."
+    },
+    "smartControls": {
+      "title": "Smart Controls",
+      "body": "Shows or hides Smart Controls: the main knobs for the selected track's sound, its plug-ins and its EQ."
+    },
+    "editors": {
+      "title": "Editors",
+      "body": "Shows or hides the editor for the selected track or region: Piano Roll, Score, Audio Editor or Drummer Editor."
+    },
+    "rewind": {
+      "title": "Rewind",
+      "body": "Moves the playhead back one bar. Hold to keep moving back."
+    },
+    "forward": {
+      "title": "Forward",
+      "body": "Moves the playhead forward one bar. Hold to keep moving forward."
+    },
+    "stop": {
+      "title": "Stop",
+      "body": "Stops playback or recording. Press again while stopped to return to the start of the project or cycle area."
+    },
+    "play": {
+      "title": "Play",
+      "body": "Starts playback from the playhead position."
+    },
+    "record": {
+      "title": "Record",
+      "body": "Starts recording on the selected or record-enabled tracks, after the count-in if it is on."
+    },
+    "cycle": {
+      "title": "Cycle",
+      "body": "Turns the cycle area on or off. Playback and recording repeat inside the yellow strip in the ruler."
+    },
+    "lcd": {
+      "title": "LCD",
+      "body": "Shows the playhead position, tempo, key and time signature. Drag any value to change it, or double-click to type. Click the icon on the left to change the display mode."
+    },
+    "tuner": {
+      "title": "Tuner",
+      "body": "Opens the Tuner for the selected audio track so you can tune a guitar, bass, voice or any single-note instrument."
+    },
+    "countIn": {
+      "title": "Count-in",
+      "body": "When on, the metronome counts one or two bars before recording starts."
+    },
+    "metronome": {
+      "title": "Metronome",
+      "body": "Turns the click on or off. It is never recorded or exported."
+    },
+    "masterVolume": {
+      "title": "Master Volume",
+      "body": "Sets the overall output level of the app. The meter shows the output level; the red light means the output clipped. Ctrl+click to reset to 0 dB."
+    },
+    "notePad": {
+      "title": "Note Pad",
+      "body": "Shows or hides the project note pad, where you can keep lyrics and notes with the song."
+    },
+    "loopBrowser": {
+      "title": "Loop Browser",
+      "body": "Shows or hides the Loop Browser, where you find loops and drag them into your project."
+    },
+    "mediaBrowser": {
+      "title": "Media Browser",
+      "body": "Shows or hides the Media Browser, which lists audio files and movies you can drag into your project."
+    },
+    "addTrack": {
+      "title": "Add Track",
+      "body": "Opens the New Track dialog, where you choose Software Instrument, Audio, Guitar or Bass, or Drummer."
+    },
+    "automation": {
+      "title": "Show Automation",
+      "body": "Shows or hides automation curves on every track so you can change volume, pan and effect settings over time."
+    },
+    "catch": {
+      "title": "Catch Playhead",
+      "body": "When on, the tracks area scrolls to keep the playhead in view during playback."
+    },
+    "ruler": {
+      "title": "Ruler",
+      "body": "Shows bars and beats. Click to move the playhead. Drag in the top half to create the cycle area."
+    },
+    "zoom": {
+      "title": "Horizontal Zoom",
+      "body": "Drag to zoom the tracks area in or out."
+    },
+    "tracksArea": {
+      "title": "Tracks Area",
+      "body": "Where you arrange regions on tracks to build the song. Drag loops or audio files here."
+    },
+    "menuBar": {
+      "title": "Menu Bar",
+      "body": "Every command in the app, grouped by menu. Shortcuts are shown beside each command."
+    },
+    "cpu": {
+      "title": "CPU Meter",
+      "body": "Shows how much of one processor core the audio engine is using."
+    },
+    "midiDot": {
+      "title": "MIDI Activity",
+      "body": "Blinks when a note or controller arrives from a keyboard, Musical Typing or the on-screen keyboard."
+    },
+    "trackHeader": {
+      "title": "Track Header",
+      "body": "Click to select the track. Double-click the name to rename it. Mute, solo, volume and pan are here; drag the header to reorder tracks."
+    },
+    "control": {
+      "title": "Control",
+      "body": "Hover over a control to see its name and shortcut here."
+    },
+    "pianoRoll": {
+      "title": "Piano Roll",
+      "body": "Edit the notes of the selected green region. Double-click to add a note, drag to move or resize, use the inspector on the left to quantize, transpose and change velocity. Controller lanes below show modulation, pitch bend and sustain."
+    },
+    "score": {
+      "title": "Score",
+      "body": "The selected region as music notation. Click the staff to add a note of the chosen value, drag a note up or down to change its pitch, press Delete to remove it. Print to PDF makes a printable copy."
+    },
+    "drummerEditor": {
+      "title": "Drummer Editor",
+      "body": "Shape what the drummer plays: pick a preset, move the puck between simple and complex, loud and soft, choose kit pieces, set fills and swing, and let the kick and snare follow another track."
+    },
+    "audioEditor": {
+      "title": "Audio Editor",
+      "body": "Edit the selected audio region: trim, reverse, change gain, correct pitch, enable Flex to move transients, quantize timing and transpose."
+    },
+    "globalTracks": {
+      "title": "Global Tracks",
+      "body": "Arrangement markers, tempo, transposition, movie and master tracks. Drag arrangement markers to move whole sections; double-click the tempo or transposition track to add a point."
+    },
+    "lesson": {
+      "title": "Lesson",
+      "body": "Learn step by step on the left, then switch to Play to play along with the whole song."
+    },
+    "lessonInstructor": {
+      "title": "Instructor",
+      "body": "What the teacher explains for this step, with a picture of the chord or fingering. Read Aloud speaks it with your computer's voice."
+    },
+    "lessonSections": {
+      "title": "Song sections",
+      "body": "Click a coloured section to loop it; click it again to stop looping. While you are scored, the bar below fills green, yellow or red for each bar."
+    },
+    "lessonNotation": {
+      "title": "Notation and instrument",
+      "body": "The music in the view you choose (standard notation, tab, chords, grids or note names) and an animated keyboard or fretboard that shows what to play and how you played."
+    },
+    "lessonChapters": {
+      "title": "Chapters",
+      "body": "Learn walks through the lesson step by step; Play plays the whole song. Click any step to jump to it."
+    }
+  },
+  "chooser": {
+    "title": "Choose a Project",
+    "newProject": "New Project",
+    "learn": "Learn to Play",
+    "recent": "Recent",
+    "openExisting": "Open an existing project…",
+    "details": "Details",
+    "tempo": "Tempo",
+    "tapTempo": "Tap Tempo",
+    "key": "Key Signature",
+    "major": "Major",
+    "minor": "Minor",
+    "timeSignature": "Time Signature",
+    "inputDevice": "Input Device",
+    "outputDevice": "Output Device",
+    "systemDefault": "System Default",
+    "noRecent": "Projects you save will appear here.",
+    "learnSoon": "Lessons arrive in a later phase of the build.",
+    "templates": {
+      "empty": {
+        "name": "Empty Project",
+        "desc": "Start with nothing and add your own tracks."
+      },
+      "keyboard": {
+        "name": "Keyboard Collection",
+        "desc": "Pianos, organs, synths and more, ready to play."
+      },
+      "amp": {
+        "name": "Amp Collection",
+        "desc": "Guitar and bass tracks, each with a different amp."
+      },
+      "voice": {
+        "name": "Voice",
+        "desc": "Vocal tracks with a drummer to sing along to."
+      },
+      "hiphop": {
+        "name": "Hip Hop",
+        "desc": "Trap drums, 808 bass, keys and a vocal track."
+      },
+      "electronic": {
+        "name": "Electronic",
+        "desc": "House drums, synth bass, lead, pad and arpeggio."
+      },
+      "songwriter": {
+        "name": "Songwriter",
+        "desc": "Drummer, vocal, guitars, bass and piano."
+      }
+    },
+    "open": "Open",
+    "showInExplorer": "Show in Explorer",
+    "removeFromList": "Remove from List",
+    "compose": "Compose a Song",
+    "tutorials": "Tutorials"
+  },
+  "about": {
+    "version": "Version {version}",
+    "licences": "Open-source licences are listed in THIRD_PARTY_NOTICES.md.",
+    "runtime": "Electron {electron} · Chromium {chrome} · {platform}/{arch}"
+  },
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "general": "General",
+      "audio": "Audio/MIDI",
+      "metronome": "Metronome",
+      "loops": "Loops",
+      "myInfo": "My Info",
+      "advanced": "Advanced"
+    },
+    "cycleRecording": "Software-instrument cycle recording",
+    "createTakes": "Create takes",
+    "merge": "Merge",
+    "showQuickHelp": "Show Quick Help on launch",
+    "language": "Language",
+    "english": "English",
+    "density": "Theme density",
+    "comfortable": "Comfortable",
+    "compact": "Compact",
+    "autoUpdates": "Check for updates automatically",
+    "resetWarnings": "Reset Warnings",
+    "outputDevice": "Output Device",
+    "inputDevice": "Input Device",
+    "latencyMode": "Buffer and latency",
+    "lowest": "Lowest latency",
+    "balanced": "Balanced",
+    "safe": "Safe",
+    "keyboardSensitivity": "Keyboard Sensitivity",
+    "thirdParty": "Enable third-party plug-ins",
+    "clickSound": "Click sound",
+    "classic": "Classic Click",
+    "woodblock": "Woodblock",
+    "cowbell": "Cowbell",
+    "beep": "Beep",
+    "accentBar": "Accent the first beat of each bar",
+    "volume": "Volume",
+    "whileRecording": "Click while recording",
+    "whilePlaying": "Click while playing",
+    "countInLength": "Count-in length",
+    "none": "None",
+    "oneBar": "1 Bar",
+    "twoBars": "2 Bars",
+    "filterRelevant": "Keyword browsing: filter for more relevant results",
+    "showOriginal": "Display original tempo and key",
+    "composer": "Composer Name",
+    "artist": "Artist Name",
+    "album": "Album Name",
+    "autoNormalize": "Auto Normalize: export projects at full loudness",
+    "bitDepth": "Audio recording resolution",
+    "bit16": "16-bit",
+    "bit24": "24-bit",
+    "thumbnails": "Movie thumbnail resolution",
+    "low": "Low",
+    "high": "High",
+    "autosave": "Autosave interval (seconds)",
+    "openLast": "Open last project at launch",
+    "openLogs": "Open Logs Folder",
+    "midiStatus": "MIDI Status",
+    "latency": "Output latency",
+    "latencyValue": "{total} ms (buffer {base} ms + device {output} ms)",
+    "latencyUnknown": "Start the audio engine to measure",
+    "midiInputs": "{count} MIDI Inputs detected",
+    "midiNone": "No MIDI inputs detected",
+    "midiError": "MIDI is unavailable: {detail}",
+    "resetMidi": "Reset MIDI Drivers"
+  },
+  "shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "search": "Search shortcuts",
+    "none": "No shortcuts match.",
+    "change": "Change",
+    "reset": "Reset",
+    "resetAll": "Reset All Shortcuts",
+    "press": "Press the new keys (Esc cancels, Backspace removes)",
+    "moved": "{keys} was taken from: {commands}"
+  },
+  "panes": {
+    "libraryEmpty": "Select a track to choose its sound.",
+    "smartEmpty": "Select a track to see its Smart Controls.",
+    "editorEmpty": "Select a region to edit it.",
+    "notePadPlaceholder": "Notes for this project…",
+    "mediaEmpty": "Audio files and movies from your Music and Videos folders will be listed here.",
+    "tracksHint": "Drag loops or audio files here",
+    "search": "Search"
+  },
+  "typing": {
+    "title": "Musical Typing",
+    "keyboardTitle": "Keyboard",
+    "showKeyboard": "Show the piano keyboard",
+    "showTyping": "Show Musical Typing",
+    "overview": "Drag to move the keyboard range",
+    "octave": "Octave",
+    "velocity": "Velocity",
+    "bend": "Pitch Bend",
+    "modulation": "Modulation",
+    "sustain": "Sustain",
+    "bendDown": "Bend −",
+    "bendUp": "Bend +",
+    "modOff": "Mod Off",
+    "mod": "Mod",
+    "octaveDown": "Octave −",
+    "octaveUp": "Octave +",
+    "velocityDown": "Velocity −",
+    "velocityUp": "Velocity +",
+    "pianoHint": "Click lower on a key to play louder. Scroll to change octave."
+  },
+  "engine": {
+    "failed": "The audio engine could not start: {detail}",
+    "retry": "Retry",
+    "restarted": "The audio engine had a problem and was restarted.",
+    "deviceLost": "The audio device was disconnected. Using the system default output.",
+    "deviceConnected": "Audio device \"{name}\" connected",
+    "useForOutput": "Use for Output",
+    "ignore": "Ignore"
+  },
+  "lcd": {
+    "showCpu": "Show CPU Meter",
+    "tapTempo": "Tap Tempo",
+    "tempoHelp": "Drag up or down to change the tempo, or double-click to type it. Click the TEMPO label in time with the music to tap the tempo."
+  },
+  "file": {
+    "unsavedTitle": "Unsaved Changes",
+    "unsavedMessage": "Do you want to save the changes you made to \"{name}\"?",
+    "save": "Save",
+    "dontSave": "Don't Save",
+    "saveFailed": "The project could not be saved: {detail}",
+    "newerVersion": "This project was made with a newer version of GarageBand Replica. Update the app to open it.",
+    "damaged": "This project file is damaged and could not be opened ({detail}).",
+    "openFailed": "The project could not be opened: {detail}",
+    "revertTitle": "Revert to Saved",
+    "revertMessage": "Discard all changes since the last save?",
+    "revert": "Revert",
+    "recoverTitle": "Recover Unsaved Changes?",
+    "recoverMessage": "GarageBand Replica did not close normally. Recover the unsaved changes to \"{name}\"?",
+    "recover": "Recover",
+    "discard": "Discard",
+    "recovered": "Unsaved changes were recovered. Save the project to keep them.",
+    "backupRestored": "The backup was loaded. Save to keep it as the current version of the project."
+  },
+  "undo": {
+    "newTrack": "New Track",
+    "newTracks": "New Tracks",
+    "duplicateTrack": "Duplicate Track",
+    "deleteTrack": "Delete Track",
+    "deleteUnused": "Delete Unused Tracks",
+    "renameTrack": "Rename Track",
+    "moveTrack": "Move Track",
+    "mute": "Mute",
+    "solo": "Solo",
+    "recordEnable": "Record Enable",
+    "monitoring": "Input Monitoring",
+    "lock": "Track Lock",
+    "volume": "Volume",
+    "pan": "Pan",
+    "clearSolos": "Clear Solos",
+    "unmuteAll": "Unmute All",
+    "configureHeader": "Configure Track Header",
+    "createRegion": "Create Region",
+    "moveRegions": "Move Regions",
+    "copyRegions": "Copy Regions",
+    "resizeRegion": "Resize Region",
+    "loopRegion": "Loop Region",
+    "split": "Split Regions",
+    "join": "Join Regions",
+    "loop": "Loop Regions",
+    "quantize": "Quantize",
+    "renameRegion": "Rename Region",
+    "paste": "Paste",
+    "cut": "Cut",
+    "delete": "Delete",
+    "deleteAndMove": "Delete and Move",
+    "muteRegion": "Mute Region",
+    "unmuteRegion": "Unmute Region",
+    "tempo": "Tempo Change",
+    "key": "Key Change",
+    "timeSignature": "Time Signature Change",
+    "record": "Record",
+    "captureLast": "Capture Last Performance",
+    "selectTake": "Select Take",
+    "deleteTake": "Delete Take",
+    "deleteUnusedTakes": "Delete Unused Takes",
+    "createNote": "Create Note",
+    "moveNotes": "Move Notes",
+    "copyNotes": "Copy Notes",
+    "resizeNotes": "Resize Notes",
+    "deleteNotes": "Delete Notes",
+    "transposeNotes": "Transpose Notes",
+    "nudgeNotes": "Nudge Notes",
+    "quantizeNotes": "Quantize Notes",
+    "velocity": "Velocity",
+    "transpose": "Transpose",
+    "addControllerPoint": "Add Controller Point",
+    "moveControllerPoint": "Move Controller Point",
+    "deleteControllerPoint": "Delete Controller Point",
+    "changePatch": "Change Patch",
+    "smartControl": "{name}",
+    "revertPatch": "Revert Patch",
+    "savePatch": "Save Patch",
+    "addPlugin": "Add Plug-in",
+    "removePlugin": "Remove Plug-in",
+    "bypassPlugin": "Plug-in On/Off",
+    "movePlugin": "Move Plug-in",
+    "pluginParameter": "{name}",
+    "send": "Send Level",
+    "importAudio": "Import Audio",
+    "importMidi": "Import MIDI",
+    "unpackTakes": "Unpack Takes",
+    "reverse": "Reverse Playback",
+    "regionGain": "Region Gain",
+    "deleteRange": "Delete Selection",
+    "resize": "Resize Region",
+    "flex": "Flex",
+    "loadPreset": "Load Preset “{name}”",
+    "masterVolume": "Master Volume",
+    "masterPan": "Master Pan",
+    "renderArpeggio": "Render Arpeggio",
+    "arpeggiator": "Arpeggiator",
+    "changeDrummer": "Change Drummer",
+    "drummerSettings": "Drummer Settings",
+    "drummerPreset": "Drummer Preset {name}",
+    "convertDrummer": "Convert to MIDI Region",
+    "addLoop": "Add Loop {name}",
+    "automation": "Edit Automation",
+    "automationOn": "Automation On/Off",
+    "deleteAutomation": "Delete Automation",
+    "pasteAutomation": "Paste Automation",
+    "recordAutomation": "Record Automation",
+    "fadeOut": "Volume Fade-Out",
+    "addMarker": "Add Arrangement Marker",
+    "resizeMarker": "Resize Section",
+    "copySection": "Copy Section",
+    "moveSection": "Move Section",
+    "renameMarker": "Rename Section",
+    "deleteSection": "Delete Section",
+    "transposition": "Transposition",
+    "openMovie": "Open Movie",
+    "removeMovie": "Remove Movie",
+    "cutSection": "Cut Section",
+    "freeze": "Freeze Track",
+    "unfreeze": "Unfreeze Track",
+    "changeIcon": "Change Icon",
+    "trackColour": "Assign Track Colour",
+    "groove": "Groove Track"
+  },
+  "lanes": {
+    "createMidiRegion": "Create Empty MIDI Region",
+    "addAudioFile": "Add Audio File…",
+    "createDrummerRegion": "Create Drummer Region"
+  },
+  "tracks": {
+    "headers": "Track headers",
+    "limit": "Maximum number of tracks reached",
+    "lanes": "Track lanes"
+  },
+  "track": {
+    "mute": "Mute",
+    "solo": "Solo",
+    "recordEnable": "Record Enable",
+    "monitoring": "Input Monitoring",
+    "lock": "Track Lock",
+    "volume": "Volume",
+    "pan": "Pan",
+    "changeIcon": "Change Icon…",
+    "iconDefault": "Default",
+    "icons": {
+      "keys": "Keyboard",
+      "guitar": "Guitar",
+      "drum": "Drums",
+      "mic": "Microphone",
+      "wave": "Waveform",
+      "note": "Note",
+      "loop": "Loop",
+      "headphones": "Headphones",
+      "metronome": "Metronome",
+      "knob": "Knob",
+      "star": "Star",
+      "heart": "Heart"
+    },
+    "colourDefault": "Default (track type)",
+    "colours": {
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "teal": "Teal",
+      "cyan": "Cyan",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "purple": "Purple",
+      "pink": "Pink",
+      "brown": "Brown",
+      "grey": "Grey"
+    },
+    "grooveMaster": "Groove track: the other tracks can follow its timing",
+    "grooveFollow": "Match the groove track"
+  },
+  "split": {
+    "title": "Split Regions",
+    "message": "Some notes cross the split point. What should happen to them?",
+    "keep": "Keep",
+    "shorten": "Shorten",
+    "split": "Split",
+    "remember": "Your choice is used for the rest of this session."
+  },
+  "rename": {
+    "regionTitle": "Rename Regions",
+    "trackTitle": "Rename Track",
+    "name": "Name",
+    "confirm": "Rename"
+  },
+  "region": {
+    "mute": "Mute Region",
+    "unmute": "Unmute Region"
+  },
+  "join": {
+    "title": "Join Regions",
+    "newFile": "A new audio file will be created."
+  },
+  "paste": {
+    "wrongTrack": "The copied regions do not fit the selected track type."
+  },
+  "newTrack": {
+    "title": "Choose a Track Type",
+    "instrument": {
+      "name": "Software Instrument",
+      "desc": "Play sounds from your PC with a USB MIDI keyboard, Musical Typing or the on-screen keyboard."
+    },
+    "mic": {
+      "name": "Audio — Microphone or Line",
+      "desc": "Record using a microphone or line input, or drag in audio files."
+    },
+    "guitar": {
+      "name": "Audio — Guitar or Bass",
+      "desc": "Connect a guitar or bass and play through amps and pedals."
+    },
+    "drummer": {
+      "name": "Drummer",
+      "desc": "Add a virtual drummer that plays along with your song."
+    },
+    "openLibrary": "Open Library",
+    "input": "Input",
+    "inputN": "Input {n}",
+    "inputPair": "Input 1 + 2",
+    "monitor": "I want to hear my instrument as I play and record",
+    "count": "Number of tracks",
+    "drummerNote": "The drummer plays from bar 1 to the end of your song. Pick a different drummer in the Library and shape the part in the Drummer Editor."
+  },
+  "record": {
+    "noTrack": "Select or record-enable a software instrument track to record.",
+    "nothingToCapture": "There is no recent performance to capture.",
+    "take": "Take {n}",
+    "deleteTakeN": "Delete Take {n}",
+    "diskLow": "Less than 500 MB of disk space is left. Recording may stop soon.",
+    "diskFull": "The disk is almost full (less than 100 MB left), so recording stopped.",
+    "audioFailed": "Recording stopped: {detail}",
+    "unpackTakes": "Unpack Takes to New Tracks"
+  },
+  "editor": {
+    "inspector": "Editor inspector",
+    "region": "Region",
+    "notes": "Notes",
+    "noteCount": "{count} notes selected",
+    "timeQuantize": "Time Quantize",
+    "velocity": "Velocity",
+    "name": "Name",
+    "off": "Off",
+    "strength": "Strength",
+    "transpose": "Transpose",
+    "velocityOffset": "Velocity",
+    "controller": "Controller",
+    "showLane": "Show the controller lane",
+    "midiOut": "Play notes when they are clicked or moved",
+    "midiOutShort": "MIDI Out",
+    "untitledRegion": "Untitled",
+    "laterKind": "The Audio Editor and Drummer Editor arrive in later phases of the build.",
+    "cc": {
+      "modulation": "Modulation",
+      "pitchBend": "Pitch Bend",
+      "sustain": "Sustain",
+      "expression": "Expression",
+      "footControl": "Foot Control",
+      "aftertouch": "Aftertouch",
+      "volume": "Volume",
+      "pan": "Pan"
+    }
+  },
+  "library": {
+    "allSounds": "All Sounds",
+    "search": "Search Library",
+    "revert": "Revert",
+    "delete": "Delete",
+    "save": "Save…",
+    "saveTitle": "Save Patch",
+    "saveName": "Patch name",
+    "saveFailed": "The patch could not be saved: {detail}",
+    "noTrack": "Select a track to choose its sound.",
+    "gmMissing": "The General MIDI sound library is not installed. Sampled patches play synthesised stand-ins.",
+    "gmLoading": "Loading the sound library…",
+    "noResults": "No patches match.",
+    "back": "Back",
+    "userPatches": "User Patches",
+    "showInExplorer": "Show in Explorer"
+  },
+  "smart": {
+    "inspector": "Inspector",
+    "track": "Track",
+    "master": "Master",
+    "compare": "Compare",
+    "controls": "Controls",
+    "eq": "EQ",
+    "arpeggiator": "Arpeggiator",
+    "plugins": "Plug-ins",
+    "instrument": "Instrument",
+    "noPlugin": "No Plug-in",
+    "addPlugin": "Add a plug-in",
+    "masterEcho": "Master Echo",
+    "masterReverb": "Master Reverb",
+    "keyboardSensitivity": "Keyboard Sensitivity",
+    "less": "Less",
+    "more": "More",
+    "noControls": "This patch has no screen controls.",
+    "edit": "Edit…",
+    "moveUp": "Move Up",
+    "moveDown": "Move Down",
+    "on": "On",
+    "off": "Off",
+    "presetDefault": "Default",
+    "instrumentNames": {
+      "analog": "Analog Synth",
+      "sampler": "Sampler",
+      "fm": "FM Synth",
+      "wavetable": "Wavetable Synth",
+      "organ": "Drawbar Organ",
+      "epiano": "Electric Piano",
+      "clav": "Funk Keys",
+      "tapekeys": "Tape Keys",
+      "drumkit": "Acoustic Drum Kit",
+      "drum-machine": "Drum Machine",
+      "pluck": "Plucked String",
+      "studio-strings": "Studio Strings",
+      "studio-horns": "Studio Horns",
+      "vocal": "Vocal Synth",
+      "arpeggiator": "Arpeggiator"
+    },
+    "presets": "Presets",
+    "factoryPresets": "Factory",
+    "userPresets": "User",
+    "savePreset": "Save…",
+    "presetName": "Preset name",
+    "typeValue": "Double-click to type a value",
+    "masterPatch": "Master Patch",
+    "masterVolume": "Volume",
+    "masterPan": "Pan",
+    "analyzer": "Analyzer",
+    "arpeggiatorHint": "Arpeggiator on or off (plays held notes one at a time, in time with the song)",
+    "arpPresets": "Arpeggio",
+    "arpEdit": "Arpeggiator settings"
+  },
+  "export": {
+    "title": "Export Song to Disk",
+    "saveAs": "Save As",
+    "format": "Format",
+    "quality": "Quality",
+    "export": "Export",
+    "formats": {
+      "m4a": "AAC",
+      "mp3": "MP3",
+      "aiff": "AIFF",
+      "wav": "WAVE",
+      "flac": "FLAC",
+      "ogg": "Ogg Opus"
+    },
+    "mp3": {
+      "low": "Low Quality ({kbps} kBit/s)",
+      "medium": "Medium Quality ({kbps} kBit/s)",
+      "high": "High Quality ({kbps} kBit/s)",
+      "highest": "Highest Quality ({kbps} kBit/s)"
+    },
+    "bits16": "16-bit",
+    "bits24": "24-bit",
+    "rangeOnly": "Export cycle area only, or length of selected regions",
+    "rendering": "Exporting song…",
+    "nothing": "There is nothing to export. Add some regions first.",
+    "done": "Exported {file}",
+    "reveal": "Show in Explorer",
+    "failed": "The song could not be exported."
+  },
+  "import": {
+    "failed": "Could not import “{file}”: {detail}",
+    "noMidiTracks": "The MIDI file holds no notes.",
+    "tempoTitle": "Import Tempo",
+    "tempoMessage": "Import the tempo and time signature from the MIDI file?",
+    "tempoYes": "Import Tempo",
+    "tempoNo": "Keep Project Tempo"
+  },
+  "input": {
+    "title": "Recording Settings",
+    "input": "Input",
+    "channel": "Input {n}",
+    "pair": "Input {a} + {b}",
+    "mono": "Mono",
+    "stereo": "Stereo",
+    "level": "Record Level",
+    "alc": "Automatic Level Control",
+    "monitoring": "Monitoring",
+    "feedbackProtection": "Feedback Protection",
+    "gate": "Noise Gate",
+    "gateThreshold": "Noise Gate threshold",
+    "blocked": "Windows is blocking the microphone. Allow access in Settings > Privacy & security > Microphone.",
+    "none": "No audio input is available. Connect a microphone or audio interface.",
+    "deniedTitle": "Microphone Access",
+    "deniedMessage": "Windows is not letting GarageBand Replica use the microphone. Turn on microphone access for desktop apps in Settings > Privacy & security > Microphone, then try again.",
+    "openSettings": "Open Windows Settings",
+    "feedbackTitle": "Feedback Protection",
+    "feedbackMessage": "Feedback detected — Monitoring was turned off. Use headphones to avoid feedback.",
+    "monitoringOff": "Monitoring Off",
+    "monitoringOn": "Monitoring On"
+  },
+  "calibrate": {
+    "title": "Calibrate Latency",
+    "intro": "Connect an output of your audio interface to input 1 with a cable, or hold the microphone close to the speaker, then press Start. A short beep plays and the time until it comes back in is stored for this input and output, so recordings line up with the click.",
+    "start": "Start",
+    "listening": "Listening…",
+    "none": "No measurement stored for this input and output yet. Recordings use the latency Windows reports.",
+    "stored": "Stored round trip for this input and output: {ms} ms.",
+    "measured": "Round trip measured: {ms} ms. Saved for this input and output.",
+    "notHeard": "The beep was not heard. Check that the output reaches input 1 and that the level is up, then try again.",
+    "noInput": "No audio input is available. Connect a microphone or audio interface first."
+  },
+  "tuner": {
+    "title": "Tuner",
+    "reference": "Reference",
+    "mute": "Mute output while tuning",
+    "play": "Play a single note.",
+    "noInput": "No audio input. Connect a microphone or instrument.",
+    "reading": "{cents} cents · {hz} Hz"
+  },
+  "audioEditor": {
+    "title": "Audio Editor",
+    "track": "Track",
+    "region": "Region",
+    "pitchCorrection": "Pitch Correction",
+    "limitToKey": "Limit to Key",
+    "enableFlex": "Enable Flex",
+    "followTempo": "Follow Tempo & Pitch",
+    "reverse": "Reverse Playback",
+    "gain": "Gain",
+    "waveform": "Waveform",
+    "zoom": "Zoom",
+    "selection": "Delete removes the selection · Ctrl+T splits at its edges · Alt+Space previews it",
+    "empty": "Record or import audio on this track to edit it here.",
+    "resetFlex": "Reset All Flex Edits",
+    "processing": "Processing audio…"
+  },
+  "relink": {
+    "missing": "{count} audio file(s) used by this project are missing, starting with “{first}”.",
+    "locate": "Locate…"
+  },
+  "amp": {
+    "model": "Model",
+    "output": "Output",
+    "compact": "Compact view",
+    "micPlacement": "Microphone placement",
+    "micHint": "Drag the white dot: left to right is the centre of the speaker cone to its edge (brighter to darker); top to bottom is close to far (more bass close up, more room further away)."
+  },
+  "pedalboard": {
+    "edit": "Edit Pedalboard",
+    "add": "Add {name}",
+    "remove": "Remove Pedal",
+    "replace": "Replace Pedal",
+    "move": "Move Pedal",
+    "presets": "Presets",
+    "count": "{n} of {max} pedals",
+    "macros": "Macros",
+    "bus": "Bus {bus}",
+    "switchBus": "Move to the other bus",
+    "busNeedsSplitter": "Only pedals between a Splitter and a Mixer can move to Bus B.",
+    "empty": "Double-click a pedal in the browser, or drag it here.",
+    "treadle": "Treadle: drag up and down, or use the mouse wheel.",
+    "footswitch": "Footswitch (bypass)",
+    "view": "View",
+    "showAll": "Show All",
+    "addHint": "Double-click to add, or drag onto the board. Drop on a pedal to replace it.",
+    "browser": "Show or hide the Pedal Browser",
+    "macro": "Macro {n}",
+    "macroPedal": "Macro {n} pedal",
+    "macroControl": "Macro {n} control",
+    "macroValue": "Macro {n} value",
+    "none": "None",
+    "cc": "CC",
+    "ccHint": "MIDI controller number (0 = off). 11 is the expression pedal."
+  },
+  "arp": {
+    "rendered": "The arpeggio is now in the region; the track’s arpeggiator was turned off so it does not play twice."
+  },
+  "drummer": {
+    "editor": "Drummer Editor",
+    "empty": "This drummer track has no regions. Double-click in its lane or right-click and choose Create Drummer Region.",
+    "presets": "Presets",
+    "regenerate": "New Take",
+    "regenerateHelp": "Plays the same settings again with fresh variations",
+    "convert": "Convert to MIDI Region",
+    "percussion": "Percussion",
+    "bells": "Bells and Tambourine",
+    "cymbals": "Hi-Hat and Cymbals",
+    "shakers": "Shakers",
+    "kickSnare": "Kick and Snare",
+    "congas": "Congas",
+    "toms": "Toms",
+    "pattern": "pattern",
+    "percPiece": "Percussion instrument",
+    "cymbalPiece": "Cymbal",
+    "piece": {
+      "auto": "Auto",
+      "tambourine": "Tambourine",
+      "shaker": "Shaker",
+      "clap": "Claps",
+      "cowbell": "Cowbell",
+      "conga": "Congas",
+      "hat": "Hi-Hat",
+      "ride": "Ride"
+    },
+    "fills": "Fills",
+    "swing": "Swing",
+    "swingGrid": "Swing on",
+    "eighths": "8th",
+    "sixteenths": "16th",
+    "follow": "Follow",
+    "followTrack": "Track to follow",
+    "none": "None",
+    "details": "Details",
+    "feel": "Feel",
+    "pull": "Pull",
+    "push": "Push",
+    "ghost": "Ghost Notes",
+    "less": "Less",
+    "more": "More",
+    "hatOpen": "Hi-Hat",
+    "closed": "Closed",
+    "open": "Open",
+    "time": "Time feel",
+    "half": "Half Time",
+    "normal": "Normal",
+    "double": "Double Time",
+    "xy": "Complexity and loudness",
+    "xyValue": "Complexity {complexity}%, loudness {loudness}%",
+    "loud": "Loud",
+    "soft": "Soft",
+    "simple": "Simple",
+    "complex": "Complex",
+    "kitLabel": "Kit"
+  },
+  "loops": {
+    "view": "View",
+    "buttonView": "Button view",
+    "columnView": "Column view",
+    "buttonsShort": "Buttons",
+    "columnsShort": "Columns",
+    "pack": "Sound pack",
+    "allPacks": "All Loops",
+    "scale": "Scale",
+    "scales": {
+      "any": "Any Scale",
+      "major": "Major",
+      "minor": "Minor",
+      "neither": "Neither",
+      "good-for-both": "Good for Both"
+    },
+    "reset": "Reset keywords and filters",
+    "search": "Search loops",
+    "favoritesOnly": "Favourites only",
+    "by": {
+      "instrument": "Instruments",
+      "genre": "Genres",
+      "descriptor": "Descriptors",
+      "favorites": "Favourites"
+    },
+    "results": "Loops",
+    "count": "{n} loops",
+    "previewVolume": "Preview volume",
+    "soundPacks": "Sound Packs…",
+    "favorite": "Favourite",
+    "kindMidi": "Software instrument loop (green)",
+    "kindAudio": "Audio loop (blue)",
+    "kindDrummer": "Drummer loop (yellow)",
+    "addFailed": "{name} could not be added: {detail}",
+    "soundPacksTitle": "Sound Library",
+    "soundPacksHelp": "Loop packs that are installed show in the Loop Browser. Removing a pack hides its loops; install it again any time.",
+    "packCount": "{n} loops",
+    "installed": "Installed",
+    "notInstalled": "Not installed",
+    "remove": "Remove",
+    "install": "Install",
+    "addTitle": "Add Region to Loop Library",
+    "addSave": "Create",
+    "name": "Name",
+    "genre": "Genre",
+    "instrument": "Instrument",
+    "descriptors": "Descriptors",
+    "addNeedsRegion": "Select a MIDI or Drummer region first.",
+    "saved": "{name} is in My Loops."
+  },
+  "automation": {
+    "volume": "Volume",
+    "pan": "Pan",
+    "echo": "Echo",
+    "reverb": "Reverb",
+    "track": "Track",
+    "smart": "Smart Controls",
+    "on": "Automation on",
+    "parameter": "automation parameter",
+    "deletePoint": "Delete Point",
+    "straighten": "Straight Line"
+  },
+  "global": {
+    "arrangement": "Arrangement",
+    "tempo": "Tempo",
+    "transposition": "Transposition",
+    "movie": "Movie",
+    "master": "Master",
+    "addMarker": "Add arrangement marker",
+    "renameMarker": "Rename Section",
+    "markerName": "Name",
+    "deleteSection": "Delete Section",
+    "tempoRamp": "Ramp to Next Point",
+    "tempoStep": "Hold Until Next Point",
+    "deletePoint": "Delete Point",
+    "songEnd": "End"
+  },
+  "movie": {
+    "open": "Open Movie…",
+    "window": "Movie",
+    "audioTrack": "Movie Audio",
+    "unreadable": "The movie could not be read.",
+    "missing": "The movie {file} is missing from the project folder."
+  },
+  "share": {
+    "title": "Share",
+    "failed": "The song could not be shared.",
+    "ringtoneTitle": "Export Ringtone",
+    "ringtoneLong": "Ringtones can be at most 40 seconds long. The ringtone will be shortened to 40 seconds.",
+    "ringtoneTrim": "Shorten to 40 Seconds",
+    "stemsDone": "Exported {n} tracks",
+    "noMidi": "There are no MIDI or Drummer regions to export.",
+    "archiveDone": "Saved {file}",
+    "noMovie": "Open a movie first (Track > Movie > Open Movie)."
+  },
+  "score": {
+    "clef": "Clef",
+    "clefs": {
+      "auto": "Automatic",
+      "grand": "Grand Staff",
+      "treble": "Treble",
+      "bass": "Bass"
+    },
+    "noteValue": "Note value for new notes",
+    "values": {
+      "16": "Whole note",
+      "8": "Half note",
+      "4": "Quarter note",
+      "2": "Eighth note",
+      "1": "Sixteenth note"
+    },
+    "print": "Print to PDF"
+  },
+  "lesson": {
+    "title": "Lesson",
+    "allLessons": "All Lessons",
+    "openAsProject": "Open in GarageBand Replica",
+    "chapters": "Chapters",
+    "learn": "Learn",
+    "play": "Play",
+    "stepOf": "Step {n} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "speak": "Read Aloud",
+    "playAlong": "Play along",
+    "playHint": "Press Record to play along with the whole song and see how you did.",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "correct": "{n} correct",
+    "timing": "{n} early or late",
+    "wrong": "{n} wrong or missed",
+    "history": "History",
+    "noHistory": "No scores yet. Switch to Play and press Record to be scored.",
+    "attempts": "{n} attempts",
+    "best": "Best {n}%",
+    "streak": "Best streak {n}",
+    "reviewHardest": "Review bars {from}-{to} slowly",
+    "sections": "Song sections",
+    "loopSection": "Click to loop this section",
+    "notationView": "Notation",
+    "views": {
+      "chords": "Chord Symbols",
+      "grids": "Chord Grids",
+      "tab": "Tablature",
+      "standard": "Standard",
+      "tabStandard": "Tab + Standard",
+      "leftHand": "Left Hand",
+      "rightHand": "Right Hand",
+      "bothHands": "Both Hands",
+      "easy": "Easy View (note names)"
+    },
+    "noChords": "This lesson has no chord symbols. Choose another notation view.",
+    "pause": "Pause",
+    "playButton": "Play",
+    "record": "Record",
+    "recordHint": "Record your take and score it (How Did I Play?)",
+    "speed": "Speed",
+    "metronome": "Metronome",
+    "tuner": "Tuner",
+    "typing": "Musical Typing",
+    "mixer": "Mixer",
+    "setup": "Setup",
+    "volume": "volume",
+    "channels": {
+      "teacher": "Teacher's instrument",
+      "me": "My instrument",
+      "band": "Band",
+      "voice": "Voice narration"
+    },
+    "input": "Input",
+    "inputMidi": "MIDI keyboard or Musical Typing",
+    "inputAudio": "Audio input (real guitar)",
+    "showInstrument": "Show instrument",
+    "leftHanded": "Left-handed",
+    "playerView": "Player's view",
+    "narration": "Read each step aloud",
+    "tabs": {
+      "guitar": "Guitar Lessons",
+      "piano": "Piano Lessons",
+      "mine": "My Songs"
+    },
+    "instrument": "Instrument",
+    "piano": "Piano",
+    "guitar": "Guitar",
+    "fromMidi": "From MIDI File…",
+    "fromTrack": "From a track in this project…",
+    "noMySongs": "Make a play-along lesson from a MIDI file or a track of your project. Right-click a song to remove it.",
+    "open": "Open",
+    "track": {
+      "teacher": "Teacher",
+      "me": "Me",
+      "bass": "Bass",
+      "drums": "Drums",
+      "pad": "Pad",
+      "band": "Band"
+    }
+  },
+  "freeze": {
+    "failed": "Could not freeze {track}: {detail}"
+  },
+  "announce": {
+    "playing": "Playing",
+    "recording": "Recording",
+    "stopped": "Stopped"
+  },
+  "guide": {
+    "title": "GarageBand Replica User Guide",
+    "contents": "Contents",
+    "search": "Search the guide",
+    "none": "Nothing matches. Try another word."
+  },
+  "updates": {
+    "title": "Check for Updates",
+    "availableTitle": "Update available",
+    "available": "GarageBand Replica {version} is available.",
+    "current": "You have the latest version ({version}).",
+    "none": "No release has been published yet. Builds are on the GitHub page.",
+    "failed": "Could not check for updates: {detail}",
+    "download": "Download",
+    "later": "Later"
+  },
+  "tour": {
+    "skip": "Skip Tour",
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "step": "Step {n} of {total}",
+    "steps": {
+      "0": {
+        "title": "Create a track",
+        "body": "Press the plus button above the track headers (or Track > New Track) and choose Software Instrument. Pick a sound in the Library on the left."
+      },
+      "1": {
+        "title": "Play with Musical Typing",
+        "body": "Press Ctrl+K. Your computer keyboard is now a piano: A to L play white keys, W to O black keys, Z and X change octave."
+      },
+      "2": {
+        "title": "Add a loop",
+        "body": "Press O to open the Loop Browser, click a loop to hear it in your song's tempo and key, then drag it into the tracks."
+      },
+      "3": {
+        "title": "Record",
+        "body": "Select your instrument track and press R. After a one-bar count-in, play; press Space to stop. Your performance becomes a green region."
+      },
+      "4": {
+        "title": "Mix",
+        "body": "Balance tracks with their volume sliders and pan knobs, add effects in Smart Controls (B), and press A to automate anything."
+      },
+      "5": {
+        "title": "Export",
+        "body": "Share > Export Song to Disk saves your song as WAV, MP3, AAC, FLAC or Ogg. Help > Tutorials teaches each part hands-on, and Help > User Guide (F1) explains everything else."
+      }
+    }
+  },
+  "compose": {
+    "title": "Compose a Song",
+    "intro": "Describe the song you want and the composer writes it for the band: chords, bass, a melody, pads and a drummer, each on its own track so you can change anything. You can name a style, a mood, instruments, a key, a tempo and a length, or give a melody as notes.",
+    "prompt": "Describe your song",
+    "placeholder": "For example: a sad piano ballad in A minor at 70 bpm with strings, or: upbeat house with a melody E G A B A G",
+    "examples": "Examples",
+    "understood": "Understood:",
+    "band": "Plays: {players}. Sections: {sections} ({bars} bars).",
+    "drummer": "Drummer",
+    "where": "Where the song goes",
+    "newProject": "In a new project",
+    "addToProject": "Add to this project (after what is there, in its tempo and key)",
+    "useRegion": "Build it around the melody in “{name}”",
+    "selectedRegion": "the selected region",
+    "local": "The composer runs on this computer. It is free, needs no internet, and the same words make the same song. Try Another writes a different one.",
+    "compose": "Compose",
+    "tryAnother": "Try Another",
+    "tryAnotherTip": "Writes a different song from the same description",
+    "undo": "Compose a Song",
+    "made": "“{title}” is ready. Press Space to play it.",
+    "fromRecording": "Or start from a recording: turn an MP3 or other song file into instruments…"
+  },
+  "transcribe": {
+    "title": "Turn a Recording into Instruments",
+    "intro": "Choose a song file (MP3, WAV, M4A, FLAC, OGG or a movie) and the app listens to it: it finds the tempo and the bars, the key, the chords, the bass line, the main tune and the drum pattern, then plays them with instruments on separate tracks you can edit. The original can sit underneath, muted, so you can compare.",
+    "choose": "Choose a Song File…",
+    "progress": "Listening progress",
+    "stage": {
+      "decoding": "Opening the file…",
+      "listening": "Listening…",
+      "tempo": "Finding the beat and the bars…",
+      "harmony": "Working out the key and chords…",
+      "melody": "Following the tune…",
+      "drums": "Writing the drum pattern…",
+      "done": "Done"
+    },
+    "failed": "That file could not be turned into instruments: {detail}",
+    "noAudio": "The file holds no audio",
+    "heard": "Heard:",
+    "bars": "{n} bars",
+    "notes": "{n} tune notes",
+    "drums": "drums",
+    "noDrums": "no drums",
+    "chords": "Chords: {chords}",
+    "style": "Play it with",
+    "styles": {
+      "band": "Band",
+      "electronic": "Electronic",
+      "orchestra": "Orchestra",
+      "piano": "Solo piano"
+    },
+    "keep": "Keep the original recording on a muted track, lined up with the instruments",
+    "local": "This runs on this computer, free and offline. It works best on clear recordings with a steady beat, and gives you a sketch of the song to edit, not an exact copy. Singing becomes the tune on an instrument; words are not kept.",
+    "make": "Make Song",
+    "made": "“{name}” is now played by instruments. Press Space to play it.",
+    "original": "Keep Original",
+    "part": "Part {label}",
+    "track": {
+      "drums": "Drums",
+      "bass": "Bass",
+      "chords": "Chords",
+      "melody": "Tune",
+      "piano": "Piano",
+      "original": "Original Recording"
+    }
+  },
+  "tutorials": {
+    "title": "Tutorials",
+    "intro": "Hands-on lessons for the studio itself. Each one shows you a step, lights up the button or window to use, and moves on by itself when you have done it. If you get stuck, Show Me does the step for you.",
+    "meta": "{minutes} min · {steps} steps",
+    "done": "Done",
+    "coachLabel": "Tutorial: {name}",
+    "stepOf": "{n} of {total}",
+    "close": "Close tutorial",
+    "minimise": "Make the tutorial smaller",
+    "expand": "Show the whole step",
+    "keys": "Keys to press",
+    "heard": "You played:",
+    "nice": "Nice, that's it!",
+    "showMe": "Show Me",
+    "skip": "Skip Step",
+    "finish": "Finish",
+    "projectName": "Tutorial",
+    "addPiano": "Add Piano Track",
+    "addMelody": "Add Tutorial Melody",
+    "melodyName": "Twinkle Twinkle",
+    "mixSong": "a happy pop song with piano, bass, strings and drums, 40 seconds",
+    "composeSong": "a happy pop song with piano and strings, 1 minute",
+    "piano": {
+      "title": "Play the Piano",
+      "summary": "Turn your computer keyboard into a piano: notes, black keys, chords, octaves and your first tune.",
+      "steps": {
+        "welcome": {
+          "title": "Your keyboard is a piano",
+          "body": "You don't need a real keyboard to play. The middle row of letters on your computer keyboard plays the white piano keys, and the row above plays the black ones. We've set up a grand piano track for you. Click Next when you're ready."
+        },
+        "open": {
+          "title": "Open Musical Typing",
+          "body": "Press Ctrl+K, or choose Window > Show Musical Typing. A window appears showing which letter plays which note."
+        },
+        "middleC": {
+          "title": "Play middle C",
+          "body": "Press A. That's C, the note every piano lesson starts from. On a real piano it sits just left of the group of two black keys."
+        },
+        "scale": {
+          "title": "Play a scale",
+          "body": "Press A S D F G H J K, one after the other. That's C D E F G A B C, the C major scale: every white key from one C to the next. It's the do re mi you already know."
+        },
+        "black": {
+          "title": "Find the black keys",
+          "body": "The black keys sit on the row above: W E T Y U. They're the sharps and flats, the notes between the white keys. Press one."
+        },
+        "chordC": {
+          "title": "Your first chord",
+          "body": "Hold A, D and G down together. That's C, E and G at once: a C major chord. Chords are what you play under a tune. Keep all three held for a moment."
+        },
+        "chordsFG": {
+          "title": "Two more chords",
+          "body": "Now F major (hold F, H and K) and G major (hold G, J and L). With C, F and G you can play the chords to hundreds of songs. Play each one."
+        },
+        "octave": {
+          "title": "Higher and lower",
+          "body": "Press X to move every key up an octave, then Z to move back down. The window shows which octave you're in. Do both."
+        },
+        "velocity": {
+          "title": "Louder and softer",
+          "body": "On a real piano, hitting harder plays louder. Here, V makes the next notes louder and C makes them softer. Press each one, then play a note to hear the difference."
+        },
+        "tune": {
+          "title": "Play a tune",
+          "body": "Twinkle, Twinkle, Little Star: A A G G H H G, then F F D D S S A. Take your time; it listens for the right notes in the right order and lets one slip go."
+        },
+        "onscreen": {
+          "title": "Or use the mouse",
+          "body": "Click the keyboard button at the top of the Musical Typing window to swap it for an on-screen piano, then click a few keys. Drag across them to glide up and down."
+        },
+        "midi": {
+          "title": "Got a real keyboard?",
+          "body": "Plug a USB or MIDI keyboard in and just play: no setup needed. The dot in the display at the top flashes when notes arrive. Everything you learned here works the same way on it."
+        },
+        "finish": {
+          "title": "You can play!",
+          "body": "Next, try the Record Your Playing tutorial to capture what you play, or open Learn to Play from the Project Chooser for full piano lessons with a teacher."
+        }
+      }
+    },
+    "sounds": {
+      "title": "Choose Your Sound",
+      "summary": "Swap the piano for strings, synths, organs or anything else in the Library, then shape it with Smart Controls.",
+      "steps": {
+        "library": {
+          "title": "Open the Library",
+          "body": "Press Y, or click the Library button at the top left. The Library lists every sound the selected track can play."
+        },
+        "pick": {
+          "title": "Pick a new sound",
+          "body": "Click a category on the left, like Synthesizer or Strings, then click a sound in it. The track switches straight away. The ] key steps to the next sound in the same list."
+        },
+        "play": {
+          "title": "Hear it",
+          "body": "Play a few notes with Musical Typing (A S D F). Try a couple more sounds the same way until you find one you like."
+        },
+        "smart": {
+          "title": "Open Smart Controls",
+          "body": "Press B, or click the knob button at the top. Smart Controls are the handful of knobs that matter most for the sound you picked."
+        },
+        "knob": {
+          "title": "Turn a knob",
+          "body": "Drag a knob up or down and play while you do it. Brighter, warmer, more reverb: every sound has its own set. Ctrl+Z puts it back."
+        },
+        "finish": {
+          "title": "Sounds sorted",
+          "body": "Any track can play any sound, and you can change it at any time, even after you've recorded. The notes stay; only the sound changes."
+        }
+      }
+    },
+    "record": {
+      "title": "Record Your Playing",
+      "summary": "Count in, record what you play, listen back, try again and tidy the timing.",
+      "steps": {
+        "welcome": {
+          "title": "Capture what you play",
+          "body": "Recording keeps every note you play as a green region on the track. You can edit, move and copy it afterwards. Musical Typing is open and ready."
+        },
+        "countIn": {
+          "title": "Turn on the count-in",
+          "body": "Click the 1234 button at the top. Before recording starts you'll hear one bar of clicks, so you're ready on the first beat."
+        },
+        "start": {
+          "title": "Go to the start",
+          "body": "Press Enter to move the playhead back to bar 1. Recording always starts from the playhead."
+        },
+        "record": {
+          "title": "Record something",
+          "body": "Press R. Wait for the four clicks, play a few notes (Twinkle Twinkle is fine), then press Space to stop. The metronome keeps time while you play."
+        },
+        "listen": {
+          "title": "Listen back",
+          "body": "Press Enter to go back to the start, then Space to play. That's you."
+        },
+        "undo": {
+          "title": "Not happy? Try again",
+          "body": "Press Ctrl+Z to remove the take and record it again. Nobody gets it in one go. Click Next when you've got one you like."
+        },
+        "quantize": {
+          "title": "Fix the timing",
+          "body": "Click your recording to select it, then press Q. Quantize nudges every note onto the nearest sixteenth note, so it sounds tight. Listen again to hear the difference."
+        },
+        "finish": {
+          "title": "Recorded!",
+          "body": "Hold R down for longer takes, turn on Cycle (C) to loop a section while you try ideas, and see the Edit Notes tutorial to fix single notes."
+        }
+      }
+    },
+    "pianoRoll": {
+      "title": "Edit Notes in the Piano Roll",
+      "summary": "Open a recording as notes on a grid and fix wrong notes, lengths and timing by hand.",
+      "steps": {
+        "open": {
+          "title": "Open the Piano Roll",
+          "body": "Double-click the green region in the tracks, or press E. Each note is a bar on a grid: higher up is higher pitch, longer bars are longer notes. We've put a melody there if you didn't have one."
+        },
+        "select": {
+          "title": "Select a note",
+          "body": "Click a note. It lights up, and the inspector on the left shows its details."
+        },
+        "pitch": {
+          "title": "Change the pitch",
+          "body": "Drag the note up or down, or press the Up and Down arrow keys. You'll hear it as it moves."
+        },
+        "length": {
+          "title": "Change the length",
+          "body": "Point at the right end of a note until the cursor changes, then drag it longer or shorter."
+        },
+        "add": {
+          "title": "Draw a note",
+          "body": "Hold Ctrl and click an empty spot on the grid to add a new note there."
+        },
+        "delete": {
+          "title": "Delete a note",
+          "body": "Click a note and press Delete. Ctrl+Z brings it back if you change your mind."
+        },
+        "quantize": {
+          "title": "Fix the timing",
+          "body": "The notes in this melody are a little loose. In the inspector on the left, set Time Quantize to 1/16 (or select notes and click Q). Everything snaps to the beat."
+        },
+        "score": {
+          "title": "See it as sheet music",
+          "body": "Click Score at the top of the editor to see the same notes written out. Click Piano Roll to go back."
+        },
+        "finish": {
+          "title": "Editing done",
+          "body": "Select several notes by dragging a box around them, copy with Ctrl+C and paste at the playhead with Ctrl+V. Ctrl+A selects every note."
+        }
+      }
+    },
+    "compose": {
+      "title": "Make a Song with the Composer",
+      "summary": "Describe a song in your own words and get a full arrangement to play with.",
+      "steps": {
+        "open": {
+          "title": "Open the composer",
+          "body": "Press Ctrl+Shift+N, or choose File > Compose a Song."
+        },
+        "describe": {
+          "title": "Describe your song",
+          "body": "Type what you want, like \"a chill lofi beat with piano at 80 bpm\" or \"an epic film score in D minor\", or click an example. Then click Compose."
+        },
+        "listen": {
+          "title": "Listen",
+          "body": "Press Space. Every part, from the drums to the melody, is on its own track."
+        },
+        "change": {
+          "title": "Make it yours",
+          "body": "Click a track's name on the left to select it, then pick a different sound in the Library (Y). Swap the melody to a synth, the chords to an organ, anything."
+        },
+        "another": {
+          "title": "Not quite right?",
+          "body": "Open the composer again and click Try Another for a new song from the same words. Every part is ordinary notes, so you can edit them in the Piano Roll too."
+        },
+        "finish": {
+          "title": "Song made",
+          "body": "Record your own part on top, mix it and export it. The Mix and Share tutorial shows how."
+        }
+      }
+    },
+    "beats": {
+      "title": "Drums and Loops",
+      "summary": "Add a drummer who follows your song, change how they play, and drop in ready-made loops.",
+      "steps": {
+        "drummer": {
+          "title": "Add a drummer",
+          "body": "Choose Track > New Drummer Track, or press Ctrl+Alt+U. A drummer joins the band and plays a yellow region."
+        },
+        "editor": {
+          "title": "Open the Drummer Editor",
+          "body": "With the drummer track selected, press E (or double-click the yellow region). You'll see the drummer, their presets and a pad."
+        },
+        "style": {
+          "title": "Change how they play",
+          "body": "Click a preset, or drag the dot on the pad: left to right is softer to louder, bottom to top is simpler to busier. Play while you change it."
+        },
+        "listen": {
+          "title": "Listen",
+          "body": "Press Space to hear the new beat."
+        },
+        "loops": {
+          "title": "Open the Loop Browser",
+          "body": "Press O, or click the loop button at the top right. Loops are short recorded patterns that fit any song's tempo and key."
+        },
+        "addLoop": {
+          "title": "Add a loop",
+          "body": "Click a loop to hear it, then drag it into the empty space under your tracks. It gets its own track and matches your song."
+        },
+        "finish": {
+          "title": "Beat ready",
+          "body": "Drag a region's top right corner to loop it for as long as you like. Drummers follow sections: give your song a Verse and a Chorus on the arrangement track and they change with it."
+        }
+      }
+    },
+    "mix": {
+      "title": "Mix and Share",
+      "summary": "Balance the levels, place parts left and right, and export your song as an MP3.",
+      "steps": {
+        "welcome": {
+          "title": "Time to mix",
+          "body": "Mixing is setting how loud each part is and where it sits. We've opened a short song if you didn't have one. Press Space to play it and keep it playing while you work."
+        },
+        "volume": {
+          "title": "Set a volume",
+          "body": "Drag a track's volume slider in its header. Turn down anything that's too loud; the melody should be easy to hear. Double-click a slider to reset it."
+        },
+        "pan": {
+          "title": "Pan a part",
+          "body": "Drag a track's small pan knob left or right to place it in the stereo picture. Spreading parts out makes room for each one."
+        },
+        "muteSolo": {
+          "title": "Mute and solo",
+          "body": "Click M on a track to silence it, or S to hear it on its own. Handy for checking one part. Click again to switch it off."
+        },
+        "export": {
+          "title": "Export your song",
+          "body": "Choose Share > Export Song to Disk."
+        },
+        "save": {
+          "title": "Save it",
+          "body": "Pick MP3 for phones and the web, or WAV for the best quality. Click Export and choose where to save it."
+        },
+        "finish": {
+          "title": "Shared!",
+          "body": "Your song is a normal audio file now: send it, upload it, play it anywhere. Save the project too (Ctrl+S) so you can keep working on it."
+        }
+      }
+    }
+  }
+}
