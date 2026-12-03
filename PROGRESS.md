@@ -18,7 +18,8 @@
   Linux with no Wine: `pnpm -s build && node tools/fetch-soundfont.mjs && pnpm package:win:linux` writes
   `apps/desktop/release/GarageBand-Replica-Setup-<version>.exe` (x64; add `-- --arm64` for both). Wine does not
   run in the cloud sandbox, so the script uses electron-builder's own uninstaller reader instead. The owner
-  got an installer built this way on 2026-12-03 (aed9589); it has not yet been run on a real Windows PC.
+  ran an installer built this way (aed9589) on their own Windows PC on 2026-12-03: the silent install worked
+  without an administrator prompt and the app started.
 - Finished: Phases 0 to 11 and version 1.0.0. Phases 4 to 10 brought audio tracks, effects and amps, every
   instrument engine and the 591-patch library, the Drummer, 3,359 loops, automation and global tracks,
   sharing in every format, the Score editor and Learn to Play (27 lessons with scoring). Phase 11 added Track
@@ -278,12 +279,14 @@ in section 16.2).
 
 ## Needs checking on a real Windows 11 PC
 
-Nothing here has been verified on real hardware. A cloud Linux sandbox has no sound card, no MIDI devices and
-no Windows desktop.
+A cloud Linux sandbox has no sound card, no MIDI devices and no Windows desktop. The first real-PC check came on
+2026-12-03: the owner installed a Linux-built installer (aed9589) silently on their Windows PC and the app
+started. Everything else below is still unverified.
 
 - [ ] The installer installs per-user without an administrator prompt, creates Start-menu and desktop
       shortcuts, and uninstalls cleanly while leaving projects alone.
-- [ ] The silent install (`/S`) and the README one-line install command.
+- [~] The silent install (`/S`): installs per-user with no administrator prompt and the app starts (owner's PC,
+      2026-12-03, after `Unblock-File`). The README one-line install command is not yet checked.
 - [ ] SmartScreen behaviour for the unsigned installer.
 - [ ] The custom title bar: native caption buttons, snap layouts, drag, double-click to maximise.
 - [ ] Display scaling at 100, 150, 200 and 300 %, and moving the window between monitors.
